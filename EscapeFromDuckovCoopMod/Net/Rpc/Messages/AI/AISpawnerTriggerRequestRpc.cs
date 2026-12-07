@@ -1,3 +1,5 @@
+using System.IO;
+
 namespace EscapeFromDuckovCoopMod;
 
 [Rpc(Op.AI_SPAWNER_TRIGGER_REQUEST, DeliveryMethod.ReliableOrdered, RpcDirection.ClientToServer)]
@@ -9,6 +11,7 @@ public struct AISpawnerTriggerRequestRpc : IRpcMessage
     public byte TargetKind;
     public string ComponentPath;
     public byte Flags;
+    public Vector3 TriggerPosition;
 
     public void Serialize(NetDataWriter writer)
     {
@@ -18,6 +21,8 @@ public struct AISpawnerTriggerRequestRpc : IRpcMessage
         writer.Put(TargetKind);
         writer.Put(ComponentPath ?? string.Empty);
         writer.Put(Flags);
+        if ((Flags & 2) != 0)
+            writer.PutVector3(TriggerPosition);
     }
 
     public void Deserialize(NetPacketReader reader)
@@ -28,5 +33,12 @@ public struct AISpawnerTriggerRequestRpc : IRpcMessage
         TargetKind = reader.GetByte();
         ComponentPath = reader.GetString();
         Flags = reader.AvailableBytes >= 1 ? reader.GetByte() : (byte)0;
+        TriggerPosition = Vector3.zero;
+        if ((Flags & 2) != 0)
+        {
+            if (reader.AvailableBytes < 12)
+                throw new EndOfStreamException("Truncated AI spawner activation trigger position.");
+            TriggerPosition = reader.GetVector3();
+        }
     }
 }

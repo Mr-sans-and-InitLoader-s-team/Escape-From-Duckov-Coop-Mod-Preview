@@ -224,6 +224,7 @@ public class SendLocalPlayerStatus : MonoBehaviour
             IsAttacking = anim.GetBool("Attack"),
             HandState = anim.GetInteger("HandState"),
             GunReady = anim.GetBool("GunReady"),
+            RightHandOut = NativeAnimationParameters.ReadRightHandOut(anim),
             VehicleType = mainControl.ridingVehicleType > 0 ? mainControl.ridingVehicleType : anim.GetInteger("VehicleType"),
             StateHash = stateHash,
             NormTime = normTime

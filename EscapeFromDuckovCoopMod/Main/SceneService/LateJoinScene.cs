@@ -14,7 +14,8 @@ internal static class LateJoinScene
     {
         var generation = _generation;
         await UniTask.WaitUntil(() => generation != _generation || peer.ConnectionState != ConnectionState.Connected ||
-            !SceneLoader.IsSceneLoading && LevelManager.LevelInited && CharacterMainControl.Main);
+            !SceneLoader.IsSceneLoading && (!MultiSceneCore.Instance || !MultiSceneCore.Instance.IsLoading) &&
+            LevelManager.LevelInited && CharacterMainControl.Main);
         if (generation != _generation || peer.ConnectionState != ConnectionState.Connected ||
             NetService.Instance?.IsServer != true || !SharedHomeCompatibility.Allows(peer)) return;
         var main = MultiSceneCore.MainSceneID;
@@ -52,6 +53,7 @@ internal static class LateJoinScene
                 _pending = null;
                 await SharedHomeEntry.WaitForTitle();
                 await UniTask.WaitUntil(() => !Current() || !SceneLoader.IsSceneLoading &&
+                    (!MultiSceneCore.Instance || !MultiSceneCore.Instance.IsLoading) &&
                     (!SharedHome.Guest || SharedHomeLoadouts.Ready && !SharedHomeCharacterCreation.Creating));
                 if (!Current()) return;
                 // A same-map join can still contain enemies and loot generated while offline.
@@ -63,7 +65,10 @@ internal static class LateJoinScene
                     await SceneLoader.Instance.LoadScene(destination.MainSceneId, clickToConinue: false,
                         notifyEvacuation: false, saveToFile: false);
                 }
+                await UniTask.WaitUntil(() => !Current() || !SceneLoader.IsSceneLoading &&
+                    (!MultiSceneCore.Instance || !MultiSceneCore.Instance.IsLoading));
                 if (!Current()) return;
+                if (_pending.HasValue) continue;
                 if (!string.IsNullOrEmpty(destination.SceneId) && MultiSceneCore.ActiveSubSceneID != destination.SceneId &&
                     destination.SceneId != destination.MainSceneId)
                 {

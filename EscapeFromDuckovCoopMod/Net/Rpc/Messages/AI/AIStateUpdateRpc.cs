@@ -1,3 +1,4 @@
+using System.IO;
 using LiteNetLib;
 using LiteNetLib.Utils;
 using UnityEngine;
@@ -25,6 +26,7 @@ public struct AIStateUpdateRpc : IRpcMessage
     public int StateHash;
     public float NormTime;
     public double Timestamp;
+    public bool RightHandOut;
 
     public void Serialize(NetDataWriter writer)
     {
@@ -46,6 +48,7 @@ public struct AIStateUpdateRpc : IRpcMessage
         writer.Put(StateHash);
         writer.Put(NormTime);
         writer.Put(Timestamp);
+        writer.Put(RightHandOut);
     }
 
     public void Deserialize(NetPacketReader reader)
@@ -68,5 +71,8 @@ public struct AIStateUpdateRpc : IRpcMessage
         StateHash = reader.GetInt();
         NormTime = reader.GetFloat();
         Timestamp = reader.GetDouble();
+        if (reader.AvailableBytes < 1)
+            throw new EndOfStreamException("AI state update is missing trailing RightHandOut.");
+        RightHandOut = reader.GetBool();
     }
 }

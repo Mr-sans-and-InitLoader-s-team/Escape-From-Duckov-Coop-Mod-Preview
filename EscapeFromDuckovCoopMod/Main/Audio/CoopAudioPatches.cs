@@ -8,9 +8,9 @@ internal static class CoopAudioPatches
 {
     [HarmonyPatch("MPost", typeof(string), typeof(GameObject))]
     [HarmonyPostfix]
-    private static void PostEventInstance(EventInstance? __result, string eventName, GameObject gameObject)
+    private static void PostEventInstance(AudioManager __instance, EventInstance? __result, string eventName, GameObject gameObject)
     {
-        if (__result == null)
+        if (__result == null || gameObject == null || gameObject == __instance.gameObject)
             return;
 
         CoopAudioSync.NotifyLocalPost(eventName, gameObject, string.Empty, string.Empty);
@@ -28,9 +28,9 @@ internal static class CoopAudioPatches
 
     [HarmonyPatch("MPostCustomSFX", typeof(string), typeof(GameObject), typeof(bool))]
     [HarmonyPostfix]
-    private static void PostCustomSfx(EventInstance? __result, string filePath, GameObject gameObject, bool loop)
+    private static void PostCustomSfx(AudioManager __instance, EventInstance? __result, string filePath, GameObject gameObject, bool loop)
     {
-        if (__result == null)
+        if (__result == null || gameObject == null || gameObject == __instance.gameObject)
             return;
 
         CoopAudioSync.NotifyLocalPost(filePath, gameObject, string.Empty, string.Empty);

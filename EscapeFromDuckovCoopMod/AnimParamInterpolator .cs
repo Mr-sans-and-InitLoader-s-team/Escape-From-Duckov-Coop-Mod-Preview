@@ -41,7 +41,7 @@ public class AnimParamInterpolator : MonoBehaviour
     private bool _parametersCached;
 
     private float curSpeed, curDirX, curDirY;
-    private int hMoveSpeed, hDirX, hDirY, hHand, hGunReady, hDashing, hAttack, hVehicleType;
+    private int hMoveSpeed, hDirX, hDirY, hHand, hGunReady, hRightHandOut, hDashing, hAttack, hVehicleType;
     private bool lastGunReady, lastDashing, lastAttack;
     private int lastHand;
     private int lastStateHash = -1;
@@ -83,6 +83,7 @@ public class AnimParamInterpolator : MonoBehaviour
         hDirY = Animator.StringToHash("MoveDirY");
         hHand = Animator.StringToHash("HandState");
         hGunReady = Animator.StringToHash("GunReady");
+        hRightHandOut = Animator.StringToHash("RightHandOut");
         hDashing = Animator.StringToHash("Dashing");
         hAttack = Animator.StringToHash("Attack");
         hVehicleType = Animator.StringToHash("VehicleType");
@@ -163,6 +164,7 @@ public class AnimParamInterpolator : MonoBehaviour
         }
 
         var desiredGun = t01 < 0.5f ? a.gunReady : b.gunReady;
+        TrySetBool(hRightHandOut, t01 < 0.5f ? a.rightHandOut : b.rightHandOut);
         if (desiredGun != lastGunReady && now - tGun >= minHoldTime)
         {
             TrySetBool(hGunReady, desiredGun);
@@ -188,11 +190,11 @@ public class AnimParamInterpolator : MonoBehaviour
 
         var desiredState = -1;
         var desiredNorm = 0f;
-        if (a.stateHash >= 0 || b.stateHash >= 0)
+        if (a.stateHash != -1 || b.stateHash != -1)
         {
             desiredState = t01 < 0.5f ? a.stateHash : b.stateHash;
             desiredNorm = t01 < 0.5f ? a.normTime : b.normTime;
-            if (desiredState >= 0 && desiredState != lastStateHash && now - tState >= minHoldTime)
+            if (desiredState != -1 && desiredState != lastStateHash && now - tState >= minHoldTime)
             {
                 if (pendingStateHash != desiredState)
                 {

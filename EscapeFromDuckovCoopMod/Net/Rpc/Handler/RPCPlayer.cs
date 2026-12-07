@@ -1005,6 +1005,7 @@ namespace EscapeFromDuckovCoopMod
                 attack = message.IsAttacking,
                 hand = message.HandState,
                 gunReady = message.GunReady,
+                rightHandOut = message.RightHandOut,
                 vehicleType = message.VehicleType,
                 stateHash = message.StateHash,
                 normTime = message.NormTime

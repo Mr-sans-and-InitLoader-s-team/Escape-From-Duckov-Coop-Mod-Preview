@@ -113,6 +113,12 @@ public static class AISpawnerTriggerNet
         if (!context.IsServer)
             return;
 
+        if ((message.Flags & AISpawnerActivationNet.RequestFlag) != 0)
+        {
+            AISpawnerActivationNet.Server_Handle(context, message);
+            return;
+        }
+
         if ((message.Flags & FlagFromPlayerInteract) == 0)
             return;
 

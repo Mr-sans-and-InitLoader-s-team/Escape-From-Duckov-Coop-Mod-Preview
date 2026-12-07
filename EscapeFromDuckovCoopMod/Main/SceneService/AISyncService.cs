@@ -87,6 +87,7 @@ public sealed partial class AISyncService
     private readonly Dictionary<int, Queue<(int weaponTypeId, int buffId)>> _serverPendingBuffs = new();
     private readonly Dictionary<int, RemoteAIReplica> _clientReplicas = new();
     private readonly HashSet<int> _clientQuestKillCreditRaised = new();
+    private readonly AIActivationOrder _clientActivationOrder = new();
     private readonly Dictionary<int, float> _clientRequested = new();
     private readonly Queue<int> _clientReplicaSpawnQueue = new();
     private readonly HashSet<int> _clientReplicaSpawnQueued = new();
@@ -231,6 +232,7 @@ public sealed partial class AISyncService
         _serverSnapshotChunks.Clear();
         ResetNativeAreas();
         _clientBuffOrder.Clear();
+        _clientActivationOrder.Clear();
         _aiBuffReplayOrder.Clear();
         _clientBuffLayers.Clear();
         if (IsServer)
@@ -737,6 +739,7 @@ public sealed partial class AISyncService
             var orderedSnapshot = snap;
             orderedSnapshot.HealthReceiveOrder = _clientHealthOrder.Receive();
             orderedSnapshot.BuffReceiveOrder = _clientBuffOrder.Receive();
+            orderedSnapshot.ActivationReceiveOrder = _clientActivationOrder.Receive();
             _pendingSnapshotQueue.Enqueue(orderedSnapshot);
         }
 
@@ -752,9 +755,10 @@ public sealed partial class AISyncService
         if (IsServer) return;
         if (CheckAndHandleSyncBlock()) return;
 
+        var activated = _clientActivationOrder.Apply(message.Id, _clientActivationOrder.Receive(), message.Activated);
         // Activation has no model or actor kind; distant vehicle metadata may be intentionally omitted.
         if (!CoopSyncDatabase.AI.TryGet(message.Id, out var entry) || entry == null) return;
-        entry.Activated = message.Activated;
+        entry.Activated = entry.Status != AIStatus.Dead && activated;
 
         if (!IsClientEntryInRange(entry, entry.IsVehicle ? VehicleReplicaKeepAliveDistance : DeactivationRadius))
         {
@@ -789,6 +793,7 @@ public sealed partial class AISyncService
         var snapshot = message.Entry;
         snapshot.HealthReceiveOrder = _clientHealthOrder.Receive();
         snapshot.BuffReceiveOrder = _clientBuffOrder.Receive();
+        snapshot.ActivationReceiveOrder = _clientActivationOrder.Receive();
         ApplySnapshot(entry, in snapshot);
 
         _clientRequested.Remove(entry.Id);
@@ -801,9 +806,9 @@ public sealed partial class AISyncService
         if (IsServer) return;
         if (CheckAndHandleSyncBlock()) return;
 
-        if (!CoopSyncDatabase.AI.TryGet(message.Id, out var entry) || entry == null)
-            return;
-
+        _clientActivationOrder.Apply(message.Id, _clientActivationOrder.Receive(), false);
+        _clientHealthOrder.TryApply(message.Id, _clientHealthOrder.Receive());
+        CoopSyncDatabase.AI.GetOrCreate(message.Id);
         Client_DestroyReplica(message.Id, message.Status);
     }
 
@@ -1172,7 +1177,7 @@ public sealed partial class AISyncService
             Client_TryScheduleSnapshotRecovery(true);
             return;
         }
-        if (entry.Status == AIStatus.Dead) return;
+        if (entry.Status == AIStatus.Dead || entry.Status == AIStatus.Despawned) return;
         if (!entry.IsVehicle && message.Timestamp <= entry.LastKnownRemoteTime) return;
 
         var localAuthVehicle = IsLocalAuthoritativeVehicle(entry);
@@ -1192,11 +1197,11 @@ public sealed partial class AISyncService
         if (message.StatusOverride != AIStatus.Dormant && message.StatusOverride != AIStatus.Dead)
             entry.Status = message.StatusOverride;
 
-        if (!localAuthVehicle && !suppressVehicleState)
+        if (!localAuthVehicle && !suppressVehicleState && (entry.IsVehicle || message.Timestamp >= entry.LastAnimSample.t))
         {
             entry.LastAnimSample = new AnimSample
             {
-                t = Time.unscaledTimeAsDouble,
+                t = entry.IsVehicle ? Time.unscaledTimeAsDouble : message.Timestamp,
                 speed = message.MoveSpeed,
                 dirX = message.MoveDirX,
                 dirY = message.MoveDirY,
@@ -1204,6 +1209,7 @@ public sealed partial class AISyncService
                 attack = message.IsAttacking,
                 hand = message.HandState,
                 gunReady = message.GunReady,
+                rightHandOut = message.RightHandOut,
                 vehicleType = message.VehicleType,
                 stateHash = message.StateHash,
                 normTime = message.NormTime
@@ -2042,6 +2048,7 @@ public sealed partial class AISyncService
             IsAttacking = sample.attack,
             HandState = sample.hand,
             GunReady = sample.gunReady,
+            RightHandOut = sample.rightHandOut,
             ActiveWeaponTypeId = GetActiveWeaponType(entry.Id),
             VehicleType = sample.vehicleType,
             StateHash = sample.stateHash,
@@ -2050,9 +2057,8 @@ public sealed partial class AISyncService
         };
 
         var signature = ComputeStateSignature(in message);
-        // An idle area's last unreliable pose may be lost; periodically resend its current anchor.
-        if (HasNativeArea(entry.CharacterPresetKey))
-            signature = HashCode.Combine(signature, Mathf.FloorToInt(Time.unscaledTime / Mathf.Max(1f, IdleStateRecordInterval)));
+        // Periodically refresh unchanged poses so one lost packet cannot strand an idle observer.
+        signature = HashCode.Combine(signature, Mathf.FloorToInt(Time.unscaledTime / Mathf.Max(1f, IdleStateRecordInterval)));
         if (_lastStateSignatures.TryGetValue(entry.Id, out var lastState) && lastState == signature)
             return;
         _lastStateSignatures[entry.Id] = signature;
@@ -2407,6 +2413,7 @@ public sealed partial class AISyncService
             LastKnownPosition = entry.LastKnownPosition != Vector3.zero ? entry.LastKnownPosition : entry.SpawnPosition,
             LastKnownRotation = entry.LastKnownRotation != Quaternion.identity ? entry.LastKnownRotation : entry.SpawnRotation,
             LastKnownVelocity = entry.LastKnownVelocity,
+            Animation = entry.Controller ? CaptureAnimSample(entry, entry.Controller) : entry.LastAnimSample,
             LastKnownRemoteTime = entry.IsVehicle && entry.LastKnownRemoteTime > 0d ? entry.LastKnownRemoteTime :
                 entry.LastStateSentTime > 0f ? entry.LastStateSentTime : Time.unscaledTimeAsDouble
         };
@@ -2570,6 +2577,7 @@ public sealed partial class AISyncService
         hash.Add(message.IsAttacking);
         hash.Add(message.HandState);
         hash.Add(message.GunReady);
+        hash.Add(message.RightHandOut);
         hash.Add(message.ActiveWeaponTypeId);
         hash.Add(message.VehicleType);
         hash.Add(message.StateHash);
@@ -2624,7 +2632,7 @@ public sealed partial class AISyncService
         var applyHealth = _clientHealthOrder.TryApply(entry.Id, snapshot.HealthReceiveOrder);
         if (applyHealth)
         {
-            entry.Status = forceSpawn && snapshot.Status != AIStatus.Dead
+            entry.Status = forceSpawn && snapshot.Status != AIStatus.Dead && snapshot.Status != AIStatus.Despawned
                 ? AIStatus.Active
                 : snapshot.Status;
             entry.MaxHealth = snapshot.MaxHealth;
@@ -2632,7 +2640,7 @@ public sealed partial class AISyncService
             entry.BodyArmor = snapshot.BodyArmor;
             entry.HeadArmor = snapshot.HeadArmor;
         }
-        entry.Activated = forceSpawn || snapshot.Activated;
+        entry.Activated = _clientActivationOrder.Apply(entry.Id, snapshot.ActivationReceiveOrder, forceSpawn || snapshot.Activated);
         if (entry.Status == AIStatus.Dead)
             entry.Activated = false;
         entry.ShowHealthBar = snapshot.ShowHealthBar;
@@ -2640,6 +2648,11 @@ public sealed partial class AISyncService
         entry.VehicleAnimationType = snapshot.VehicleAnimationType;
         entry.VehicleWalkSpeed = snapshot.VehicleWalkSpeed;
         entry.VehicleRunSpeed = snapshot.VehicleRunSpeed;
+        if (!entry.IsVehicle && snapshot.Animation.t >= entry.LastAnimSample.t)
+        {
+            entry.LastAnimSample = snapshot.Animation;
+            entry.LastStateReceivedTime = Time.unscaledTime;
+        }
         SetActiveWeapon(entry.Id, snapshot.ActiveWeaponSlot, snapshot.ActiveWeaponTypeId);
         if (entry.IsVehicle || snapshot.LastKnownRemoteTime >= entry.LastKnownRemoteTime)
         {
@@ -2972,7 +2985,7 @@ public sealed partial class AISyncService
 
     private void Client_RaiseQuestKillCredit(int id, in AIHealthBroadcastRpc message)
     {
-        if (!message.HasDamage || SharedHome.Active)
+        if (!message.HasDamage)
             return;
         var attacker = CharacterMainControl.Main;
         if (!attacker) return;
@@ -3006,7 +3019,6 @@ public sealed partial class AISyncService
 
     private bool Client_RaiseQuestKillCredit(int id, Health health, DamageInfo info, DamageInfo[] evidence, bool assist)
     {
-        if (SharedHome.Active) return false;
         if (IsServer || !health || !CharacterMainControl.Main)
             return false;
 
@@ -3014,8 +3026,16 @@ public sealed partial class AISyncService
             info.fromCharacter = CharacterMainControl.Main;
         if (info.fromCharacter != CharacterMainControl.Main)
             return false;
+        if (SharedHome.Enabled && !SharedHome.Active)
+            return false;
         if (!_clientQuestKillCreditRaised.Add(id))
             return false;
+
+        if (SharedHome.Active)
+        {
+            if (!assist) RaiseStaticHealthOnDead(health, info);
+            return true;
+        }
 
         var item = health.TryGetCharacter()?.CharacterItem;
         if (!assist && item && health.team != Teams.player)
@@ -3031,6 +3051,7 @@ public sealed partial class AISyncService
 
         try
         {
+            using var audio = CoopAudioSync.BeginSuppress();
             if (HealthOnDeadEventField?.GetValue(null) is Action<Health, DamageInfo> handler)
                 handler.Invoke(health, info);
         }
@@ -3910,6 +3931,7 @@ public sealed partial class AISyncService
             sample.attack = animator.GetBool(AnimAttackHash);
             sample.hand = animator.GetInteger(AnimHandStateHash);
             sample.gunReady = animator.GetBool(AnimGunReadyHash);
+            sample.rightHandOut = NativeAnimationParameters.ReadRightHandOut(animator);
             sample.vehicleType = animator.GetInteger(AnimVehicleTypeHash);
 
             var state = animator.GetCurrentAnimatorStateInfo(0);
@@ -4131,6 +4153,7 @@ public sealed partial class AISyncService
             hash.Add(sample.attack);
             hash.Add(sample.hand);
             hash.Add(sample.gunReady);
+            hash.Add(sample.rightHandOut);
             hash.Add(sample.vehicleType);
             hash.Add(sample.stateHash);
             hash.Add(sample.normTime);

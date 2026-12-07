@@ -34,6 +34,8 @@ public class SceneNet : MonoBehaviour
     public bool allowLocalSceneLoad;
     private readonly LocalSceneLoadPermit _localLoadPermit = new();
     private int _clientGateGeneration;
+    private int _networkGeneration;
+    internal int NetworkGeneration => _networkGeneration;
 
     public bool sceneUseLocation;
     public string sceneLocationName;
@@ -538,6 +540,25 @@ public class SceneNet : MonoBehaviour
         EscapeFromDuckovCoopMod.Utils.SceneTriggerResetter.ResetAllSceneTriggers();
     }
 
+    public void ResetNetworkState()
+    {
+        _networkGeneration++;
+        _clientGateGeneration++;
+        _srvLoadInProgress = false;
+        _srvSceneGateOpen = false;
+        _srvGateSid = null;
+        _srvGateReadyPids.Clear();
+        _cliGateSid = null;
+        _cliSceneGateReleased = false;
+        _sceneReadySidSent = null;
+        _cliForceSpawnAtHost = false;
+        _cliHostReadyReceived = false;
+        _cliPendingPostLoadSnap = false;
+        IsDoteleportMap = false;
+        ResetTeleporterVote();
+        WaitingSynchronizationUI.Instance?.Hide();
+    }
+
     public void Client_SendReadySet(bool ready)
     {
         if (IsServer || connectedPeer == null) return;
@@ -762,7 +783,10 @@ public class SceneNet : MonoBehaviour
         bool notifyEvac, bool saveToFile,
         bool useLocation, string locationName, int beaconIndex = -1)
     {
-        if (_srvPendingBeginLoad || _srvPendingSceneLoad || _srvLoadInProgress || SceneLoader.IsSceneLoading || TeleporterTravel.IsActive)
+        if (locationName == "DoTeleport" && (!MultiSceneCore.Instance ||
+            !MultiSceneCore.Instance.SubScenes.Any(e => e.sceneID == targetSceneId))) return;
+        if (_srvPendingBeginLoad || _srvPendingSceneLoad || _srvLoadInProgress || SceneLoader.IsSceneLoading ||
+            MultiSceneCore.Instance && MultiSceneCore.Instance.IsLoading || TeleporterTravel.IsActive)
             return;
         if (sceneVoteActive)
         {
@@ -918,12 +942,14 @@ public class SceneNet : MonoBehaviour
     public async UniTask Server_SceneGateAsync()
     {
         if (!IsServer || !networkStarted) return;
+        var generation = _networkGeneration;
 
         _srvGateSid = TryGuessActiveSceneId();
         _srvSceneGateOpen = true;
 
         // 确保在主线程下一帧再去放行客户端，避免加载钩子里抢占资源导致卡住
         await UniTask.Yield();
+        if (generation != _networkGeneration || !IsServer || !networkStarted) return;
 
         // 放行已经举手的所有客户端
         if (playerStatuses != null && playerStatuses.Count > 0)
@@ -977,11 +1003,13 @@ public class SceneNet : MonoBehaviour
     {
         if (locationName == "DoTeleport")
             return;
+        var generation = _networkGeneration;
 
         // 最多重试两次，每次间隔 1s，防止偶发竞态导致首轮加载没有触发
         for (var attempt = 0; attempt < 2; attempt++)
         {
             await UniTask.Delay(TimeSpan.FromSeconds(1));
+            if (generation != _networkGeneration || !networkStarted) return;
 
             if (_localSceneLoadLaunched) break;
 
@@ -994,9 +1022,11 @@ public class SceneNet : MonoBehaviour
 
     private async UniTaskVoid FallbackRetryTeleport(string targetSceneId, string teleporterName)
     {
+        var generation = _networkGeneration;
         for (var attempt = 0; attempt < 2; attempt++)
         {
             await UniTask.Delay(TimeSpan.FromSeconds(1));
+            if (generation != _networkGeneration || !networkStarted) return;
 
             if (_localSceneLoadLaunched) break;
 

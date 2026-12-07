@@ -43,6 +43,7 @@ public struct AnimSample
     public int vehicleType;
     public bool gunReady, dashing;
     public bool attack;
+    public bool rightHandOut;
     public int stateHash;
     public float normTime;
 }

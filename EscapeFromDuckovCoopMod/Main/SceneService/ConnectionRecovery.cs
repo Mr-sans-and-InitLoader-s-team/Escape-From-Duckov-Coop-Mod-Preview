@@ -1,4 +1,5 @@
 using Steamworks;
+using Duckov.Scenes;
 
 namespace EscapeFromDuckovCoopMod;
 
@@ -65,7 +66,8 @@ internal static class ConnectionRecovery
             {
                 NextAttemptAt = Time.unscaledTime + (Attempt == 0 ? 3f : 5f);
                 await UniTask.WaitUntil(() => !Current() || Time.unscaledTime >= NextAttemptAt &&
-                    !SceneLoader.IsSceneLoading && !SharedHome.Reloading && !SharedHomeLoadouts.Restoring &&
+                    !SceneLoader.IsSceneLoading && (!MultiSceneCore.Instance || !MultiSceneCore.Instance.IsLoading) &&
+                    !SharedHome.Reloading && !SharedHomeLoadouts.Restoring &&
                     (!shared || SharedHomeEntry.AtMainMenu));
                 if (!Current()) return;
                 Attempt++;

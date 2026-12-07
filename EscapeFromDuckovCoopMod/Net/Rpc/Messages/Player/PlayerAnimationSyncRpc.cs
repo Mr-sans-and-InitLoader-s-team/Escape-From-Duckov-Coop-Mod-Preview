@@ -1,5 +1,6 @@
 ﻿using LiteNetLib;
 using LiteNetLib.Utils;
+using System.IO;
 
 namespace EscapeFromDuckovCoopMod;
 
@@ -17,6 +18,7 @@ public struct PlayerAnimationSyncRpc : IRpcMessage
     public int VehicleType;
     public int StateHash;
     public float NormTime;
+    public bool RightHandOut;
 
     public void Serialize(NetDataWriter writer)
     {
@@ -31,6 +33,7 @@ public struct PlayerAnimationSyncRpc : IRpcMessage
         writer.Put(VehicleType);
         writer.Put(StateHash);
         writer.Put(NormTime);
+        writer.Put(RightHandOut);
     }
 
     public void Deserialize(NetPacketReader reader)
@@ -46,5 +49,8 @@ public struct PlayerAnimationSyncRpc : IRpcMessage
         VehicleType = reader.GetInt();
         StateHash = reader.GetInt();
         NormTime = reader.GetFloat();
+        if (reader.AvailableBytes < 1)
+            throw new EndOfStreamException("Player animation sync is missing trailing RightHandOut.");
+        RightHandOut = reader.GetBool();
     }
 }

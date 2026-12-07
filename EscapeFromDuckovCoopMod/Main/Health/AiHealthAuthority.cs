@@ -59,7 +59,7 @@ public sealed partial class AISyncService
 
     public void Server_HandleHealthReport(RpcContext context, AIHealthReportRpc message)
     {
-        if (!IsServer || context.Sender == null || CheckAndHandleSyncBlock()) return;
+        if (!IsServer || context.Sender == null || !SharedHomeCompatibility.Allows(context.Sender) || CheckAndHandleSyncBlock()) return;
         // Clients request hits. Their predicted HP, armor and death are never authoritative.
         if (!message.HasDamage || message.Damage.DamageValue < 0f ||
             float.IsNaN(message.Damage.DamageValue) || float.IsInfinity(message.Damage.DamageValue)) return;

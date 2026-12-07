@@ -341,6 +341,7 @@ internal static class Patch_Mapen_DoTeleport
         if (mod == null || !mod.networkStarted) return true;
         var sceneNet = SceneNet.Instance;
         if (sceneNet == null) return true;
+        if (!MultiSceneCore.Instance || !MultiSceneCore.Instance.SubScenes.Any(e => e.sceneID == __instance.Target.SceneID)) return true;
         if (sceneNet.IsLocalSceneLoadAllowed(__instance.Target.SceneID)) return true;
         if (sceneNet.sceneVoteActive) return false;
     

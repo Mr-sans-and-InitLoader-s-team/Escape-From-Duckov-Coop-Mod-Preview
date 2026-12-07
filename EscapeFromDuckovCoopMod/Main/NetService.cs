@@ -515,7 +515,7 @@ public class NetService : MonoBehaviour, ICoopNetworkListener, IModNetworkServic
         CorpseRecovery.StopNetwork();
         TeleporterTravel.Reset();
         TeleporterSpawnEntry.Reset();
-        SceneNet.Instance?.ResetTeleporterVote();
+        SceneNet.Instance?.ResetNetworkState();
         ColdBuffSync.Reset();
         COOPManager.Buff?.Reset();
         HealthM.Instance?.ResetDeathReports();

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using LiteNetLib;
 using LiteNetLib.Utils;
 using UnityEngine;
@@ -35,6 +36,8 @@ public struct AISnapshotChunkRpc : IRpcMessage
         // Keep the legacy inline entries intact; optional layers follow the entire chunk.
         for (var i = 0; i < count; i++)
             (list != null ? list[i] : Entries[i]).WriteBuffLayers(writer);
+        for (var i = 0; i < count; i++)
+            (list != null ? list[i] : Entries[i]).WriteAnimation(writer);
     }
 
     public void Deserialize(NetPacketReader reader)
@@ -50,6 +53,10 @@ public struct AISnapshotChunkRpc : IRpcMessage
         }
         for (var i = 0; i < count && reader.AvailableBytes > 0; i++)
             Entries[i].ReadBuffLayers(reader);
+        if (reader.AvailableBytes != count * 40)
+            throw new EndOfStreamException("Invalid AI snapshot animation trailer length.");
+        for (var i = 0; i < count; i++)
+            Entries[i].ReadAnimation(reader);
     }
 }
 
@@ -58,6 +65,7 @@ public struct AISnapshotEntry
     // Local receipt order survives the deferred snapshot queue; it is not serialized.
     internal long HealthReceiveOrder;
     internal long BuffReceiveOrder;
+    internal long ActivationReceiveOrder;
     public int Id;
     public int SceneBuildIndex;
     public string ScenePath;
@@ -93,6 +101,41 @@ public struct AISnapshotEntry
     public int[] BuffWeaponTypeIds;
     public int[] BuffIds;
     public int[] BuffLayers;
+    public AnimSample Animation;
+
+    internal void WriteAnimation(NetDataWriter writer)
+    {
+        writer.Put(Animation.t);
+        writer.Put(Animation.speed);
+        writer.Put(Animation.dirX);
+        writer.Put(Animation.dirY);
+        writer.Put(Animation.hand);
+        writer.Put(Animation.vehicleType);
+        writer.Put(Animation.gunReady);
+        writer.Put(Animation.dashing);
+        writer.Put(Animation.attack);
+        writer.Put(Animation.rightHandOut);
+        writer.Put(Animation.stateHash);
+        writer.Put(Animation.normTime);
+    }
+
+    internal void ReadAnimation(NetPacketReader reader)
+    {
+        if (reader.AvailableBytes < 40)
+            throw new EndOfStreamException("Truncated AI snapshot animation sample.");
+        Animation.t = reader.GetDouble();
+        Animation.speed = reader.GetFloat();
+        Animation.dirX = reader.GetFloat();
+        Animation.dirY = reader.GetFloat();
+        Animation.hand = reader.GetInt();
+        Animation.vehicleType = reader.GetInt();
+        Animation.gunReady = reader.GetBool();
+        Animation.dashing = reader.GetBool();
+        Animation.attack = reader.GetBool();
+        Animation.rightHandOut = reader.GetBool();
+        Animation.stateHash = reader.GetInt();
+        Animation.normTime = reader.GetFloat();
+    }
 
     internal void WriteBuffLayers(NetDataWriter writer)
     {

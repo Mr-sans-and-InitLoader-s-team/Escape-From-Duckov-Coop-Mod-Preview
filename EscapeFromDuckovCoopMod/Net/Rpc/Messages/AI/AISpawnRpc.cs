@@ -1,3 +1,4 @@
+using System.IO;
 using LiteNetLib;
 using LiteNetLib.Utils;
 
@@ -12,11 +13,15 @@ public struct AISpawnRpc : IRpcMessage
     {
         Entry.Serialize(writer);
         Entry.WriteBuffLayers(writer);
+        Entry.WriteAnimation(writer);
     }
 
     public void Deserialize(NetPacketReader reader)
     {
         Entry.Deserialize(reader);
-        if (reader.AvailableBytes > 0) Entry.ReadBuffLayers(reader);
+        Entry.ReadBuffLayers(reader);
+        if (reader.AvailableBytes != 40)
+            throw new EndOfStreamException("Invalid AI spawn animation trailer length.");
+        Entry.ReadAnimation(reader);
     }
 }

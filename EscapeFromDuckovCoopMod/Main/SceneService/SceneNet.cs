@@ -219,7 +219,8 @@ public class SceneNet : MonoBehaviour
         if (!IsServer || !_srvPendingBeginLoad)
             return;
 
-        if (Time.unscaledTime < _srvPendingBeginLoadTime)
+        if (Time.unscaledTime < _srvPendingBeginLoadTime || SceneLoader.IsSceneLoading ||
+            MultiSceneCore.Instance && MultiSceneCore.Instance.IsLoading)
             return;
 
         _srvPendingBeginLoad = false;
@@ -281,7 +282,8 @@ public class SceneNet : MonoBehaviour
         if (!IsServer || !_srvPendingSceneLoad)
             return;
 
-        if (Time.unscaledTime < _srvPendingSceneLoadTime)
+        if (Time.unscaledTime < _srvPendingSceneLoadTime || SceneLoader.IsSceneLoading ||
+            MultiSceneCore.Instance && MultiSceneCore.Instance.IsLoading)
             return;
 
         _srvPendingSceneLoad = false;

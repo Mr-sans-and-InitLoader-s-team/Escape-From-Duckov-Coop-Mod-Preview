@@ -21,16 +21,18 @@ internal sealed class CoopModeBackdrop : MaskableGraphic
         if (_style == null) return;
         const int steps = 96;
         var area = rectTransform.rect;
+        var contrast = MModUITheme.IsDarkTheme ? .36f : 1f;
+        var direction = _style.lightDirection.normalized;
+        var perpendicular = new Vector2(-direction.y, direction.x);
+        var ambient = Color.Lerp(_base, _style.ambient, _style.ambient.a);
         for (var y = 0; y <= steps; y++)
         for (var x = 0; x <= steps; x++)
         {
             var point = new Vector2(x / (float)steps, y / (float)steps);
-            var shade = Color.Lerp(_base, _style.ambient, _style.ambient.a);
             var floor = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(_style.floorHeight - .08f, _style.floorHeight + .08f, point.y));
-            shade = Color.Lerp(shade, _style.floor, floor * _style.floor.a);
-            var along = Vector2.Dot(point - _style.lightOrigin, _style.lightDirection.normalized);
-            var across = Mathf.Abs(Vector2.Dot(point - _style.lightOrigin,
-                new Vector2(-_style.lightDirection.y, _style.lightDirection.x).normalized));
+            var shade = Color.Lerp(ambient, _style.floor, floor * _style.floor.a);
+            var along = Vector2.Dot(point - _style.lightOrigin, direction);
+            var across = Mathf.Abs(Vector2.Dot(point - _style.lightOrigin, perpendicular));
             var beam = Mathf.Exp(-across * across / (_style.lightWidth * _style.lightWidth)) *
                 Mathf.Clamp01(1 - Mathf.Abs(along) / _style.lightLength);
             shade = Color.Lerp(shade, _style.light, beam * _style.light.a);
@@ -39,7 +41,7 @@ internal sealed class CoopModeBackdrop : MaskableGraphic
                 var offset = new Vector2((point.x - shadow.center.x) / shadow.size.x, (point.y - shadow.center.y) / shadow.size.y);
                 shade = Color.Lerp(shade, _style.shadow, Mathf.Exp(-offset.sqrMagnitude * 2) * _style.shadow.a);
             }
-            shade = Color.Lerp(_base, shade, 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(_style.fadeTop, 1, point.y)));
+            shade = Color.Lerp(_base, shade, contrast * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(_style.fadeTop, 1, point.y))));
             shade.a = 1;
             mesh.AddVert(new Vector3(area.xMin + point.x * area.width, area.yMin + point.y * area.height), shade, Vector2.zero);
             if (x == steps || y == steps) continue;

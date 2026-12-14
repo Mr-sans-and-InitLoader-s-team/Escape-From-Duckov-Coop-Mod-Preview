@@ -127,14 +127,22 @@ public class NetService : MonoBehaviour, ICoopNetworkListener, IModNetworkServic
         return fallback;
     }
 
+    private string _localSteamName;
+    private float _nextSteamNameCheck;
+
+    internal string PollLocalSteamName() =>
+        _localSteamName != null && Time.unscaledTime < _nextSteamNameCheck ? _localSteamName : ResolveLocalSteamName();
+
     public string ResolveLocalSteamName()
     {
+        _nextSteamNameCheck = Time.unscaledTime + 1f;
+        _localSteamName = string.Empty;
         if (!SteamManager.Initialized)
             return string.Empty;
 
         try
         {
-            return SanitizeSteamName(SteamFriends.GetPersonaName());
+            return _localSteamName = SanitizeSteamName(SteamFriends.GetPersonaName());
         }
         catch (Exception ex)
         {
@@ -263,7 +271,8 @@ public class NetService : MonoBehaviour, ICoopNetworkListener, IModNetworkServic
             RPCPlayer.ClearVehicleRiders();
             PlayerPositionOrder.Clear();
             CoopTool._cliPendingRemoteHp.Clear();
-            CustomFace._cliPendingFace.Clear();
+            _localSteamName = null;
+            CustomFace.ResetCache();
             SceneNet.Instance?._cliLastSceneIdByPlayer.Clear();
         }
 
@@ -544,6 +553,7 @@ public class NetService : MonoBehaviour, ICoopNetworkListener, IModNetworkServic
         SceneM._srvPeerScene.Clear();
 
         localPlayerStatus = null;
+        _localSteamName = null;
         _selfNetworkId = null;
 
         foreach (var kvp in remoteCharacters)

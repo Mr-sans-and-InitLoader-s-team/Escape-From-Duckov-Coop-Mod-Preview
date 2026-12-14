@@ -288,8 +288,6 @@ public class ModBehaviourF : MonoBehaviour
 
         COOPManager.GrenadeM.ProcessPendingGrenades();
 
-        if (IsServer) HealthM.Instance.Server_EnsureAllHealthHooks();
-
         // 投票期间按 J 切换准备
         if (SceneNet.Instance.sceneVoteActive && Input.GetKeyDown(readyKey))
         {

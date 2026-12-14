@@ -100,7 +100,7 @@ public sealed class AISyncSettingsUI : MonoBehaviour
         if (MModUITheme.IsSummerTheme)
             return new Color(0.66f, 0.89f, 1f, 0.96f);
         if (MModUITheme.IsDarkTheme)
-            return new Color(0.07f, 0.09f, 0.12f, 0.96f);
+            return WithAlpha(MModUI.GlassTheme.PanelBg, 0.96f);
         return new Color(0.90f, 0.93f, 0.96f, 0.94f);
     }
 
@@ -111,7 +111,7 @@ public sealed class AISyncSettingsUI : MonoBehaviour
         if (MModUITheme.IsSummerTheme)
             return new Color(1f, 1f, 1f, Mathf.Min(alpha + 0.02f, 0.94f));
         if (MModUITheme.IsDarkTheme)
-            return new Color(0.11f, 0.14f, 0.18f, Mathf.Min(alpha, 0.94f));
+            return WithAlpha(MModUI.GlassTheme.CardBg, alpha);
         return new Color(0.98f, 0.99f, 1f, alpha);
     }
 
@@ -122,7 +122,7 @@ public sealed class AISyncSettingsUI : MonoBehaviour
         if (MModUITheme.IsSummerTheme)
             return new Color(0.05f, 0.58f, 0.90f, 0.12f);
         if (MModUITheme.IsDarkTheme)
-            return new Color(0.18f, 0.22f, 0.28f, 0.22f);
+            return WithAlpha(MModUI.ModernColors.BgDark, 0.26f);
         return new Color(0.88f, 0.92f, 0.97f, 0.18f);
     }
 
@@ -149,16 +149,35 @@ public sealed class AISyncSettingsUI : MonoBehaviour
         if (selectable == null)
             return;
 
+        if (MModUITheme.IsDarkTheme && selectable.targetGraphic != null)
+        {
+            // ColorTint multiplies the graphic color. Keep the theme color in the ColorBlock only.
+            selectable.targetGraphic.color = Color.white;
+            if (selectable is TMP_InputField input)
+            {
+                baseColor = MModUI.ModernColors.BgMedium;
+                input.customCaretColor = true;
+                input.caretColor = MModUI.ModernColors.TextPrimary;
+                input.selectionColor = WithAlpha(MModUI.ModernColors.Primary, 0.32f);
+            }
+            else if (selectable is Toggle)
+                baseColor = MModUI.ModernColors.InputBg;
+            else if (baseColor == MModUI.GlassTheme.InputBg)
+                baseColor = MModUI.GlassTheme.ButtonBg;
+        }
+
         var highlighted = SettingsBlendColor(SettingsAdjustColor(baseColor, 1.08f), MModUI.ModernColors.PrimaryHover, 0.18f);
         var pressed = SettingsBlendColor(SettingsAdjustColor(baseColor, 0.72f), MModUI.ModernColors.PrimaryActive, 0.30f);
         var colors = selectable.colors;
         colors.normalColor = baseColor;
         colors.highlightedColor = highlighted;
         colors.pressedColor = pressed;
-        colors.selectedColor = highlighted;
+        colors.selectedColor = MModUITheme.IsDarkTheme && selectable is Button ? baseColor : highlighted;
         colors.disabledColor = WithAlpha(SettingsAdjustColor(baseColor, 0.82f), Mathf.Min(baseColor.a, 0.34f));
-        colors.colorMultiplier = 1.06f;
-        colors.fadeDuration = 0.06f;
+        if (MModUITheme.IsDarkTheme && selectable is Toggle)
+            colors.disabledColor = WithAlpha(baseColor, 0.88f);
+        colors.colorMultiplier = MModUITheme.IsDarkTheme ? 1f : 1.06f;
+        colors.fadeDuration = MModUITheme.IsDarkTheme ? 0.1f : 0.06f;
         selectable.transition = Selectable.Transition.ColorTint;
         selectable.colors = colors;
 
@@ -330,9 +349,12 @@ public sealed class AISyncSettingsUI : MonoBehaviour
         bodyLayout.childControlHeight = true;
         bodyLayout.childForceExpandWidth = true;
         bodyLayout.childForceExpandHeight = true;
-        var bodyImage = body.AddComponent<Image>();
-        MModUI.StyleControlImage(bodyImage, SettingsSurfaceColor(MModUITheme.IsDarkTheme ? 0.72f : 0.76f));
-        MModUI.AddControlChrome(body, WithAlpha(MModUI.ModernColors.InputBorder, 0.26f), WithAlpha(MModUI.ModernColors.Shadow, 0.10f), new Vector2(0f, -4f));
+        if (!MModUITheme.IsDarkTheme)
+        {
+            var bodyImage = body.AddComponent<Image>();
+            MModUI.StyleControlImage(bodyImage, SettingsSurfaceColor(0.76f));
+            MModUI.AddControlChrome(body, WithAlpha(MModUI.ModernColors.InputBorder, 0.26f), WithAlpha(MModUI.ModernColors.Shadow, 0.10f), new Vector2(0f, -4f));
+        }
 
         var nav = CreateNavColumn(body.transform);
         var pagesWrapper = new GameObject("PagesWrapper");
@@ -344,8 +366,9 @@ public sealed class AISyncSettingsUI : MonoBehaviour
         _pagesWrapperLayout.minWidth = 1180f;
 
         var pagesImage = pagesWrapper.AddComponent<Image>();
-        MModUI.StyleControlImage(pagesImage, SettingsSurfaceColor(MModUITheme.IsDarkTheme ? 0.58f : 0.72f));
-        MModUI.AddControlChrome(pagesWrapper, WithAlpha(MModUI.ModernColors.InputBorder, 0.18f), WithAlpha(MModUI.ModernColors.Shadow, 0.06f), new Vector2(0f, -2f));
+        MModUI.StyleControlImage(pagesImage, MModUITheme.IsDarkTheme ? MModUI.GlassTheme.ViewportBg : SettingsSurfaceColor(0.72f));
+        if (!MModUITheme.IsDarkTheme)
+            MModUI.AddControlChrome(pagesWrapper, WithAlpha(MModUI.ModernColors.InputBorder, 0.18f), WithAlpha(MModUI.ModernColors.Shadow, 0.06f), new Vector2(0f, -2f));
 
         _pagesScroll = pagesWrapper.AddComponent<ScrollRect>();
         _pagesScroll.horizontal = false;
@@ -606,7 +629,7 @@ public sealed class AISyncSettingsUI : MonoBehaviour
 
         var image = header.AddComponent<Image>();
         MModUI.StyleControlImage(image, SettingsSurfaceColor(MModUITheme.IsDarkTheme ? 0.82f : 0.84f));
-        MModUI.AddControlChrome(header, WithAlpha(MModUI.ModernColors.InputBorder, 0.28f), WithAlpha(MModUI.ModernColors.Shadow, 0.10f), new Vector2(0f, -3f));
+        MModUI.AddControlChrome(header, WithAlpha(MModUI.ModernColors.InputBorder, MModUITheme.IsDarkTheme ? 0.09f : 0.28f), WithAlpha(MModUI.ModernColors.Shadow, 0.10f), new Vector2(0f, -3f));
     }
 
     private void CreateCloseButton(Transform parent)
@@ -689,7 +712,7 @@ public sealed class AISyncSettingsUI : MonoBehaviour
         scrollRect.vertical = true;
         scrollRect.movementType = ScrollRect.MovementType.Clamped;
         var scrollImage = scrollObj.AddComponent<Image>();
-        scrollImage.color = new Color(1f, 1f, 1f, 0.02f);
+        scrollImage.color = MModUITheme.IsDarkTheme ? Color.clear : new Color(1f, 1f, 1f, 0.02f);
         var scrollLayout = scrollObj.AddComponent<LayoutElement>();
         scrollLayout.flexibleHeight = 1;
         scrollLayout.minHeight = 720f;
@@ -704,7 +727,7 @@ public sealed class AISyncSettingsUI : MonoBehaviour
         viewportRect.offsetMax = Vector2.zero;
         viewport.AddComponent<RectMask2D>();
         var viewportImage = viewport.AddComponent<Image>();
-        viewportImage.color = new Color(1f, 1f, 1f, 0.01f);
+        viewportImage.color = MModUITheme.IsDarkTheme ? Color.clear : new Color(1f, 1f, 1f, 0.01f);
 
         var content = new GameObject("Content");
         content.transform.SetParent(viewport.transform, false);
@@ -747,7 +770,7 @@ public sealed class AISyncSettingsUI : MonoBehaviour
 
         var background = nav.AddComponent<Image>();
         MModUI.StyleControlImage(background, SettingsSurfaceColor(MModUITheme.IsDarkTheme ? 0.70f : 0.82f));
-        MModUI.AddControlChrome(nav, WithAlpha(MModUI.ModernColors.InputBorder, 0.22f), WithAlpha(MModUI.ModernColors.Shadow, 0.08f), new Vector2(0f, -3f));
+        MModUI.AddControlChrome(nav, WithAlpha(MModUI.ModernColors.InputBorder, MModUITheme.IsDarkTheme ? 0.09f : 0.22f), WithAlpha(MModUI.ModernColors.Shadow, 0.08f), new Vector2(0f, -3f));
 
         var navSizer = nav.AddComponent<LayoutElement>();
         navSizer.preferredWidth = 200f;
@@ -804,8 +827,8 @@ public sealed class AISyncSettingsUI : MonoBehaviour
         shadow.effectDistance = new Vector2(0, -6f);
 
         var outline = go.AddComponent<Outline>();
-        outline.effectColor = WithAlpha(MModUI.ModernColors.InputBorder, 0.34f);
-        outline.effectDistance = new Vector2(2f, -2f);
+        outline.effectColor = WithAlpha(MModUI.ModernColors.InputBorder, MModUITheme.IsDarkTheme ? 0.18f : 0.34f);
+        outline.effectDistance = MModUITheme.IsDarkTheme ? new Vector2(1f, -1f) : new Vector2(2f, -2f);
 
         var canvasGroup = go.AddComponent<CanvasGroup>();
         canvasGroup.alpha = 1f;
@@ -819,7 +842,7 @@ public sealed class AISyncSettingsUI : MonoBehaviour
         card.transform.SetParent(parent, false);
         var image = card.AddComponent<Image>();
         MModUI.StyleControlImage(image, SettingsSurfaceColor(MModUITheme.IsDarkTheme ? 0.78f : 0.88f));
-        MModUI.AddControlChrome(card, WithAlpha(MModUI.ModernColors.InputBorder, 0.20f), WithAlpha(MModUI.ModernColors.Shadow, 0.08f), new Vector2(0f, -3f));
+        MModUI.AddControlChrome(card, WithAlpha(MModUI.ModernColors.InputBorder, MModUITheme.IsDarkTheme ? 0.09f : 0.20f), WithAlpha(MModUI.ModernColors.Shadow, 0.08f), new Vector2(0f, -3f));
         var layout = card.AddComponent<VerticalLayoutGroup>();
         layout.padding = new RectOffset(18, 18, 14, 16);
         layout.spacing = 10;
@@ -879,19 +902,21 @@ public sealed class AISyncSettingsUI : MonoBehaviour
         {
             if (kvp.Value == null) continue;
             var selected = kvp.Key == key;
+            var color = selected ? MModUI.ModernColors.Primary :
+                MModUITheme.IsDarkTheme ? MModUI.GlassTheme.ButtonBg : SettingsSurfaceColor(0.62f);
             var img = kvp.Value.GetComponent<Image>();
             if (img != null)
             {
-                MModUI.StyleControlImage(img, selected ? MModUI.ModernColors.Primary : SettingsSurfaceColor(MModUITheme.IsDarkTheme ? 0.54f : 0.62f));
+                MModUI.StyleControlImage(img, color);
             }
 
-            var label = kvp.Value.GetComponentInChildren<TextMeshProUGUI>();
+            var label = kvp.Value.GetComponentInChildren<TextMeshProUGUI>(true);
             if (label != null)
             {
                 label.color = selected ? MModUI.ModernColors.PrimaryText : MModUI.ModernColors.TextPrimary;
             }
 
-            ApplySettingsSelectableFeedback(kvp.Value, selected ? MModUI.ModernColors.Primary : SettingsSurfaceColor(MModUITheme.IsDarkTheme ? 0.54f : 0.62f));
+            ApplySettingsSelectableFeedback(kvp.Value, color);
         }
 
         ApplySearchFilter(_searchInput != null ? _searchInput.text : string.Empty);
@@ -1420,7 +1445,7 @@ public sealed class AISyncSettingsUI : MonoBehaviour
             }
             ApplySettingsSelectableFeedback(button, selected ? MModUI.ModernColors.Primary : MModUI.GlassTheme.InputBg);
 
-            var label = button.GetComponentInChildren<TextMeshProUGUI>();
+            var label = button.GetComponentInChildren<TextMeshProUGUI>(true);
             if (label != null)
             {
                 label.text = GetThemeModeName(pair.Key);
@@ -1607,7 +1632,7 @@ public sealed class AISyncSettingsUI : MonoBehaviour
 
             ApplySettingsSelectableFeedback(button, selected ? MModUI.ModernColors.Primary : MModUI.GlassTheme.InputBg);
 
-            var label = button.GetComponentInChildren<TextMeshProUGUI>();
+            var label = button.GetComponentInChildren<TextMeshProUGUI>(true);
             if (label != null)
             {
                 label.text = DifficultyManager.GetLocalizedName(kvp.Key);
@@ -1916,9 +1941,9 @@ public sealed class AISyncSettingsUI : MonoBehaviour
         _tooltipRect.pivot = new Vector2(0f, 1f);
 
         var bg = _tooltip.AddComponent<Image>();
-        bg.color = new Color(0f, 0f, 0f, 0.86f);
+        bg.color = MModUITheme.IsDarkTheme ? MModUI.ModernColors.BgMedium : new Color(0f, 0f, 0f, 0.86f);
         var outline = _tooltip.AddComponent<Outline>();
-        outline.effectColor = new Color(1f, 0f, 0f, 0.35f);
+        outline.effectColor = MModUITheme.IsDarkTheme ? MModUI.ModernColors.InputBorder : new Color(1f, 0f, 0f, 0.35f);
         outline.effectDistance = new Vector2(1f, -1f);
 
         var layout = _tooltip.AddComponent<VerticalLayoutGroup>();

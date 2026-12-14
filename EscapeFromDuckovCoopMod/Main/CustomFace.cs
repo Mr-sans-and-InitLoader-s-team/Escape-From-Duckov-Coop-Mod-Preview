@@ -23,9 +23,22 @@ public static class CustomFace
     // 客户端：远端玩家待应用的外观缓存
     public static readonly Dictionary<string, string> _cliPendingFace = new();
     private static NetService Service => NetService.Instance;
+    private static float _nextFaceCheck;
+    private static bool _sharedOverlay;
+
+    internal static void InvalidateLocalFace() => _nextFaceCheck = 0f;
+
+    internal static string PollLocalFace()
+    {
+        var cached = LocalPlayerManager.Instance._lastGoodFaceJson;
+        if (!string.IsNullOrEmpty(cached) && _sharedOverlay == SharedHomeSave.OverlayActive && Time.unscaledTime < _nextFaceCheck)
+            return cached;
+        return LoadLocalCustomFaceJson();
+    }
 
     internal static void ResetCache()
     {
+        InvalidateLocalFace();
         _cliPendingFace.Clear();
         if (LocalPlayerManager.Instance != null) LocalPlayerManager.Instance._lastGoodFaceJson = null;
     }
@@ -152,7 +165,12 @@ public static class CustomFace
 
             // 3) 记住最近一次非空
             if (!string.IsNullOrEmpty(json) && json != "{}")
+            {
                 LocalPlayerManager.Instance._lastGoodFaceJson = json;
+                _sharedOverlay = SharedHomeSave.OverlayActive;
+                // Native saves invalidate immediately. Recheck direct save-file edits as a fallback.
+                _nextFaceCheck = Time.unscaledTime + 1f;
+            }
 
             // 4) 返回永不为空（尽量用缓存兜底）
             return !string.IsNullOrEmpty(json) && json != "{}" ? json : LocalPlayerManager.Instance._lastGoodFaceJson ?? "";

@@ -104,7 +104,7 @@ public sealed partial class AISyncService
     private readonly Dictionary<string, GameObject> _modelCache = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, CharacterRandomPreset> _presetCache = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, GameObject> _hideIfFoundEnemyCache = new(StringComparer.OrdinalIgnoreCase);
-    private readonly List<AISnapshotEntry> _snapshotBuffer = new();
+    private readonly List<int> _snapshotBuffer = new();
     private readonly List<AISyncEntry> _clientEntryBuffer = new();
     private readonly Queue<AISnapshotEntry> _pendingSnapshotQueue = new();
     private readonly Queue<int> _pendingStateUpdates = new();
@@ -468,19 +468,17 @@ public sealed partial class AISyncService
             {
                 watchers = EnsureServerWatchers(entry);
             }
+            var activeWeaponChanged = RefreshActiveWeapon(entry, cmc);
+            var observed = watchers != null && watchers.Count > 0;
+            if (!observed && now - entry.LastStateSentTime < IdleStateRecordInterval)
+                continue;
+
             var modelTransform = cmc && cmc.characterModel ? cmc.characterModel.transform : null;
             var position = controller.transform.position;
             var rotation = modelTransform ? modelTransform.rotation : controller.transform.rotation;
-            var positionDelta = position - entry.LastKnownPosition;
-            var sampleDeltaTime = Mathf.Max(now - entry.LastStateSentTime, safeDeltaTime);
-            var velocity = positionDelta / sampleDeltaTime;
-            var activeWeaponChanged = RefreshActiveWeapon(entry, cmc);
 
-            if (watchers == null || watchers.Count == 0)
+            if (!observed)
             {
-                if (now - entry.LastStateSentTime < IdleStateRecordInterval)
-                    continue;
-
                 entry.LastKnownPosition = position;
                 entry.LastKnownRotation = rotation;
                 entry.LastKnownVelocity = Vector3.zero;
@@ -488,6 +486,9 @@ public sealed partial class AISyncService
                 continue;
             }
 
+            var positionDelta = position - entry.LastKnownPosition;
+            var sampleDeltaTime = Mathf.Max(now - entry.LastStateSentTime, safeDeltaTime);
+            var velocity = positionDelta / sampleDeltaTime;
             var posDeltaSqr = positionDelta.sqrMagnitude;
             var rotDelta = Quaternion.Angle(rotation, entry.LastKnownRotation);
 
@@ -573,10 +574,9 @@ public sealed partial class AISyncService
             var radiusSqr = message.Radius * message.Radius;
             var reset = message.ForceFull;
 
-            foreach (var entry in Server_SnapshotEntries())
+            foreach (var entry in Server_SnapshotEntries(message.VehiclesOnly))
             {
                 if (entry == null) continue;
-                if (message.VehiclesOnly && !entry.IsVehicle) continue;
 
                 if (hasRadius)
                 {
@@ -584,12 +584,18 @@ public sealed partial class AISyncService
                     if (distanceSqr > radiusSqr && !HasNativeArea(entry.CharacterPresetKey)) continue;
                 }
 
-                var snapshot = BuildSnapshotEntry(entry);
-                var duplicate = !hasRadius && !snapshot.IsVehicle && !message.VehiclesOnly && HasDuplicateSnapshot(entry.Id, in snapshot);
-                if (!reset && duplicate)
-                    continue;
+                // Queued chunks read live state at send time. Only build early for deduplication or missing metadata.
+                if (!hasRadius && !message.VehiclesOnly)
+                {
+                    var snapshot = BuildSnapshotEntry(entry);
+                    var duplicate = !snapshot.IsVehicle && HasDuplicateSnapshot(entry.Id, in snapshot);
+                    if (!reset && duplicate)
+                        continue;
+                }
+                else if (string.IsNullOrEmpty(entry.ModelName) && entry.Controller)
+                    BuildSnapshotEntry(entry);
 
-                _snapshotBuffer.Add(snapshot);
+                _snapshotBuffer.Add(entry.Id);
 
                 if (_snapshotBuffer.Count >= SnapshotChunkSize)
                 {
@@ -898,7 +904,7 @@ public sealed partial class AISyncService
         UpdateClientFrameBudgetScale(deltaTime);
 
         var entryBudget = GetDynamicProcessBudget(Mathf.Min(MaxClientEntryChecksPerFrame, ClientEntryCheckBudgetCap), totalEntries);
-        entryBudget = ScaleBudgetForDelta(entryBudget);
+        entryBudget = Mathf.Min(totalEntries, ScaleBudgetForDelta(entryBudget));
         _clientEntryCursor = Mathf.Clamp(_clientEntryCursor, 0, Mathf.Max(0, totalEntries - 1));
 
         now = Time.unscaledTime;
@@ -910,13 +916,6 @@ public sealed partial class AISyncService
             if (entry == null) continue;
 
             Client_UpdateNativeArea(entry);
-            var forceSpawn = ShouldForceSpawnReplica(entry);
-            if (!entry.Activated && !forceSpawn)
-            {
-                Client_ReleaseReplica(entry.Id);
-                continue;
-            }
-
             if (!ShouldHaveClientReplica(entry))
             {
                 Client_ReleaseReplica(entry.Id);
@@ -2305,7 +2304,7 @@ public sealed partial class AISyncService
             .Where(peer => peer != null && peer.ConnectionState == ConnectionState.Connected &&
                 !_serverSnapshotChunks.ContainsKey(peer) &&
                 service.netManager.GetReliableQueueLength(peer) < MaxReliableQueueBeforeSnapshot)
-            .ToDictionary(peer => peer, _ => new List<AISnapshotEntry>(SnapshotChunkSize));
+            .ToDictionary(peer => peer, _ => new List<int>(SnapshotChunkSize));
         if (buffers.Count == 0) return false;
         var resetPending = reset ? new HashSet<NetPeer>(buffers.Keys) : new HashSet<NetPeer>();
         var range = Mathf.Max(ActivationRadius, VehicleReplicaKeepAliveDistance) * 1.2f;
@@ -2321,7 +2320,7 @@ public sealed partial class AISyncService
             foreach (var pair in buffers)
             {
                 if (!IsPeerWithinRange(pair.Key, GetSnapshotAnchor(in snapshot), range) && !HasNativeArea(entry.CharacterPresetKey)) continue;
-                pair.Value.Add(snapshot);
+                pair.Value.Add(entry.Id);
                 if (pair.Value.Count >= SnapshotChunkSize)
                 {
                     SendSnapshotChunk(pair.Key, pair.Value, resetPending.Remove(pair.Key));
@@ -3857,8 +3856,10 @@ public sealed partial class AISyncService
             }
         }
 
+        if (oldType == activeType && string.Equals(oldSlot, activeSlot, StringComparison.Ordinal))
+            return false;
         SetActiveWeapon(entry.Id, activeSlot, activeType);
-        return oldType != activeType || !string.Equals(oldSlot, activeSlot, StringComparison.Ordinal);
+        return true;
     }
 
     private static string ResolveActiveWeaponSlot(CharacterMainControl cmc, Item item, HandheldSocketTypes fallbackSocket)

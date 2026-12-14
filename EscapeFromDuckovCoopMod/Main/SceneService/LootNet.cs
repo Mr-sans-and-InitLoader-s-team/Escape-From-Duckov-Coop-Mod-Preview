@@ -441,6 +441,19 @@ namespace EscapeFromDuckovCoopMod;
 
     public void Server_SendLootboxState(NetPeer toPeer, Inventory inv)
     {
+        LootStateRpc rpc = default;
+        Server_SendLootboxState(toPeer, inv, ref rpc);
+    }
+
+    internal void Server_BroadcastSharedStorage(Inventory inv)
+    {
+        LootStateRpc rpc = default;
+        foreach (var peer in Service.netManager.ConnectedPeerList)
+            if (SharedHomeCompatibility.Allows(peer)) Server_SendLootboxState(peer, inv, ref rpc);
+    }
+
+    private void Server_SendLootboxState(NetPeer toPeer, Inventory inv, ref LootStateRpc rpc)
+    {
         if (!IsServer || toPeer == null || inv == null) return;
         if (PersonalFormulaLoot.IsPersonal(inv) || PersonalStarterLoot.IsPersonal(inv)) return;
         var lm = LootManagerInstance;
@@ -449,6 +462,13 @@ namespace EscapeFromDuckovCoopMod;
         Server_EnsureInventoryHook(inv);
         Server_AddViewer(inv, toPeer);
 
+        if (rpc.Snapshot == null || rpc.Version != GetCurrentVersion(inv) || rpc.Capacity != inv.Capacity)
+            rpc = BuildLootboxSnapshot(inv, lm);
+        CoopTool.SendRpcTo(toPeer, in rpc);
+    }
+
+    private LootStateRpc BuildLootboxSnapshot(Inventory inv, LootManager lm)
+    {
         var slots = new LootSlotSnapshot[inv.Capacity];
         for (var i = 0; i < inv.Capacity; i++)
         {
@@ -464,7 +484,7 @@ namespace EscapeFromDuckovCoopMod;
                 };
         }
 
-        var rpc = new LootStateRpc
+        return new LootStateRpc
         {
             Id = lm.BuildLootIdentifier(inv),
             IsSnapshot = true,
@@ -472,8 +492,6 @@ namespace EscapeFromDuckovCoopMod;
             Capacity = inv.Capacity,
             Snapshot = slots
         };
-
-        CoopTool.SendRpcTo(toPeer, in rpc);
     }
 
     private void Server_AddViewer(Inventory inv, NetPeer peer)

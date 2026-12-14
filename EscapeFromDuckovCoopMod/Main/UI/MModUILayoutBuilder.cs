@@ -39,15 +39,19 @@ public class MModUILayoutBuilder
     /// </summary>
     public void BuildMainPanel(Transform canvasTransform)
     {
-        _components.MainPanel = _ui.CreateModernPanel("MainPanel", canvasTransform, new Vector2(1160, 760), new Vector2(-1, 0));
+        _components.MainPanel = _ui.CreateModernPanel("MainPanel", canvasTransform, new Vector2(1192, 800), new Vector2(-1, 0));
+        var panelRect = _components.MainPanel.GetComponent<RectTransform>();
+        panelRect.anchorMin = panelRect.anchorMax = panelRect.pivot = new Vector2(.5f, .5f);
+        panelRect.anchoredPosition = Vector2.zero;
         _components.MainPanel.AddComponent<CoopUIInputBlocker>();
         _ui.MakeDraggable(_components.MainPanel);
 
         var mainLayout = _components.MainPanel.AddComponent<VerticalLayoutGroup>();
-        mainLayout.padding = new RectOffset(18, 18, 18, 18);
-        mainLayout.spacing = 14;
+        mainLayout.padding = new RectOffset(22, 22, 16, 22);
+        mainLayout.spacing = 12;
         mainLayout.childForceExpandHeight = false;
-        mainLayout.childControlHeight = false;
+        mainLayout.childControlHeight = true;
+        mainLayout.childControlWidth = true;
 
         // 创建顶部标题栏
         BuildTitleBar(_components.MainPanel.transform);
@@ -70,23 +74,21 @@ public class MModUILayoutBuilder
         var titleBar = _ui.CreateTitleBar(parent);
         _ui.CreateText("Title", titleBar.transform, CoopLocalization.Get("ui.window.title"), 24, MModUI.ModernColors.TextPrimary, TextAlignmentOptions.Left, FontStyles.Bold);
 
-        var spacer = new GameObject("Spacer");
-        spacer.transform.SetParent(titleBar.transform, false);
-        var spacerLayout = spacer.AddComponent<LayoutElement>();
-        spacerLayout.flexibleWidth = 1;
+        BuildTransportModeSelector(titleBar.transform);
 
         // 模式指示器
         var indicatorObj = new GameObject("Indicator");
         indicatorObj.transform.SetParent(titleBar.transform, false);
         var indicatorLayout = indicatorObj.AddComponent<LayoutElement>();
-        indicatorLayout.preferredWidth = 12;
-        indicatorLayout.preferredHeight = 12;
+        indicatorLayout.preferredWidth = 9;
+        indicatorLayout.preferredHeight = 9;
         _components.ModeIndicator = indicatorObj.AddComponent<Image>();
         MModUI.StylePillImage(_components.ModeIndicator, MModUI.ModernColors.Success);
         _components.ModeIndicator.color = MModUI.ModernColors.Success;
 
         _components.ModeText = _ui.CreateText("ModeText", titleBar.transform,
             _ui.IsServer ? CoopLocalization.Get("ui.mode.server") : CoopLocalization.Get("ui.mode.client"), 16, MModUI.ModernColors.TextSecondary, TextAlignmentOptions.Left);
+        _components.ModeText.GetComponent<LayoutElement>().flexibleWidth = 0;
 
         _ui.CreateIconButton("CloseBtn", titleBar.transform, "x", () =>
         {
@@ -108,7 +110,7 @@ public class MModUILayoutBuilder
         contentLayout.childForceExpandWidth = false;
         contentLayout.childForceExpandHeight = true;
         contentLayout.childControlWidth = true;
-        contentLayout.childControlHeight = false;
+        contentLayout.childControlHeight = true;
 
         var contentLayoutElement = contentArea.AddComponent<LayoutElement>();
         contentLayoutElement.flexibleWidth = 1;
@@ -132,6 +134,7 @@ public class MModUILayoutBuilder
 
         var leftListLayoutElement = leftListContainer.AddComponent<LayoutElement>();
         leftListLayoutElement.preferredWidth = 680;
+        leftListLayoutElement.flexibleWidth = 1;
         leftListLayoutElement.minHeight = 480;
         leftListLayoutElement.flexibleHeight = 1;
 
@@ -151,7 +154,7 @@ public class MModUILayoutBuilder
         _components.DirectServerListArea.transform.SetParent(parent, false);
         var directListLayout = _components.DirectServerListArea.AddComponent<VerticalLayoutGroup>();
         directListLayout.padding = new RectOffset(0, 0, 0, 0);
-        directListLayout.spacing = 14;
+        directListLayout.spacing = 12;
         directListLayout.childForceExpandHeight = false;
         directListLayout.childControlHeight = true;
         var directListLayoutElement = _components.DirectServerListArea.AddComponent<LayoutElement>();
@@ -179,7 +182,7 @@ public class MModUILayoutBuilder
         {
             if (_ui.Service != null && !_ui.IsServer)
                 CoopTool.SendBroadcastDiscovery();
-        }, 120, MModUI.ModernColors.Primary, 38, 15);
+        }, 108, MModUI.GlassTheme.ButtonBg, 38, 15);
 
         // 局域网服务器列表滚动视图
         var lanScrollView = _ui.CreateModernScrollView("LANServerListScroll", _components.DirectServerListArea.transform, 475);
@@ -189,7 +192,7 @@ public class MModUILayoutBuilder
 
         // 局域网服务器列表状态栏
         var lanStatusBar = _ui.CreateStatusBar(_components.DirectServerListArea.transform);
-        _components.StatusText = _ui.CreateText("Status", lanStatusBar.transform, $"[*] {_ui.status}", 14, MModUI.ModernColors.TextSecondary);
+        _components.StatusText = _ui.CreateText("Status", lanStatusBar.transform, _ui.status, 14, MModUI.ModernColors.TextSecondary);
 
         var lanStatusSpacer = new GameObject("Spacer");
         lanStatusSpacer.transform.SetParent(lanStatusBar.transform, false);
@@ -230,18 +233,19 @@ public class MModUILayoutBuilder
         // 添加垂直布局组件
         var rightLayout = rightPanel.AddComponent<VerticalLayoutGroup>();
         rightLayout.padding = new RectOffset(0, 0, 0, 0);
-        rightLayout.spacing = 0;
-        rightLayout.childForceExpandHeight = true;
+        rightLayout.spacing = 12;
+        rightLayout.childForceExpandHeight = false;
         rightLayout.childForceExpandWidth = true;
         rightLayout.childControlHeight = true;
         rightLayout.childControlWidth = true;
 
         var rightLayoutElement = rightPanel.AddComponent<LayoutElement>();
-        rightLayoutElement.preferredWidth = 400;
+        rightLayoutElement.preferredWidth = 436;
+        rightLayoutElement.flexibleWidth = 0;
         rightLayoutElement.flexibleHeight = 1;
 
         // 创建滚动视图
-        var scrollView = _ui.CreateModernScrollView("RightPanelScroll", rightPanel.transform, 626);
+        var scrollView = _ui.CreateModernScrollView("RightPanelScroll", rightPanel.transform, 520);
         var scrollLayout = scrollView.GetComponent<LayoutElement>();
         scrollLayout.flexibleHeight = 1;
         scrollLayout.flexibleWidth = 1;
@@ -249,14 +253,8 @@ public class MModUILayoutBuilder
         // 获取滚动视图的Content区域
         var scrollContent = scrollView.transform.Find("Viewport/Content");
 
-        // 传输模式选择器
-        BuildTransportModeSelector(scrollContent);
-
         // 模式切换卡片
         BuildModeToggleCard(scrollContent);
-
-        // 服务器信息卡片
-        BuildServerInfoCard(scrollContent);
 
         // 难度选择
        // BuildDifficultyCard(scrollContent);
@@ -267,8 +265,11 @@ public class MModUILayoutBuilder
         // Steam模式面板
         BuildSteamModePanel(scrollContent);
 
+        // 服务器信息卡片
+        BuildServerInfoCard(scrollContent);
+
         // 快捷操作卡片
-        BuildActionsCard(scrollContent);
+        BuildActionsCard(rightPanel.transform);
     }
 
     /// <summary>
@@ -276,28 +277,30 @@ public class MModUILayoutBuilder
     /// </summary>
     private void BuildTransportModeSelector(Transform parent)
     {
-        var transportCard = _ui.CreateModernCard(parent, "TransportModeCard");
-        var transportCardLayout = transportCard.GetComponent<LayoutElement>();
-        transportCardLayout.preferredHeight = 132;
-        transportCardLayout.minHeight = 132;
-
-        _ui.CreateSectionHeader(transportCard.transform, CoopLocalization.Get("ui.transport.label"));
-
-        var transportButtonsRow = _ui.CreateHorizontalGroup(transportCard.transform, "TransportButtons");
+        var transportButtonsRow = _ui.CreateHorizontalGroup(parent, "TransportButtons");
         var transportRowLayout = transportButtonsRow.GetComponent<HorizontalLayoutGroup>();
-        transportRowLayout.spacing = 10;
-        transportRowLayout.padding = new RectOffset(0, 0, 0, 0);
+        transportRowLayout.spacing = 6;
+        transportRowLayout.padding = new RectOffset(0, 24, 0, 0);
         var transportButtonsLayout = transportButtonsRow.GetComponent<LayoutElement>();
-        transportButtonsLayout.preferredHeight = 44;
-        transportButtonsLayout.minHeight = 44;
+        transportButtonsLayout.flexibleWidth = 0;
+        var label = _ui.CreateText("TransportLabel", transportButtonsRow.transform, CoopLocalization.Get("ui.transport.label"), 14, MModUI.ModernColors.TextSecondary);
+        label.GetComponent<LayoutElement>().flexibleWidth = 0;
 
         var directBtn = _ui.CreateModernButton("DirectMode", transportButtonsRow.transform, CoopLocalization.Get("ui.transport.mode.direct"),
             () => _ui.OnTransportModeChanged(NetworkTransportMode.Direct),
-            -1, _ui.TransportMode == NetworkTransportMode.Direct ? MModUI.ModernColors.Primary : MModUI.GlassTheme.ButtonBg, 40, 14);
+            124, _ui.TransportMode == NetworkTransportMode.Direct ? MModUI.ModernColors.Primary : MModUI.GlassTheme.ButtonBg, 36, 15);
 
         var steamBtn = _ui.CreateModernButton("SteamMode", transportButtonsRow.transform, CoopLocalization.Get("ui.transport.mode.steam"),
             () => _ui.OnTransportModeChanged(NetworkTransportMode.SteamP2P),
-            -1, _ui.TransportMode == NetworkTransportMode.SteamP2P ? MModUI.ModernColors.Primary : MModUI.GlassTheme.ButtonBg, 40, 14);
+            124, _ui.TransportMode == NetworkTransportMode.SteamP2P ? MModUI.ModernColors.Primary : MModUI.GlassTheme.ButtonBg, 36, 15);
+
+        void RefreshSelection()
+        {
+            MModUI.ApplyButtonColors(directBtn, _ui.TransportMode == NetworkTransportMode.Direct ? MModUI.ModernColors.Primary : MModUI.GlassTheme.ButtonBg);
+            MModUI.ApplyButtonColors(steamBtn, _ui.TransportMode == NetworkTransportMode.SteamP2P ? MModUI.ModernColors.Primary : MModUI.GlassTheme.ButtonBg);
+        }
+        directBtn.onClick.AddListener(RefreshSelection);
+        steamBtn.onClick.AddListener(RefreshSelection);
     }
 
     /// <summary>
@@ -313,7 +316,7 @@ public class MModUILayoutBuilder
             14, MModUI.ModernColors.TextSecondary);
 
         _components.CoopModeSelectButton = _ui.CreateModernButton("SelectCoopMode", modeCard.transform,
-            CoopLocalization.Get("ui.coopMode.switch"), _ui.OnChooseCoopMode, -1, MModUI.ModernColors.Primary, 38, 15);
+            CoopLocalization.Get("ui.coopMode.switch"), _ui.OnChooseCoopMode, -1, MModUI.GlassTheme.ButtonBg, 38, 15);
         CoopLocalizedText.Bind(_components.CoopModeSelectButton.GetComponentInChildren<TMP_Text>(), "ui.coopMode.switch");
 
         _components.ModeToggleButton = _ui.CreateModernButton("ToggleMode", modeCard.transform,
@@ -330,14 +333,11 @@ public class MModUILayoutBuilder
     private void BuildServerInfoCard(Transform parent)
     {
         var serverInfoCard = _ui.CreateModernCard(parent, "ServerInfoCard");
-        var serverInfoCardLayout = serverInfoCard.GetComponent<LayoutElement>();
-        serverInfoCardLayout.preferredHeight = 140;  // 140 * 0.8 = 112
-        serverInfoCardLayout.minHeight = 140;
 
         _ui.CreateSectionHeader(serverInfoCard.transform, CoopLocalization.Get("ui.server.info"));
         _components.ServerPortText = _ui.CreateInfoRow(serverInfoCard.transform, CoopLocalization.Get("ui.server.port"), $"{_ui.port}");
         _components.ConnectionCountText = _ui.CreateInfoRow(serverInfoCard.transform, CoopLocalization.Get("ui.server.connections"), "0");
-        _ui.CreateInfoRow(serverInfoCard.transform, CoopLocalization.Get("ui.playerStatus.latency"), "0 ms");
+        _components.LatencyText = _ui.CreateInfoRow(serverInfoCard.transform, CoopLocalization.Get("ui.playerStatus.latency"), "—");
     }
 
     /// <summary>
@@ -374,10 +374,9 @@ public class MModUILayoutBuilder
         _ui.CreateModernButton("ManualConnect", connectCard.transform, CoopLocalization.Get("ui.manualConnect.button"), _ui.OnManualConnect, -1, MModUI.ModernColors.Primary, 45, 17);
 
         var hintText = _ui.CreateText("ConnectHint", connectCard.transform, CoopLocalization.Get("ui.manualConnect.hint"), 12, MModUI.ModernColors.TextTertiary, TextAlignmentOptions.Center);
-        hintText.enableWordWrapping = false;
+        hintText.enableWordWrapping = true;
         var hintLayout = hintText.gameObject.GetComponent<LayoutElement>();
         hintLayout.minHeight = 24;
-        hintLayout.preferredHeight = 24;
         hintLayout.flexibleHeight = 0;
     }
 
@@ -412,22 +411,19 @@ public class MModUILayoutBuilder
     private void BuildActionsCard(Transform parent)
     {
         var actionsCard = _ui.CreateModernCard(parent, "ActionsCard");
-        var actionsCardLayout = actionsCard.GetComponent<LayoutElement>();
-        actionsCardLayout.preferredHeight = 170;  // 170 * 0.8 = 136
-        actionsCardLayout.minHeight = 170;
-
         _ui.CreateSectionHeader(actionsCard.transform, CoopLocalization.Get("ui.actions.quickActions"));
+        var actions = _ui.CreateHorizontalGroup(actionsCard.transform, "Actions");
 
-        _ui.CreateModernButton("PlayerStatus", actionsCard.transform, CoopLocalization.Get("ui.playerStatus.toggle", _ui.togglePlayerStatusKey), () =>
+        _ui.CreateModernButton("PlayerStatus", actions.transform, CoopLocalization.Get("ui.playerStatus.toggle", _ui.togglePlayerStatusKey), () =>
         {
             _ui.showPlayerStatusWindow = !_ui.showPlayerStatusWindow;
             _ui.StartCoroutine(_ui.AnimatePanel(_components.PlayerStatusPanel, _ui.showPlayerStatusWindow));
-        }, -1, MModUI.ModernColors.Info, 40, 15);
+        }, -1, MModUI.GlassTheme.ButtonBg, 40, 15);
 
-        _ui.CreateModernButton("AISyncSettings", actionsCard.transform, CoopLocalization.Get("ui.actions.settings"), () =>
+        _ui.CreateModernButton("AISyncSettings", actions.transform, CoopLocalization.Get("ui.actions.settings"), () =>
         {
             _ui.ToggleAISyncSettings();
-        }, -1, MModUI.ModernColors.Primary, 40, 15);
+        }, -1, MModUI.GlassTheme.ButtonBg, 40, 15);
 
         //_ui.CreateModernButton("LootSettings", actionsCard.transform, CoopLocalization.Get("ui.actions.lootSettings"), () =>
         //{

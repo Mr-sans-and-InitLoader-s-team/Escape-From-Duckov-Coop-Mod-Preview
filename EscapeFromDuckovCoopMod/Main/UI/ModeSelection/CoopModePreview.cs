@@ -9,6 +9,9 @@ internal sealed class CoopModePreview : MonoBehaviour
     internal const int LayerMask = (1 << 30) | (1 << 31);
     private GameObject _stage;
     private RenderTexture _texture;
+    private Camera _camera;
+    private bool _hovered;
+    private float _nextIdleFrame;
     private readonly List<Item> _items = new();
     private readonly List<CoopModeDuckAnimation> _ducks = new();
     internal bool Ready { get; private set; }
@@ -28,6 +31,7 @@ internal sealed class CoopModePreview : MonoBehaviour
             _texture.Create();
             image.texture = _texture;
             var camera = new GameObject("PortraitCamera").AddComponent<Camera>();
+            _camera = camera;
             camera.transform.SetParent(_stage.transform, false);
             camera.transform.localPosition = settings.cameraPosition;
             camera.transform.LookAt(_stage.transform.TransformPoint(settings.cameraTarget));
@@ -90,7 +94,11 @@ internal sealed class CoopModePreview : MonoBehaviour
             await UniTask.NextFrame();
             await UniTask.WaitUntil(() => !this || !_stage || _ducks.All(duck => duck && duck.Settled));
             if (!this || !_stage) return;
-            foreach (var duck in _ducks) duck.Preparing = false;
+            foreach (var duck in _ducks)
+            {
+                duck.Preparing = false;
+                duck.SetHovered(_hovered);
+            }
             Ready = true;
             image.enabled = true;
         }
@@ -130,7 +138,28 @@ internal sealed class CoopModePreview : MonoBehaviour
 
     internal void SetHovered(bool hovered)
     {
+        _hovered = hovered;
         foreach (var duck in _ducks) if (duck) duck.SetHovered(hovered);
+    }
+
+    private void LateUpdate()
+    {
+        // Keep the last rendered portrait between idle frames. Warmup and focus run at full rate.
+        if (!Ready || !_camera || !_texture) return;
+        var now = Time.unscaledTime;
+        var render = _hovered || now >= _nextIdleFrame || !_texture.IsCreated();
+        if (_camera.enabled != render) _camera.enabled = render;
+        if (render) _nextIdleFrame = now + 1f / 24f;
+    }
+
+    private void OnDisable()
+    {
+        if (_camera) _camera.enabled = false;
+    }
+
+    private void OnEnable()
+    {
+        if (_camera) _camera.enabled = true;
     }
 
     private void OnDestroy()

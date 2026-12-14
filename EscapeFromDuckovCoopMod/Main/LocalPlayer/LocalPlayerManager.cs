@@ -388,10 +388,10 @@ public class LocalPlayerManager : MonoBehaviour
 
         if (currentIsInGame)
         {
-            var face = CustomFace.LoadLocalCustomFaceJson();
+            var face = CustomFace.PollLocalFace();
             var faceChanged = Service.localPlayerStatus.CustomFaceJson != face;
             Service.localPlayerStatus.CustomFaceJson = face;
-            var steamName = Service.ResolveLocalSteamName();
+            var steamName = Service.PollLocalSteamName();
             Service.localPlayerStatus.SteamName = steamName;
             if (!string.IsNullOrEmpty(steamName))
                 Service.localPlayerStatus.PlayerName = steamName;

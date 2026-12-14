@@ -17,6 +17,8 @@ internal sealed class CoopModeSelectionUI : MonoBehaviour
 
     internal void Bind(Canvas canvas, MModUI ui) { _canvas = canvas; _ui = ui; }
 
+    internal bool IsOpen => _root;
+
     internal static bool CanChoose => NetService.Instance?.networkStarted != true &&
         NetService.Instance?.isConnecting != true && SteamLobbyManager.Instance?.IsInLobby != true &&
         SteamLobbyManager.Instance?.IsLobbyRequestPending != true && !SceneLoader.IsSceneLoading && !ConnectionRecovery.Pending;
@@ -73,21 +75,21 @@ internal sealed class CoopModeSelectionUI : MonoBehaviour
         rect.anchorMax = Vector2.one;
         rect.sizeDelta = Vector2.zero;
         var backdrop = MModUI.ModernColors.BgDark;
-        _root.AddComponent<Image>().color = new Color(backdrop.r, backdrop.g, backdrop.b, .96f);
         var presentation = CoopModePresentation.Load();
         var atmosphere = CoopModeCard.Rect("MenuBackdrop", rect, Vector2.zero, Vector2.zero);
         atmosphere.anchorMin = Vector2.zero;
         atmosphere.anchorMax = Vector2.one;
-        atmosphere.gameObject.AddComponent<CoopModeBackdrop>().Initialize(presentation.menuBackdrop, backdrop);
+        var background = atmosphere.gameObject.AddComponent<CoopModeBackdrop>();
+        background.Initialize(presentation.menuBackdrop, backdrop);
+        background.raycastTarget = true;
         var content = CoopModeCard.Rect("Content", rect, new Vector2(1160, 980), Vector2.zero);
-        var fit = content.gameObject.AddComponent<CoopModeSelectionFit>();
-        fit.Init(rect);
         CoopModeCard.LocalizedText("Eyebrow", content, "ui.coopMode.eyebrow", 13,
             MModUI.ModernColors.TextTertiary, new Vector2(1100, 24), new Vector2(0, 450), TMPro.TextAlignmentOptions.Center).characterSpacing = 5;
         CoopModeCard.LocalizedText("Title", content, "ui.coopMode.title", 36,
             MModUI.ModernColors.TextPrimary, new Vector2(1100, 60), new Vector2(0, 400), TMPro.TextAlignmentOptions.Center);
-        CoopModeCard.Create(content, false, new Vector2(-270, -20), Choose, presentation.independent);
-        CoopModeCard.Create(content, true, new Vector2(270, -20), Choose, presentation.shared);
+        var independent = CoopModeCard.Create(content, false, new Vector2(-270, -20), Choose, presentation.independent);
+        var shared = CoopModeCard.Create(content, true, new Vector2(270, -20), Choose, presentation.shared);
+        content.gameObject.AddComponent<CoopModeSelectionContent>().Init(rect, independent, shared);
         CoopModeCard.LocalizedText("Hint", content, "ui.coopMode.hint", 16,
             MModUI.ModernColors.TextSecondary, new Vector2(1120, 48), new Vector2(0, -447), TMPro.TextAlignmentOptions.Center);
     }
@@ -112,12 +114,36 @@ internal sealed class CoopModeSelectionUI : MonoBehaviour
     private void OnDestroy() => Close();
 }
 
-internal sealed class CoopModeSelectionFit : MonoBehaviour
+internal sealed class CoopModeSelectionContent : MonoBehaviour
 {
     private RectTransform _parent;
-    internal void Init(RectTransform parent) => _parent = parent;
-    private void LateUpdate()
+    private Button _independent, _shared;
+
+    internal void Init(RectTransform parent, Button independent, Button shared)
     {
+        _parent = parent;
+        OnRectTransformDimensionsChange();
+        _independent = independent;
+        _shared = shared;
+        independent.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnRight = shared };
+        shared.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = independent };
+    }
+
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.LeftArrow)) _independent.Select();
+        else if (Input.GetKeyDown(KeyCode.RightArrow)) _shared.Select();
+        else if (Input.GetKeyDown(KeyCode.Tab))
+        {
+            var events = UnityEngine.EventSystems.EventSystem.current;
+            if (events && events.currentSelectedGameObject == _independent.gameObject) _shared.Select();
+            else _independent.Select();
+        }
+    }
+
+    private void OnRectTransformDimensionsChange()
+    {
+        if (!_parent) return;
         var size = _parent.rect.size;
         transform.localScale = Vector3.one * Mathf.Min(1, size.x / 1200, size.y / 1000);
     }

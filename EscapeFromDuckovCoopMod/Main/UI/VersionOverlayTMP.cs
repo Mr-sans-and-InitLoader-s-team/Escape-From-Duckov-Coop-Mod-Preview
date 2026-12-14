@@ -16,7 +16,7 @@ namespace EscapeFromDuckovCoopMod
         public float baseFontSize = 17f;
 
         // 渐变流动速度：越小越慢（0.02~0.08 比较舒服）
-        [Range(0f, 1f)] public float gradientSpeed = 0.6f;
+        [Range(0f, 1f)] public float gradientSpeed = 0.06f;
 
         // 是否来回流动（true = 左->右->左；false = 循环流动）
         public bool pingPong = false;
@@ -31,8 +31,8 @@ namespace EscapeFromDuckovCoopMod
         private TextMeshProUGUI _label;
         private GradientFlowTMP _flow;
 
-        private string _lastName;
-        private string _lastVer;
+        private float _nextMenuCheck;
+
 
         void Awake()
         {
@@ -46,47 +46,30 @@ namespace EscapeFromDuckovCoopMod
 
             DontDestroyOnLoad(gameObject);
             BuildUI();
-            RefreshText(force: true);
+            _label.text = BuildInfo.Name + (string.IsNullOrEmpty(BuildInfo.ModVersion) ? "" : $" v{BuildInfo.ModVersion}");
+            _flow.coloredCharacterCount = BuildInfo.Name.Length;
+            _root.sizeDelta = _label.GetPreferredValues(_label.text);
             ApplyVisible();
         }
 
         void Update()
         {
             if (toggleKey != KeyCode.None && Input.GetKeyDown(toggleKey))
-            {
                 visible = !visible;
+            if (_canvas.enabled != visible || (visible && Time.unscaledTime >= _nextMenuCheck))
                 ApplyVisible();
-            }
-
-            RefreshText(force: false);
         }
 
         private void ApplyVisible()
         {
-            if (_canvas != null) _canvas.enabled = visible;
+            _canvas.enabled = visible;
+            _nextMenuCheck = Time.unscaledTime + .5f;
+            var animate = visible && SharedHomeEntry.AtMainMenu;
+            _flow.enabled = animate;
+            Color color = animate ? Color.white : (Color)new Color32(218, 227, 237, 155);
+            if (_label.color != color) _label.color = color;
         }
 
-
-        private void RefreshText(bool force)
-        {
-            string name = BuildInfo.Name;
-            string ver = BuildInfo.ModVersion;
-
-            if (!force && name == _lastName && ver == _lastVer)
-                return;
-
-            _lastName = name;
-            _lastVer = ver;
-            if (_flow != null) _flow.enabled = true;
-
-            if (_label != null)
-            {
-                _label.color = Color.white;
-                _label.text = (name ?? "") + (string.IsNullOrEmpty(ver) ? "" : $" v{ver}");
-                _flow.coloredCharacterCount = (name ?? "").Length;
-                _root.sizeDelta = _label.GetPreferredValues(_label.text);
-            }
-        }
 
         private void OnDestroy()
         {
@@ -135,7 +118,7 @@ namespace EscapeFromDuckovCoopMod
             _flow.pingPong = pingPong;
             _flow.unscaledTime = true;
             _flow.updateInterval = 0.05f;
-            _flow.gradient = MakeRainbowGradient();
+            _flow.gradient = MakeVersionGradient();
         }
 
         private static TextMeshProUGUI CreateTMP(Transform parent, string name, float fontSize, Color32 color)
@@ -157,18 +140,16 @@ namespace EscapeFromDuckovCoopMod
             return tmp;
         }
 
-        private static Gradient MakeRainbowGradient()
+        private static Gradient MakeVersionGradient()
         {
             var g = new Gradient();
             g.SetKeys(
                 new[]
                 {
-            new GradientColorKey(new Color32(255, 0, 0, 255), 0f),    // 红
-            new GradientColorKey(new Color32(255, 128, 0, 255), 0.2f), // 橙
-            new GradientColorKey(new Color32(255, 255, 0, 255), 0.4f), // 黄
-            new GradientColorKey(new Color32(0, 255, 0, 255), 0.6f),   // 绿
-            new GradientColorKey(new Color32(0, 128, 255, 255), 0.8f), // 蓝
-            new GradientColorKey(new Color32(180, 0, 255, 255), 1f),   // 紫
+                    new GradientColorKey(new Color32(139, 211, 248, 255), 0f),
+                    new GradientColorKey(new Color32(236, 249, 255, 255), .35f),
+                    new GradientColorKey(new Color32(133, 225, 202, 255), .68f),
+                    new GradientColorKey(new Color32(139, 211, 248, 255), 1f),
                 },
                 new[]
                 {
@@ -230,8 +211,11 @@ namespace EscapeFromDuckovCoopMod
                 int vi = ch.vertexIndex;
                 var v = ti.meshInfo[mi].vertices;
 
-                minX = Mathf.Min(minX, v[vi + 0].x, v[vi + 1].x, v[vi + 2].x, v[vi + 3].x);
-                maxX = Mathf.Max(maxX, v[vi + 0].x, v[vi + 1].x, v[vi + 2].x, v[vi + 3].x);
+                for (var k = 0; k < 4; k++)
+                {
+                    minX = Mathf.Min(minX, v[vi + k].x);
+                    maxX = Mathf.Max(maxX, v[vi + k].x);
+                }
             }
 
             float width = Mathf.Max(0.0001f, maxX - minX);

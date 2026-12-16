@@ -49,6 +49,9 @@ public class LocalPlayerManager : MonoBehaviour
     private float _loadoutSyncUntil;
     private float _nextLoadoutSyncTime;
     private int _loadoutSyncRequestSeq;
+    private int _activeSceneHandle;
+    private int _activeBuildIndex;
+    private string _activeSceneId;
     private int _loggedLoadoutSyncRequestSeq;
     private readonly LoadoutContextTracker _loadoutContext = new();
 
@@ -127,15 +130,14 @@ public class LocalPlayerManager : MonoBehaviour
                 if (active.IsValid())
                 {
                     // 通过 buildIndex -> SceneInfoCollection 查询 ID（能查到的话）
-                    var idFromBuild = SceneInfoCollection.GetSceneID(active.buildIndex);
-                    if (!string.IsNullOrEmpty(idFromBuild))
+                    var buildIndex = active.buildIndex;
+                    if (active.handle != _activeSceneHandle || buildIndex != _activeBuildIndex || string.IsNullOrEmpty(_activeSceneId))
                     {
-                        sceneId = idFromBuild;
+                        _activeSceneId = SceneInfoCollection.GetSceneID(buildIndex);
+                        _activeSceneHandle = active.handle;
+                        _activeBuildIndex = buildIndex;
                     }
-                    else
-                    {
-                        sceneId = active.name; // 查不到就用场景名兜底
-                    }
+                    sceneId = string.IsNullOrEmpty(_activeSceneId) ? active.name : _activeSceneId;
                 }
             }
         }
@@ -474,7 +476,7 @@ public class LocalPlayerManager : MonoBehaviour
 
         try
         {
-            return cmc.Health != null && cmc.Health.CurrentHealth > 0.0001f;
+            return cmc.Health != null && cmc.Health.CurrentHealth > 0.0001f && !RescueSession.IsBody(cmc);
         }
         catch
         {

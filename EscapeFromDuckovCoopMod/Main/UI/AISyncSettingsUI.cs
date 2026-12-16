@@ -956,9 +956,8 @@ public sealed class AISyncSettingsUI : MonoBehaviour
         var badge = new GameObject("Badge");
         badge.transform.SetParent(parent, false);
         var layout = badge.AddComponent<LayoutElement>();
-        layout.minWidth = text.Length <= 2 ? 42 : 54;
-        layout.preferredWidth = text.Length <= 2 ? 42 : 54;
-        layout.preferredHeight = 24;
+        layout.minWidth = layout.preferredWidth = text.Length <= 2 ? 48 : 68;
+        layout.preferredHeight = 26;
         layout.flexibleWidth = 0;
         var image = badge.AddComponent<Image>();
         MModUI.StyleToggleBoxImage(image, WithAlpha(MModUI.ModernColors.Error, MModUITheme.IsDarkTheme ? 0.32f : 0.18f));
@@ -968,6 +967,10 @@ public sealed class AISyncSettingsUI : MonoBehaviour
             ? Color.white
             : MModUI.ModernColors.Error;
         var t = CreateText("BadgeText", badge.transform, text, 11, badgeTextColor, FontStyles.Bold);
+        t.enableAutoSizing = true;
+        t.fontSizeMin = 9;
+        t.fontSizeMax = 11;
+        t.margin = new Vector4(6, 0, 6, 0);
         t.alignment = TextAlignmentOptions.Center;
         var textRect = t.GetComponent<RectTransform>();
         textRect.anchorMin = Vector2.zero;
@@ -1133,15 +1136,12 @@ public sealed class AISyncSettingsUI : MonoBehaviour
         sliderLayout.preferredWidth = 170f;
         sliderLayout.minWidth = 140f;
         sliderLayout.flexibleWidth = 0;
-        sliderLayout.minHeight = 24f;
-        sliderLayout.preferredHeight = 24f;
+        sliderLayout.minHeight = 32f;
+        sliderLayout.preferredHeight = 32f;
         sliderLayout.flexibleHeight = 0f;
 
-        var sliderBg = sliderObj.AddComponent<Image>();
-        MModUI.StyleControlImage(sliderBg, WithAlpha(MModUI.GlassTheme.InputBg, MModUITheme.IsDarkTheme ? 0.45f : 0.50f));
-
-        var sliderRect = sliderObj.GetComponent<RectTransform>();
-        sliderRect.sizeDelta = new Vector2(170, 24);
+        // Keep the full row height clickable around the thin track.
+        sliderObj.AddComponent<Image>().color = Color.clear;
 
         var slider = sliderObj.AddComponent<Slider>();
         slider.direction = Slider.Direction.LeftToRight;
@@ -1153,13 +1153,19 @@ public sealed class AISyncSettingsUI : MonoBehaviour
         var fillAreaRect = fillArea.AddComponent<RectTransform>();
         fillAreaRect.anchorMin = new Vector2(0, 0.5f);
         fillAreaRect.anchorMax = new Vector2(1, 0.5f);
-        fillAreaRect.offsetMin = new Vector2(8, -3);
-        fillAreaRect.offsetMax = new Vector2(-8, 3);
+        const float radius = 10f;
+        fillAreaRect.offsetMin = new Vector2(radius, -3);
+        fillAreaRect.offsetMax = new Vector2(-radius, 3);
+        var track = fillArea.AddComponent<Image>();
+        MModUI.StyleToggleBoxImage(track, WithAlpha(MModUI.ModernColors.TextSecondary, 0.25f));
+        track.raycastTarget = false;
 
         var fill = new GameObject("Fill");
         fill.transform.SetParent(fillArea.transform, false);
         var fillImage = fill.AddComponent<Image>();
-        fillImage.color = MModUI.ModernColors.Primary;
+        MModUI.StyleToggleBoxImage(fillImage, MModUI.ModernColors.Primary);
+        track.pixelsPerUnitMultiplier = fillImage.pixelsPerUnitMultiplier = track.sprite.border.x / 3f;
+        fillImage.raycastTarget = false;
         var fillRect = fill.GetComponent<RectTransform>();
         fillRect.anchorMin = new Vector2(0, 0);
         fillRect.anchorMax = new Vector2(1, 1);
@@ -1170,20 +1176,30 @@ public sealed class AISyncSettingsUI : MonoBehaviour
         var handleArea = new GameObject("HandleArea");
         handleArea.transform.SetParent(sliderObj.transform, false);
         var handleAreaRect = handleArea.AddComponent<RectTransform>();
-        handleAreaRect.anchorMin = new Vector2(0, 0);
-        handleAreaRect.anchorMax = new Vector2(1, 1);
-        handleAreaRect.offsetMin = new Vector2(8, 0);
-        handleAreaRect.offsetMax = new Vector2(-8, 0);
+        handleAreaRect.anchorMin = fillAreaRect.anchorMin;
+        handleAreaRect.anchorMax = fillAreaRect.anchorMax;
+        handleAreaRect.offsetMin = new Vector2(radius, -radius);
+        handleAreaRect.offsetMax = new Vector2(-radius, radius);
 
         var handle = new GameObject("Handle");
         handle.transform.SetParent(handleArea.transform, false);
         var handleImage = handle.AddComponent<Image>();
-        handleImage.color = Color.white;
+        MModUI.StylePillImage(handleImage, Color.white);
+        handleImage.type = Image.Type.Simple;
         var handleRect = handle.GetComponent<RectTransform>();
-        handleRect.sizeDelta = new Vector2(12, 12);
+        // Slider stretches its handle vertically to the height of HandleArea.
+        handleRect.sizeDelta = new Vector2(radius * 2, 0);
+        var dot = new GameObject("Center", typeof(Image)).GetComponent<Image>();
+        dot.transform.SetParent(handleRect, false);
+        dot.sprite = handleImage.sprite;
+        dot.rectTransform.sizeDelta = new Vector2(12, 12);
+        dot.raycastTarget = false;
         slider.handleRect = handleRect;
         slider.targetGraphic = handleImage;
-        ApplySettingsSelectableFeedback(slider, Color.white, false);
+        ApplySettingsSelectableFeedback(slider, MModUI.ModernColors.Primary, false);
+        var colors = slider.colors;
+        colors.disabledColor = WithAlpha(colors.normalColor, 0.72f);
+        slider.colors = colors;
 
         var input = CreateInput(row, getter(GetSelectedDifficultySettings()).ToString(format));
         input.contentType = TMP_InputField.ContentType.DecimalNumber;
@@ -1369,8 +1385,8 @@ public sealed class AISyncSettingsUI : MonoBehaviour
         groupLayout.childForceExpandWidth = false;
 
         var groupSize = buttonGroup.AddComponent<LayoutElement>();
-        groupSize.preferredWidth = 464f;
-        groupSize.preferredHeight = 38f;
+        groupSize.preferredWidth = 416f;
+        groupSize.preferredHeight = 40f;
 
         CreateThemeButton(buttonGroup.transform, UIThemeMode.White, getter, setter);
         CreateThemeButton(buttonGroup.transform, UIThemeMode.Black, getter, setter);
@@ -1395,11 +1411,11 @@ public sealed class AISyncSettingsUI : MonoBehaviour
         var buttonObj = new GameObject($"Theme_{mode}");
         buttonObj.transform.SetParent(parent, false);
         var layout = buttonObj.AddComponent<LayoutElement>();
-        layout.preferredWidth = 110f;
-        layout.preferredHeight = 36f;
+        layout.preferredWidth = 98f;
+        layout.preferredHeight = 40f;
 
         var image = buttonObj.AddComponent<Image>();
-        MModUI.StylePillImage(image, MModUI.GlassTheme.InputBg);
+        MModUI.StyleControlImage(image, MModUI.GlassTheme.InputBg);
         MModUI.AddControlChrome(buttonObj, MModUI.ModernColors.InputBorder, MModUI.ModernColors.Shadow, new Vector2(0f, -2f));
 
         var text = CreateText("Label", buttonObj.transform, GetThemeModeName(mode), 14, MModUI.ModernColors.TextPrimary, FontStyles.Bold);
@@ -1441,7 +1457,7 @@ public sealed class AISyncSettingsUI : MonoBehaviour
             var selected = pair.Key == MModUITheme.NormalizeMode(_workingGeneral.UiThemeMode);
             if (button.TryGetComponent<Image>(out var image))
             {
-                MModUI.StylePillImage(image, selected ? MModUI.ModernColors.Primary : MModUI.GlassTheme.InputBg);
+                MModUI.StyleControlImage(image, selected ? MModUI.ModernColors.Primary : MModUI.GlassTheme.InputBg);
             }
             ApplySettingsSelectableFeedback(button, selected ? MModUI.ModernColors.Primary : MModUI.GlassTheme.InputBg);
 
@@ -1520,6 +1536,7 @@ public sealed class AISyncSettingsUI : MonoBehaviour
         var row = new GameObject(label);
         row.transform.SetParent(parent, false);
         var layout = row.AddComponent<HorizontalLayoutGroup>();
+        layout.padding = new RectOffset(16, 12, 5, 5);
         layout.spacing = 10;
         layout.childAlignment = TextAnchor.MiddleLeft;
         layout.childForceExpandWidth = false;
@@ -1528,7 +1545,7 @@ public sealed class AISyncSettingsUI : MonoBehaviour
         layout.childForceExpandHeight = false;
 
         var rowSize = row.AddComponent<LayoutElement>();
-        rowSize.minHeight = 42f;
+        rowSize.minHeight = 48f;
 
         var rowImage = row.AddComponent<Image>();
         MModUI.StyleControlImage(rowImage, SettingsRowColor());

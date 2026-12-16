@@ -33,7 +33,7 @@ internal sealed class CoopModeSelectionUI : MonoBehaviour
 
     private void Update()
     {
-        var menu = SharedHomeEntry.AtMainMenu;
+        var menu = SharedHomeEntry.MainMenuSceneActive;
         var handle = SceneManager.GetActiveScene().handle;
         if (menu && _menu != handle)
         {

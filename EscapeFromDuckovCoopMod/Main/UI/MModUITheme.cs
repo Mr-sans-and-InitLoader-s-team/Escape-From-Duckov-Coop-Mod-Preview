@@ -13,7 +13,7 @@ public enum UIThemeMode
 
 internal static class MModUITheme
 {
-    internal static UIThemeMode CurrentMode { get; private set; } = UIThemeMode.Black;
+    internal static UIThemeMode CurrentMode { get; private set; } = UIThemeMode.White;
 
     internal static UIThemeMode NormalizeMode(UIThemeMode mode)
     {

@@ -48,6 +48,10 @@
             <HintPath>$(DUCKOV_GAME_MANAGED)\Unity.RenderPipelines.Core.Runtime.dll</HintPath>
             <Private>false</Private>
         </Reference>
+        <Reference Include="Unity.RenderPipelines.Universal.Runtime">
+            <HintPath>$(DUCKOV_GAME_MANAGED)\Unity.RenderPipelines.Universal.Runtime.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
         <Reference Include="Clipper2Lib">
             <HintPath>$(DUCKOV_GAME_MANAGED)\Clipper2Lib.dll</HintPath>
         </Reference>
@@ -318,7 +322,9 @@
         <!-- 复制本地化文件 -->
         <ItemGroup>
             <LocalizationFiles Include="$(OutputPath)\Localization\*.json" />
+            <RescueSounds Include="Main\Rescue\Feedback\Audio\*.wav" />
         </ItemGroup>
+        <Copy SourceFiles="@(RescueSounds)" DestinationFolder="$(_ModFolder)\Assets\Rescue" SkipUnchangedFiles="true" />
         <Copy SourceFiles="@(LocalizationFiles)" DestinationFolder="$(_ModFolder)\Localization" SkipUnchangedFiles="true" />
         <Message Text="Copied Localization files -&gt; $(_ModFolder)\Localization" Importance="High" />
     </Target>

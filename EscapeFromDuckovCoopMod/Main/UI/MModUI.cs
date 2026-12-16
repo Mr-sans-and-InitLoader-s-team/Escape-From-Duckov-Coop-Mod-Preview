@@ -355,7 +355,7 @@ public class MModUI : MonoBehaviour
 
     private void UpdateMenuShade(float alpha)
     {
-        _menuShade.enabled = alpha > 0 && SharedHomeEntry.AtMainMenu;
+        _menuShade.enabled = alpha > 0 && SharedHomeEntry.MainMenuSceneActive;
         if (_menuShade.enabled) _menuShade.color = new Color(.004f, .012f, .024f, .64f * alpha);
     }
 
@@ -601,7 +601,11 @@ public class MModUI : MonoBehaviour
 
     internal void OnChooseCoopMode() => _modeSelection?.Show();
 
-    internal void ShowDisconnectNotice(bool returning) => DisconnectNotice.Show(this, _canvas.transform, returning);
+    internal void ShowDisconnectNotice(bool returning)
+    {
+        if (!this || !_canvas) return;
+        DisconnectNotice.Show(this, _canvas.transform, returning);
+    }
 
     private static string _tipText;
     private static float _tipExpireTime;
@@ -1980,7 +1984,9 @@ public class MModUI : MonoBehaviour
             if (_spectatorVisible == shouldShow) return;
             _spectatorVisible = shouldShow;
             if (shouldShow && _components.SpectatorHintText != null)
-                _components.SpectatorHintText.text = CoopLocalization.Get("ui.spectator.mode");
+                _components.SpectatorHintText.text = RescueSession.LocalExpired
+                    ? (CoopLocalization.GetCurrentLanguage() == "zh-CN" ? "等待队友救援  ·  鼠标左右键切换观战" : "Awaiting rescue  ·  Click left/right to switch")
+                    : CoopLocalization.Get("ui.spectator.mode");
             StartCoroutine(AnimatePanel(_components.SpectatorPanel, shouldShow));
         }
     }
@@ -2743,13 +2749,22 @@ public class MModUI : MonoBehaviour
         badge.transform.SetParent(parent, false);
 
         var layoutElement = badge.AddComponent<LayoutElement>();
-        layoutElement.preferredHeight = 20;
+        layoutElement.preferredHeight = 26;
         layoutElement.preferredWidth = 50;
 
         var bg = badge.AddComponent<Image>();
-        StylePillImage(bg, new Color(color.r, color.g, color.b, MModUITheme.UseLunarNewYearTheme ? 0.20f : 0.13f));
+        StyleToggleBoxImage(bg, new Color(color.r, color.g, color.b, MModUITheme.UseLunarNewYearTheme ? 0.20f : 0.13f));
+        bg.raycastTarget = false;
 
-        var badgeText = CreateText("Text", badge.transform, text, 11, color, TextAlignmentOptions.Center, FontStyles.Bold);
+        var badgeText = CoopModeCard.Text("Text", badge.transform, text, 12, color, Vector2.zero, Vector2.zero, TextAlignmentOptions.Center);
+        badgeText.fontStyle = FontStyles.Bold;
+        badgeText.enableWordWrapping = false;
+        badgeText.enableAutoSizing = true;
+        badgeText.fontSizeMin = 9;
+        badgeText.fontSizeMax = 12;
+        badgeText.rectTransform.anchorMin = Vector2.zero;
+        badgeText.rectTransform.anchorMax = Vector2.one;
+        badgeText.rectTransform.sizeDelta = new Vector2(-12, 0);
 
         return badge;
     }
@@ -3593,8 +3608,8 @@ public class MModUI : MonoBehaviour
     {
         var entry = CreateModernCard(_components.SteamLobbyListContent, $"Lobby_{lobby.LobbyId}");
         var entryLayout = entry.GetComponent<LayoutElement>();
-        entryLayout.preferredHeight = 90;
-        entryLayout.minHeight = 90;
+        entryLayout.preferredHeight = 98;
+        entryLayout.minHeight = 98;
 
         // 禁用卡片背景的射线检测，让点击事件能传递到按钮
         var entryImage = entry.GetComponent<Image>();
@@ -3607,7 +3622,7 @@ public class MModUI : MonoBehaviour
         var cardLayout = entry.GetComponent<VerticalLayoutGroup>();
         if (cardLayout != null)
         {
-            cardLayout.spacing = 6;
+            cardLayout.spacing = 8;
             cardLayout.padding = new RectOffset(16, 16, 12, 12);
         }
 
@@ -3627,7 +3642,7 @@ public class MModUI : MonoBehaviour
         if (lobby.RequiresPassword)
         {
             var passwordBadge = CreateBadge(nameRow.transform, CoopLocalization.Get("ui.steam.lobbyPassword"), ModernColors.Warning);
-            passwordBadge.GetComponent<LayoutElement>().preferredWidth = 82;
+            passwordBadge.GetComponent<LayoutElement>().preferredWidth = 68;
         }
 
         // 房间信息
@@ -3640,7 +3655,7 @@ public class MModUI : MonoBehaviour
         {
             Debug.Log($"[MModUI] 加入按钮被点击！房间: {lobby.LobbyName}");
             AttemptSteamLobbyJoin(lobby);
-        }, 108, ModernColors.Primary, 36, 15);
+        }, 108, ModernColors.Primary, 40, 15);
 
         // 确保按钮的 targetGraphic 正确设置
         var joinButtonImage = joinButton.GetComponent<Image>();

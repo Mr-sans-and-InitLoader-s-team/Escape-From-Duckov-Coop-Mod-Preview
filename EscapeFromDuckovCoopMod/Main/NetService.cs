@@ -248,6 +248,7 @@ public class NetService : MonoBehaviour, ICoopNetworkListener, IModNetworkServic
         if (IsServer && sceneVote != null && sceneVote.sceneVoteActive && sceneVote.sceneParticipantIds.Contains(GetPlayerId(peer)))
             sceneVote.CancelVote();
         ColdBuffSync.Forget(GetPlayerId(peer));
+        RescueSession.Disconnected(peer);
         HealthM.Instance?.ForgetDeathReports(peer);
         KazooSync.PeerDisconnected(peer);
         Debug.Log(CoopLocalization.Get("net.disconnected", peer.EndPoint.ToString(), disconnectInfo.Reason.ToString()));
@@ -528,6 +529,7 @@ public class NetService : MonoBehaviour, ICoopNetworkListener, IModNetworkServic
         ColdBuffSync.Reset();
         COOPManager.Buff?.Reset();
         HealthM.Instance?.ResetDeathReports();
+        RescueSession.Reset();
         KazooSync.Reset();
         if (netManager != null && netManager.IsRunning)
         {

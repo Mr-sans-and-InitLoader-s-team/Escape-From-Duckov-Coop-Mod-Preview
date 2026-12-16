@@ -158,6 +158,7 @@ public class SceneNet : MonoBehaviour
 
     private void Server_BroadcastBeginSceneLoad()
     {
+        if (sceneTargetId == SceneInfoCollection.BaseSceneID) RescueSession.SettleUnrescued();
         var dead = Spectator.Instance.IsLocalDeathPending;
         var returningFromDeath = dead && sceneTargetId == SceneInfoCollection.BaseSceneID;
         var message = new SceneBeginLoadRpc

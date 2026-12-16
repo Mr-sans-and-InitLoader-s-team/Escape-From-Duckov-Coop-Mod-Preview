@@ -65,6 +65,7 @@ public class HealthM : MonoBehaviour
 
     internal bool IsKnownPlayerAlive(string playerId, GameObject remote)
     {
+        if (RescueSession.IsBody(playerId)) return false;
         if (_playerSnapshots.TryGetValue(playerId, out var snapshot)) return snapshot.cur > 0.0001f;
         return remote && LocalPlayerManager.Instance.IsAlive(remote.GetComponent<CharacterMainControl>());
     }

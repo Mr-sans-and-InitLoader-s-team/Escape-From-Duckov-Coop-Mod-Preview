@@ -98,6 +98,7 @@ public enum Op : byte
     DEAD_LOOT_VISIBILITY = 201,
     FOOTSTEP = 202,
     SCENE_SPAWN_ENTRY = 203,
+    RESCUE = 204,
 
     AI_HEALTH_REPORT = 174,
     AI_HEALTH_BROADCAST = 175,

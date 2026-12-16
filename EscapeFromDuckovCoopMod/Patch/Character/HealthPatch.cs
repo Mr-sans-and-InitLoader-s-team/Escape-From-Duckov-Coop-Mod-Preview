@@ -318,6 +318,7 @@ public static class HealthILHelper
 
     public static void AfterApplyFinalDamage(Health __instance, DamageInfo damageInfo)
     {
+        if (__instance.CurrentHealth <= 0f && RescueSession.TryDown(__instance, damageInfo)) return;
         var chr = __instance.TryGetCharacter();
 
 

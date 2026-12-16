@@ -64,7 +64,7 @@ namespace EscapeFromDuckovCoopMod
         {
             _canvas.enabled = visible;
             _nextMenuCheck = Time.unscaledTime + .5f;
-            var animate = visible && SharedHomeEntry.AtMainMenu;
+            var animate = visible && SharedHomeEntry.MainMenuSceneActive;
             _flow.enabled = animate;
             Color color = animate ? Color.white : (Color)new Color32(218, 227, 237, 155);
             if (_label.color != color) _label.color = color;

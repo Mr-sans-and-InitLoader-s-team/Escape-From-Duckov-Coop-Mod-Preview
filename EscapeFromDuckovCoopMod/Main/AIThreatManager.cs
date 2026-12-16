@@ -146,6 +146,7 @@ internal static class AIThreatManager
             if (health.CurrentHealth <= 0.0001f || health.IsDead) return true;
 
             var cmc = health.TryGetCharacter();
+            if (RescueTargets.Ignored(cmc)) return true;
             if (cmc != null)
             {
                 var cmcHealth = cmc.Health;

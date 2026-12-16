@@ -78,7 +78,12 @@ internal static partial class RescueSession
             SceneLoader.IsSceneLoading || string.IsNullOrEmpty(Net.localPlayerStatus?.EndPoint)) return;
         if (!level.IsRaidMap)
         {
-            if (_join != 0) Reset();
+            if (_join == 0) return;
+            if (level.IsBaseLevel && SharedHome.Guest && !SharedHomeLoadouts.Ready) return;
+            Reset();
+            var health = level.IsBaseLevel && level.MainCharacter ? level.MainCharacter.Health : null;
+            if (health && !health.IsDead && health.CurrentHealth < health.MaxHealth)
+                health.SetHealth(health.MaxHealth);
             return;
         }
         var main = CharacterMainControl.Main;

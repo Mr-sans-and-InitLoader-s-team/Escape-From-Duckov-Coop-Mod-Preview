@@ -35,8 +35,7 @@ internal static class SharedHomeStorage
     {
         Sorting = false;
         if (!IsShared(PlayerStorage.Inventory) || !NetService.Instance.IsServer) return;
-        foreach (var peer in NetService.Instance.netManager.ConnectedPeerList)
-            if (SharedHomeCompatibility.Allows(peer)) COOPManager.LootNet.Server_SendLootboxState(peer, PlayerStorage.Inventory);
+        COOPManager.LootNet.Server_BroadcastSharedStorage(PlayerStorage.Inventory);
         SharedHome.MarkDirty();
     }
     internal static void Ensure()
@@ -64,8 +63,7 @@ internal static class SharedHomeStorage
         {
             LootManager.Instance._srvLootByUid[LootUid] = PlayerStorage.Inventory;
             // Guests can finish loading first and have their initial request denied.
-            foreach (var peer in NetService.Instance.netManager.ConnectedPeerList)
-                if (SharedHomeCompatibility.Allows(peer)) COOPManager.LootNet.Server_SendLootboxState(peer, PlayerStorage.Inventory);
+            COOPManager.LootNet.Server_BroadcastSharedStorage(PlayerStorage.Inventory);
         }
         else
         {

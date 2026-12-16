@@ -104,6 +104,8 @@ internal static class NativeSpawnerTriggerPresence
 
     private static bool HasCurrentRemoteOverlap(CharacterSpawnerRoot root, TriggerState state, NetService service, bool canCountPresence)
     {
+        if (state.RemoteColliders.Count == 0) return false;
+
         var sceneId = canCountPresence && root.RelatedScene >= 0
             ? SceneInfoCollection.GetSceneID(root.RelatedScene)
             : null;

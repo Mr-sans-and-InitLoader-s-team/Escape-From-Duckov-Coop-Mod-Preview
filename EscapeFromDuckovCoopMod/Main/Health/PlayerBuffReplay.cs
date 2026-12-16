@@ -29,8 +29,10 @@ public partial class Buff_
         var order = receivedOrder ?? _replayOrder.Receive(playerId, buffId, removed || layers.HasValue);
         var clear = layers == 0 || (removed && !layers.HasValue);
         if (!character) return false;
-        var prefab = clear ? null : await COOPManager.ResolveBuffAsync(weaponId, buffId);
-        if (!character || (!clear && !prefab) || !_replayOrder.IsCurrent(playerId, buffId, order)) return false;
+        // Absolute snapshots only need a prefab when the replica is missing this buff.
+        var active = removed && !clear ? character.GetBuffManager().Buffs.FirstOrDefault(b => b && b.ID == buffId) : null;
+        var prefab = clear || active ? null : await COOPManager.ResolveBuffAsync(weaponId, buffId);
+        if (!character || (!clear && !active && !prefab) || !_replayOrder.IsCurrent(playerId, buffId, order)) return false;
 
         var previous = ApplyingNetworkBuff;
         try
@@ -39,9 +41,12 @@ public partial class Buff_
             if (clear) character.RemoveBuff(buffId, false);
             else
             {
-                var active = character.GetBuffManager().Buffs.FirstOrDefault(b => b && b.ID == buffId);
-                if (!removed || !active) character.AddBuff(prefab, null, weaponId);
-                active = character.GetBuffManager().Buffs.FirstOrDefault(b => b && b.ID == buffId);
+                if (!active)
+                {
+                    if (!removed || !character.GetBuffManager().Buffs.Any(b => b && b.ID == buffId))
+                        character.AddBuff(prefab, null, weaponId);
+                    active = character.GetBuffManager().Buffs.FirstOrDefault(b => b && b.ID == buffId);
+                }
                 if (active && layers.HasValue) active.CurrentLayers = Mathf.Clamp(layers.Value, 1, Mathf.Max(1, active.MaxLayers));
             }
         }

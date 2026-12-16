@@ -45,7 +45,7 @@ internal static class SpectatorTravel
             return false;
         if (!TryGetSurvivor(out var survivor)) return false;
         var core = MultiSceneCore.Instance;
-        if (core && survivor.SceneId != MultiSceneCore.ActiveSubSceneID && core.SubScenes.Any(s => s.sceneID == survivor.SceneId))
+        if (!RescueSession.LocalExpired && core && survivor.SceneId != MultiSceneCore.ActiveSubSceneID && core.SubScenes.Any(s => s.sceneID == survivor.SceneId))
         {
             Follow(survivor).Forget();
             return true;

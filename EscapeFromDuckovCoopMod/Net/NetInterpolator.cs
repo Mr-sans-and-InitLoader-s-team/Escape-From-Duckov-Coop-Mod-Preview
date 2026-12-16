@@ -336,24 +336,9 @@ public class NetInterpolator : MonoBehaviour
         if (!root) return;
         if (_playerTimeline) pos = ReconcilePlayerPrediction(pos, hardSnap, extrapolated);
 
-        // 误差特别大直接硬对齐，避免“橡皮筋”Sans说的回弹
-        if (hardSnap || (root.position - pos).sqrMagnitude > hardSnapDistance * hardSnapDistance)
-        {
-            root.SetPositionAndRotation(pos, rot);
-            ApplyModelTransform(pos, rot);
-            return;
-        }
-
         // 这里的 pos/rot 已经是快照缓冲后的插值结果；
         // 再做一层 Lerp/Slerp 会让移动看起来像低帧率“走走停停”。
         root.SetPositionAndRotation(pos, rot);
-        ApplyModelTransform(pos, rot);
-    }
-
-    private void ApplyModelTransform(Vector3 pos, Quaternion rot)
-    {
-        if (root)
-            root.SetPositionAndRotation(pos, rot);
 
         if (!modelRoot || modelRoot == root)
             return;

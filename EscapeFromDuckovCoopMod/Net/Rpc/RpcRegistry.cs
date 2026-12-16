@@ -32,6 +32,7 @@ public static class RpcRegistry
         Register<MeleeSwingRequestRpc>(RPCWeapon.HandleMeleeSwingRequest);
         Register<MeleeSwingBroadcastRpc>(RPCWeapon.HandleMeleeSwingBroadcast);
         Register<PlayerHealthReportRpc>(RPCHealth.HandlePlayerHealthReport);
+        Register<RescueRpc>(RescueSession.Handle);
         Register<PlayerHealthBroadcastRpc>(RPCHealth.HandlePlayerHealthBroadcast);
         Register<PlayerDamageForwardRpc>(RPCHealth.HandlePlayerDamageForward);
         Register<PlayerDamageRequestRpc>(RPCHealth.HandlePlayerDamageRequest);

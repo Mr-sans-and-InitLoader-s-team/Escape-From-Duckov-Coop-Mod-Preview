@@ -4,15 +4,16 @@ public sealed partial class AISyncService
 {
     private readonly Dictionary<NetPeer, Queue<(int[] Ids, bool Reset)>> _serverSnapshotChunks = new();
 
-    private IEnumerable<AISyncEntry> Server_SnapshotEntries() => CoopSyncDatabase.AI.Entries
+    private IEnumerable<AISyncEntry> Server_SnapshotEntries(bool vehiclesOnly = false) => CoopSyncDatabase.AI.Entries
+        .Where(entry => !vehiclesOnly || entry != null && entry.IsVehicle)
         .OrderByDescending(entry => entry != null && HasNativeArea(entry.CharacterPresetKey));
 
-    private void SendSnapshotChunk(NetPeer peer, IReadOnlyList<AISnapshotEntry> entries, bool reset)
+    private void SendSnapshotChunk(NetPeer peer, List<int> ids, bool reset)
     {
-        if (!IsServer || peer == null || entries == null || entries.Count == 0) return;
+        if (!IsServer || peer == null || ids == null || ids.Count == 0) return;
         if (!_serverSnapshotChunks.TryGetValue(peer, out var chunks))
             _serverSnapshotChunks[peer] = chunks = new();
-        chunks.Enqueue((entries.Select(e => e.Id).ToArray(), reset));
+        chunks.Enqueue((ids.ToArray(), reset));
     }
 
     private void Server_FlushSnapshotChunks()

@@ -137,9 +137,10 @@ public class ModBehaviourF : MonoBehaviour
         // Transport callbacks and scene-gate replies must keep running while the
         // previous level is gone and the new LevelManager is not initialized yet.
         if (networkStarted) netManager?.PollEvents();
+        RescueSession.Tick();
         TeleporterTravel.Tick();
         if (networkStarted) SharedHome.Tick();
-        if (LevelManager.Instance == null)
+        if (SharedHomeEntry.MainMenuSceneActive || LevelManager.Instance == null)
         {
             return;
         }
@@ -288,8 +289,6 @@ public class ModBehaviourF : MonoBehaviour
 
         COOPManager.GrenadeM.ProcessPendingGrenades();
 
-        if (IsServer) HealthM.Instance.Server_EnsureAllHealthHooks();
-
         // 投票期间按 J 切换准备
         if (SceneNet.Instance.sceneVoteActive && Input.GetKeyDown(readyKey))
         {
@@ -357,7 +356,7 @@ public class ModBehaviourF : MonoBehaviour
             Spectator.Instance.RefreshCameraTarget(previousTarget);
 
             // 客户端观战：按 F8 直接退出观战并进入结算
-            if (!IsServer && Input.GetKeyDown(KeyCode.F8))
+            if (!IsServer && !RescueSession.LocalExpired && Input.GetKeyDown(KeyCode.F8))
             {
                 Spectator.Instance.EndSpectatorAndShowClosure(true);
                 return;

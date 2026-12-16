@@ -6,12 +6,12 @@ internal sealed class CoopUIInputBlocker : MonoBehaviour
 
     private void Update()
     {
-        InputManager.DisableInput(gameObject);
+        if (!SharedHomeEntry.MainMenuSceneActive) InputManager.DisableInput(gameObject);
     }
 
     private void OnDisable()
     {
-        if (LevelManager.Instance && LevelManager.Instance.InputManager)
+        if (!SharedHomeEntry.MainMenuSceneActive && LevelManager.Instance && LevelManager.Instance.InputManager)
             InputManager.ActiveInput(gameObject);
     }
 }

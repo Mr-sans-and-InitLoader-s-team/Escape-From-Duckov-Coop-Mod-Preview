@@ -43,12 +43,17 @@ internal static class SharedHomeSave
             var selected = new ES3File(false);
             void Add(string key, object value)
             {
+                if (full)
+                {
+                    selected.Save(key, value);
+                    return;
+                }
                 var single = new ES3File(false);
                 single.Save(key, value);
                 var bytes = single.LoadRawBytes();
-                if (!full && PublishedValues.TryGetValue(key, out var previous) && previous.SequenceEqual(bytes)) return;
+                if (PublishedValues.TryGetValue(key, out var previous) && previous.SequenceEqual(bytes)) return;
                 selected.Save(key, value);
-                if (!full) PublishedValues[key] = bytes;
+                PublishedValues[key] = bytes;
             }
             foreach (var key in source.GetKeys().Where(SharedKey))
             {

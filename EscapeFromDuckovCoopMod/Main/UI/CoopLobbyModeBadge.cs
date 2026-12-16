@@ -19,7 +19,7 @@ internal sealed class CoopLobbyModeBadge : MonoBehaviour
         root.transform.SetParent(parent, false);
         var badge = root.AddComponent<CoopLobbyModeBadge>();
         badge._layout = root.AddComponent<LayoutElement>();
-        badge._layout.preferredHeight = badge._layout.minHeight = 22;
+        badge._layout.preferredHeight = badge._layout.minHeight = 26;
         badge._layout.minWidth = badge._layout.preferredWidth = 76;
         badge._background = root.AddComponent<Image>();
         badge._background.raycastTarget = false;
@@ -43,7 +43,7 @@ internal sealed class CoopLobbyModeBadge : MonoBehaviour
         _language = CoopLocalization.GetCurrentLanguage();
         var tint = shared == true ? MModUI.ModernColors.Success : shared == false ? MModUI.ModernColors.Primary : MModUI.ModernColors.TextTertiary;
         _text.color = tint;
-        MModUI.StylePillImage(_background, new Color(tint.r, tint.g, tint.b, .13f));
+        MModUI.StyleToggleBoxImage(_background, new Color(tint.r, tint.g, tint.b, .13f));
         _measure = true;
     }
 

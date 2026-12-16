@@ -7,8 +7,11 @@ internal static class SharedHomeEntry
 {
     private static bool _attempted;
     private static int _generation;
-    internal static bool AtMainMenu => !LevelManager.Instance && !SceneLoader.IsSceneLoading && SceneLoader.Instance &&
+    // LevelManager.Instance searches the whole scene when the title has no level.
+    private static bool IsMenuScene => !SceneLoader.IsSceneLoading && SceneLoader.Instance &&
         SceneManager.GetActiveScene().name == GameplayDataSettings.SceneManagement.MainMenuScene.Name;
+    internal static bool MainMenuSceneActive => !LevelManager.LevelInited && IsMenuScene;
+    internal static bool AtMainMenu => !LevelManager.Instance && IsMenuScene;
 
     internal static void Reset()
     {

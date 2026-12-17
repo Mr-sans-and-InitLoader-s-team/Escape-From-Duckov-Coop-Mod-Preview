@@ -651,10 +651,11 @@ public class SceneNet : MonoBehaviour
             var launched = false; // 是否已触发加载
             AuthorizeLocalSceneLoad(targetSceneId);
 
-            // （如果后面你把 loader.LoadScene 恢复了，这里可以先试 loader 路径并把 launched=true）
-
-            // 无论 loader 是否存在，都尝试 SceneLoaderProxy 兜底
-            foreach (var ii in FindObjectsOfType<SceneLoaderProxy>())
+            // A door to the same map can force a fixed location and skip the teleporter's native spawn selection.
+            var proxies = locationName == "OnPointerClick"
+                ? Array.Empty<SceneLoaderProxy>()
+                : FindObjectsOfType<SceneLoaderProxy>();
+            foreach (var ii in proxies)
                 try
                 {
                     if (Traverse.Create(ii).Field<string>("sceneID").Value == targetSceneId)
@@ -996,7 +997,8 @@ public class SceneNet : MonoBehaviour
 
     private string TryGuessActiveSceneId()
     {
-        var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        // The client waits on the main scene even after the host activates its spawn subscene.
+        var scene = MultiSceneCore.MainScene ?? UnityEngine.SceneManagement.SceneManager.GetActiveScene();
         var id = scene.IsValid() ? SceneInfoCollection.GetSceneID(scene.buildIndex) : null;
         return string.IsNullOrEmpty(id) ? sceneTargetId : id;
     }

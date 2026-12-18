@@ -72,6 +72,7 @@ public static class RpcRegistry
         Register<CorpseInventoryRpc>(RPCLoot.HandleCorpseInventory);
         Register<CorpseSpawnRequestRpc>(RPCLoot.HandleCorpseSpawnRequest);
         Register<SharedHomeRpc>(SharedHome.Handle);
+        Register<HomeVisitRpc>(HomeVisit.Handle);
         Register<LootOpenRequestRpc>(RPCLoot.HandleLootOpenRequest);
         Register<LootStateRpc>(RPCLoot.HandleLootState);
         Register<LootPutRequestRpc>(RPCLoot.HandleLootPutRequest);

@@ -1463,6 +1463,86 @@
     {
       "key": "ui.sharedHome.paymentFailed",
       "value": "Не удалось завершить оплату. Повторите попытку позже."
+    },
+    {
+      "key": "ui.settings.focusClickGuard",
+      "value": "Защита кликов при фокусе окна"
+    },
+    {
+      "key": "ui.settings.focusClickGuard.desc",
+      "value": "После возврата в игровое окно (например, после Alt-Tab) левые клики фильтруются 1,2 секунды, чтобы персонаж не выстрелил случайно."
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker",
+      "value": "Скрывать игроков в бункере"
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker.desc",
+      "value": "Скрывает персонажей других игроков в бункере, чтобы убежище оставалось приватным. Вне бункера все снова видны."
+    },
+    {
+      "key": "ui.homeVisit.button",
+      "value": "В гостях"
+    },
+    {
+      "key": "ui.homeVisit.end",
+      "value": "Завершить визит"
+    },
+    {
+      "key": "ui.homeVisit.visitingShort",
+      "value": "В гостях у {0}"
+    },
+    {
+      "key": "ui.homeVisit.visiting",
+      "value": "Вы осматриваете убежище игрока {0}. Ваш прогресс остаётся без изменений."
+    },
+    {
+      "key": "ui.homeVisit.visitEnded",
+      "value": "Визит завершён, ваше убежище восстановлено."
+    },
+    {
+      "key": "ui.homeVisit.guestArrived",
+      "value": "{0} осматривает ваше убежище."
+    },
+    {
+      "key": "ui.homeVisit.requestSent",
+      "value": "Запрос на осмотр убежища {0}…"
+    },
+    {
+      "key": "ui.homeVisit.denied",
+      "value": "{0} отключил визиты в убежище."
+    },
+    {
+      "key": "ui.homeVisit.noResponse",
+      "value": "Ответа нет - убежище недоступно для осмотра."
+    },
+    {
+      "key": "ui.homeVisit.alreadyVisiting",
+      "value": "Вы уже осматриваете чужое убежище."
+    },
+    {
+      "key": "ui.homeVisit.needBunker",
+      "value": "Визиты возможны только из собственного бункера."
+    },
+    {
+      "key": "ui.homeVisit.unavailable",
+      "value": "Визиты в убежище недоступны в этом режиме."
+    },
+    {
+      "key": "ui.homeVisit.empty",
+      "value": "Убежище {0} пока пусто."
+    },
+    {
+      "key": "ui.homeVisit.failed",
+      "value": "Не удалось загрузить убежище."
+    },
+    {
+      "key": "ui.settings.allowHomeVisits",
+      "value": "Разрешить визиты в убежище"
+    },
+    {
+      "key": "ui.settings.allowHomeVisits.desc",
+      "value": "Позволяет другим игрокам осматривать ваше убежище. Визит — только просмотр: видны постройки, витрины и магазины, но прогресс, склад и деньги посетителя не затрагиваются."
     }
   ]
 }

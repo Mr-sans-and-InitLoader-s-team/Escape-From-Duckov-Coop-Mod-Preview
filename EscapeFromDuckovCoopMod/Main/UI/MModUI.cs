@@ -76,6 +76,7 @@ public class MModUI : MonoBehaviour
     private readonly List<string> _removedHosts = new();
     private string _displayedLocalId;
     private bool _displayedServer;
+    private bool _displayedVisitActive;
     private float _nextPlayerRefresh;
     private float _nextMainRefresh;
     private readonly Dictionary<GameObject, (Vector2 Position, int Serial)> _panelAnimations = new();
@@ -1571,7 +1572,8 @@ public class MModUI : MonoBehaviour
         else if (clientPlayerStatuses != null)
             foreach (var player in clientPlayerStatuses.Values) Add(player);
 
-        var rebuild = _displayedServer != IsServer || _displayedLocalId != local?.EndPoint || _players.Count != _playerEntries.Count;
+        var rebuild = _displayedServer != IsServer || _displayedLocalId != local?.EndPoint || _players.Count != _playerEntries.Count ||
+            _displayedVisitActive != HomeVisit.Active;
         foreach (var player in _players)
         {
             if (rebuild || !_playerEntries.TryGetValue(player.EndPoint, out var row))
@@ -1604,6 +1606,7 @@ public class MModUI : MonoBehaviour
         _playerEntries.Clear();
         _displayedServer = IsServer;
         _displayedLocalId = local?.EndPoint;
+        _displayedVisitActive = HomeVisit.Active;
         foreach (var player in _players)
             CreatePlayerEntry(player, player == local);
     }
@@ -1637,6 +1640,25 @@ public class MModUI : MonoBehaviour
             var localBadge = CreateBadge(headerRow.transform, CoopLocalization.Get("ui.playerStatus.local"), ModernColors.Primary);
         }
 
+        if (isLocal && HomeVisit.Active)
+        {
+            var visitRow = CreateHorizontalGroup(entry.transform, "VisitActions");
+            var visitLayout = visitRow.GetComponent<HorizontalLayoutGroup>();
+            if (visitLayout != null)
+            {
+                visitLayout.childAlignment = TextAnchor.MiddleRight;
+                visitLayout.childForceExpandWidth = false;
+            }
+
+            CreateText("VisitingLabel", visitRow.transform,
+                CoopLocalization.Get("ui.homeVisit.visitingShort", HomeVisit.VisitingName), 13, ModernColors.TextSecondary);
+
+            CreateModernButton("EndVisitBtn", visitRow.transform, CoopLocalization.Get("ui.homeVisit.end"), () =>
+            {
+                HomeVisit.EndVisit();
+            }, 110, ModernColors.Warning, 36, 14);
+        }
+
         CreateDivider(entry.transform);
 
         var infoRow = CreateHorizontalGroup(entry.transform, "Info");
@@ -1651,7 +1673,7 @@ public class MModUI : MonoBehaviour
 
         _playerEntries[status.EndPoint] = (nameText, pingText, stateText, dotImage, status.Latency, status.IsInGame);
 
-        if (IsServer && !isLocal)
+        if (!isLocal)
         {
             var actionRow = CreateHorizontalGroup(entry.transform, "Actions");
             var layout = actionRow.GetComponent<HorizontalLayoutGroup>();
@@ -1661,10 +1683,18 @@ public class MModUI : MonoBehaviour
                 layout.childForceExpandWidth = false;
             }
 
-            CreateModernButton("KickBtn", actionRow.transform, CoopLocalization.Get("ui.playerlist.kick"), () =>
+            CreateModernButton("VisitBtn", actionRow.transform, CoopLocalization.Get("ui.homeVisit.button"), () =>
             {
-                Service?.KickPlayer(status.EndPoint);
-            }, 90, ModernColors.Error, 36, 14);
+                HomeVisit.RequestVisit(status.EndPoint, displayName);
+            }, 90, ModernColors.Primary, 36, 14);
+
+            if (IsServer)
+            {
+                CreateModernButton("KickBtn", actionRow.transform, CoopLocalization.Get("ui.playerlist.kick"), () =>
+                {
+                    Service?.KickPlayer(status.EndPoint);
+                }, 90, ModernColors.Error, 36, 14);
+            }
         }
     }
 

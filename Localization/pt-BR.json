@@ -1463,6 +1463,86 @@
     {
       "key": "ui.sharedHome.paymentFailed",
       "value": "Não foi possível concluir o pagamento. Tente novamente em instantes."
+    },
+    {
+      "key": "ui.settings.focusClickGuard",
+      "value": "Proteção de clique ao focar a janela"
+    },
+    {
+      "key": "ui.settings.focusClickGuard.desc",
+      "value": "Ao voltar para a janela do jogo (ex.: após Alt-Tab), os cliques esquerdos são filtrados por 1,2 segundos para o personagem não atirar sem querer."
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker",
+      "value": "Ocultar jogadores no bunker"
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker.desc",
+      "value": "Oculta os personagens de outros jogadores dentro do bunker para manter o esconderijo privado. Fora do bunker todos ficam visíveis novamente."
+    },
+    {
+      "key": "ui.homeVisit.button",
+      "value": "Visitar"
+    },
+    {
+      "key": "ui.homeVisit.end",
+      "value": "Encerrar visita"
+    },
+    {
+      "key": "ui.homeVisit.visitingShort",
+      "value": "Visitando {0}"
+    },
+    {
+      "key": "ui.homeVisit.visiting",
+      "value": "Você está visitando o esconderijo de {0}. Seu próprio progresso não muda."
+    },
+    {
+      "key": "ui.homeVisit.visitEnded",
+      "value": "Visita encerrada. Seu próprio esconderijo foi restaurado."
+    },
+    {
+      "key": "ui.homeVisit.guestArrived",
+      "value": "{0} está visitando seu esconderijo."
+    },
+    {
+      "key": "ui.homeVisit.requestSent",
+      "value": "Pedindo para visitar {0}…"
+    },
+    {
+      "key": "ui.homeVisit.denied",
+      "value": "{0} desativou visitas ao esconderijo."
+    },
+    {
+      "key": "ui.homeVisit.noResponse",
+      "value": "Sem resposta - não foi possível visitar este esconderijo."
+    },
+    {
+      "key": "ui.homeVisit.alreadyVisiting",
+      "value": "Você já está visitando um esconderijo."
+    },
+    {
+      "key": "ui.homeVisit.needBunker",
+      "value": "As visitas só são possíveis de dentro do seu bunker."
+    },
+    {
+      "key": "ui.homeVisit.unavailable",
+      "value": "Visitas ao esconderijo não estão disponíveis neste modo."
+    },
+    {
+      "key": "ui.homeVisit.empty",
+      "value": "O esconderijo de {0} ainda está vazio."
+    },
+    {
+      "key": "ui.homeVisit.failed",
+      "value": "Não foi possível carregar o esconderijo."
+    },
+    {
+      "key": "ui.settings.allowHomeVisits",
+      "value": "Permitir visitas ao esconderijo"
+    },
+    {
+      "key": "ui.settings.allowHomeVisits.desc",
+      "value": "Permite que outros jogadores conheçam seu esconderijo. As visitas são só para visualização: prédios, vitrines e lojas aparecem, mas o progresso, o armazém e o dinheiro do visitante não são afetados."
     }
   ]
 }

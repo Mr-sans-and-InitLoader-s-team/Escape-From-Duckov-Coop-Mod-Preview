@@ -30,7 +30,7 @@
     },
     {
       "key": "ui.hostList.empty",
-      "value": "(Warte auf Broadcast, keine Hosts gefunden)"
+      "value": "(Warte auf Hosts im Netzwerk…)"
     },
     {
       "key": "ui.hostList.connect",
@@ -66,7 +66,7 @@
     },
     {
       "key": "ui.status.connecting",
-      "value": "Verbinde..."
+      "value": "Verbinde…"
     },
     {
       "key": "ui.status.connected",
@@ -74,7 +74,7 @@
     },
     {
       "key": "ui.server.listenPort",
-      "value": "Server-Listening-Port:"
+      "value": "Server-Port:"
     },
     {
       "key": "ui.server.connections",
@@ -82,7 +82,7 @@
     },
     {
       "key": "ui.playerStatus.toggle",
-      "value": "Spielerstatusfenster anzeigen (Umschalttaste: {0})"
+      "value": "Spielerstatusfenster anzeigen (Taste: {0})"
     },
     {
       "key": "ui.playerStatus.id",
@@ -110,7 +110,7 @@
     },
     {
       "key": "ui.debug.printLootBoxes",
-      "value": "[Debug] Alle Lootboxen auf dieser Karte ausgeben"
+      "value": "Alle Lootboxen dieser Karte auflisten"
     },
     {
       "key": "ui.vote.mapVote",
@@ -118,7 +118,7 @@
     },
     {
       "key": "ui.vote.pressKey",
-      "value": "Drücke {0}, um „bereit“ umzuschalten (Aktuell: {1})"
+      "value": "Drücke {0}, um „Bereit“ umzuschalten (aktuell: {1})"
     },
     {
       "key": "ui.vote.ready",
@@ -146,15 +146,15 @@
     },
     {
       "key": "ui.spectator.mode",
-      "value": "Zuschauermodus: LMB ▶ Nächster | RMB ◀ Vorheriger | F8 drücken, um zu beenden und Ergebnisse anzusehen (Failsafe)"
+      "value": "Zuschauermodus: Linksklick ▶ Nächster | Rechtsklick ◀ Vorheriger | F8 beendet und zeigt die Ergebnisse"
     },
     {
       "key": "scene.waitingForHost",
-      "value": "[Coop] Warte, bis der Host mit dem Laden fertig ist… (Auto-Enter nach 100 s bei Verzögerung)"
+      "value": "Warte auf den Host… (bei Verzögerung nach 100 s automatisch beitreten)"
     },
     {
       "key": "scene.hostReady",
-      "value": "Host bereit, betrete..."
+      "value": "Host bereit – Betreten…"
     },
     {
       "key": "net.connectionSuccess",
@@ -174,7 +174,7 @@
     },
     {
       "key": "net.networkError",
-      "value": "Netzwerkfehler: {0} von {1}"
+      "value": "Netzwerkfehler: {0} ({1})"
     },
     {
       "key": "net.hostDiscovered",
@@ -214,7 +214,7 @@
     },
     {
       "key": "net.serverModeCannotConnect",
-      "value": "Im Servermodus kann nicht zu anderen Hosts verbunden werden"
+      "value": "Als Host kannst du dich nicht mit anderen Hosts verbinden."
     },
     {
       "key": "net.alreadyConnecting",
@@ -306,7 +306,7 @@
     },
     {
       "key": "ui.error.serverNotInGame",
-      "value": "Server ist nicht im Spiellevel, getrennt"
+      "value": "Der Host befindet sich nicht in einer Karte – Verbindung getrennt."
     },
     {
       "key": "ui.error.gameNotInitialized",
@@ -314,7 +314,7 @@
     },
     {
       "key": "ui.error.mustInLevel",
-      "value": "Vor dem Verbinden muss ein Level betreten werden"
+      "value": "Du musst dich in einer Karte befinden, bevor du dich verbindest."
     },
     {
       "key": "ui.hostList.lanServer",
@@ -398,7 +398,7 @@
     },
     {
       "key": "ui.steam.lobbiesEmpty",
-      "value": "Keine Lobbys gefunden, klicke „Aktualisieren“"
+      "value": "Keine Lobbys gefunden – klicke auf „Aktualisieren“"
     },
     {
       "key": "ui.steam.lobbiesEmptyFiltered",
@@ -406,7 +406,7 @@
     },
     {
       "key": "ui.steam.searchPlaceholder",
-      "value": "Suche nach Lobby- oder Hostname"
+      "value": "Nach Lobby- oder Hostname suchen"
     },
     {
       "key": "ui.steam.joinButton",
@@ -650,7 +650,7 @@
     },
     {
       "key": "ui.hint.toggleUI",
-      "value": "{0} Ein-/Ausblenden"
+      "value": "{0} zum Ein-/Ausblenden"
     },
     {
       "key": "ui.settings.title",
@@ -658,7 +658,7 @@
     },
     {
       "key": "ui.settings.toggleHint",
-      "value": "{0} Ein-/Ausblenden"
+      "value": "{0} zum Ein-/Ausblenden"
     },
     {
       "key": "ui.settings.applyChanges",
@@ -958,11 +958,11 @@
     },
     {
       "key": "ui.aiSettings.maxPendingSnapshotQueue.desc",
-      "value": "Maximale queued Snapshot-Pakete, bevor die ältesten verworfen werden (Anzahl)."
+      "value": "Maximale Anzahl gespeicherter Snapshot-Pakete, bevor die ältesten verworfen werden."
     },
     {
       "key": "ui.aiSettings.maxPendingStateQueue.desc",
-      "value": "Maximale queued State-Pakete, bevor die ältesten verworfen werden (Anzahl)."
+      "value": "Maximale Anzahl gespeicherter State-Pakete, bevor die ältesten verworfen werden."
     },
     {
       "key": "ui.aiSettings.snapshotDropResyncThreshold.desc",
@@ -1006,7 +1006,7 @@
     },
     {
       "key": "ui.lootSettings.spawnChanceMultiplier",
-      "value": "Spawn-Chance-Multiplikator"
+      "value": "Spawnwahrscheinlichkeit (Multiplikator)"
     },
     {
       "key": "ui.lootSettings.itemCountMultiplier",
@@ -1014,7 +1014,7 @@
     },
     {
       "key": "ui.lootSettings.globalWeight",
-      "value": "Globaler Gewichts-Multiplikator"
+      "value": "Globales Gewicht (Multiplikator)"
     },
     {
       "key": "ui.lootSettings.qualityBias",
@@ -1082,7 +1082,7 @@
     },
     {
       "key": "ui.settings.friendlyFirePlayers.desc",
-      "value": "Nur Host. Wenn aktiviert, werden neue und bestehende Spieler-Proxys auf das neutrale Team gesetzt, sodass Friendly Fire möglich ist; deaktivieren stellt alle wieder auf das Spieler-Team zurück."
+      "value": "Nur Host. Aktiviert Friendly Fire zwischen Spielern: Alle Spieler werden auf das neutrale Team gesetzt; Deaktivieren stellt das Spielerteam wieder her."
     },
     {
       "key": "ui.settings.themeMode",
@@ -1170,7 +1170,7 @@
     },
     {
       "key": "vehicle.control.tip.requested",
-      "value": "Fahrzeugsteuerung angefragt. Warte, bis der aktuelle Fahrer F2 drückt"
+      "value": "Fahrzeugsteuerung angefragt. Warte, bis der aktuelle Fahrer F2 drückt."
     },
     {
       "key": "vehicle.control.tip.incomingRequest",
@@ -1186,7 +1186,7 @@
     },
     {
       "key": "ui.teleporter.busy",
-      "value": "Eine Abreise läuft bereits. Bitte zuerst abschließen oder abbrechen."
+      "value": "Eine Evakuierung läuft bereits. Bitte schließe sie zuerst ab oder brich sie ab."
     },
     {
       "key": "ui.teleporter.reason.notReady",
@@ -1210,19 +1210,19 @@
     },
     {
       "key": "ui.teleporter.reason.openFailed",
-      "value": "Abreisebestätigung konnte nicht geöffnet werden"
+      "value": "Evakuierungsbestätigung konnte nicht geöffnet werden"
     },
     {
       "key": "ui.teleporter.reason.checkFailed",
-      "value": "Prüfung der Abreisebedingungen ist fehlgeschlagen"
+      "value": "Prüfung der Evakuierungsbedingungen ist fehlgeschlagen"
     },
     {
       "key": "ui.teleporter.reason.cancelled",
-      "value": "hat die Abreise abgebrochen"
+      "value": "hat die Evakuierung abgebrochen"
     },
     {
       "key": "ui.teleporter.reason.requirementsFailed",
-      "value": "Abreisebedingungen sind nicht erfüllt"
+      "value": "Evakuierungsbedingungen sind nicht erfüllt"
     },
     {
       "key": "ui.teleporter.reason.disconnected",
@@ -1230,7 +1230,7 @@
     },
     {
       "key": "ui.teleporter.reason.closed",
-      "value": "hat die Abreisebestätigung geschlossen"
+      "value": "hat die Evakuierungsbestätigung geschlossen"
     },
     {
       "key": "ui.teleporter.reason.timeout",
@@ -1238,19 +1238,19 @@
     },
     {
       "key": "ui.teleporter.cancelledByPlayer",
-      "value": "{0}: {1}. Abreise abgebrochen. Bereits bezahlte Kosten werden erstattet."
+      "value": "{0}: {1}. Evakuierung abgebrochen. Bereits bezahlte Kosten werden erstattet."
     },
     {
       "key": "ui.teleporter.cancelled",
-      "value": "Abreise abgebrochen."
+      "value": "Evakuierung abgebrochen."
     },
     {
       "key": "ui.teleporter.disconnected",
-      "value": "Verbindung getrennt. Abreise abgebrochen."
+      "value": "Verbindung getrennt. Evakuierung abgebrochen."
     },
     {
       "key": "ui.teleporter.cancelTimeout",
-      "value": "Zeitüberschreitung bei der Abbruchbestätigung. Lokale Abreise abgebrochen."
+      "value": "Zeitüberschreitung bei der Abbruchbestätigung. Lokale Evakuierung abgebrochen."
     },
     {
       "key": "ui.streamerMode",
@@ -1278,7 +1278,7 @@
     },
     {
       "key": "ui.steam.protocolMismatch",
-      "value": "Alle Spieler müssen dieselbe Version der Koop-Mod mit nativem Steam P2P verwenden"
+      "value": "Alle Spieler müssen dieselbe Version der Koop-Mod mit nativem Steam-P2P verwenden"
     },
     {
       "key": "ui.settings.configureOffline",
@@ -1362,7 +1362,7 @@
     },
     {
       "key": "ui.coopMode.hint",
-      "value": "Für Details über eine Karte fahren. Beim Beitritt bestimmt der Host den Modus."
+      "value": "Fahr mit der Maus über eine Karte für Details. Beim Beitritt bestimmt der Host den Modus."
     },
     {
       "key": "ui.coopMode.select",
@@ -1386,7 +1386,7 @@
     },
     {
       "key": "ui.coopMode.independent.enterSave",
-      "value": "Für unabhängigen Koop muss ein Spielstand geladen sein. Betritt deinen aktuellen Spielstand, bevor du einen Raum erstellst oder beitrittst."
+      "value": "Für unabhängigen Koop muss ein Spielstand geladen sein. Lade deinen aktuellen Spielstand, bevor du einen Raum erstellst oder beitrittst."
     },
     {
       "key": "ui.coopMode.independent.tutorialRequired",
@@ -1463,6 +1463,86 @@
     {
       "key": "ui.sharedHome.paymentFailed",
       "value": "Die Zahlung konnte nicht abgeschlossen werden. Bitte versuche es erneut."
+    },
+    {
+      "key": "ui.settings.focusClickGuard",
+      "value": "Klickschutz nach Fensterfokus"
+    },
+    {
+      "key": "ui.settings.focusClickGuard.desc",
+      "value": "Nach dem Zurückkehren ins Spielfenster (z. B. nach Alt-Tab) werden Linksklicks 1,2 Sekunden lang gefiltert, damit der Charakter nicht versehentlich feuert."
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker",
+      "value": "Mitspieler im Bunker ausblenden"
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker.desc",
+      "value": "Blendet die Charaktere anderer Mitspieler im Bunker aus, damit das Hideout privat bleibt. Außerhalb des Bunkers sind alle wieder sichtbar."
+    },
+    {
+      "key": "ui.homeVisit.button",
+      "value": "Besuchen"
+    },
+    {
+      "key": "ui.homeVisit.end",
+      "value": "Besuch beenden"
+    },
+    {
+      "key": "ui.homeVisit.visitingShort",
+      "value": "Besuch bei {0}"
+    },
+    {
+      "key": "ui.homeVisit.visiting",
+      "value": "Du besichtigst das Hideout von {0}. Dein eigener Fortschritt bleibt unverändert."
+    },
+    {
+      "key": "ui.homeVisit.visitEnded",
+      "value": "Besuch beendet. Dein eigenes Hideout ist wiederhergestellt."
+    },
+    {
+      "key": "ui.homeVisit.guestArrived",
+      "value": "{0} besichtigt dein Hideout."
+    },
+    {
+      "key": "ui.homeVisit.requestSent",
+      "value": "Besuch bei {0} angefragt…"
+    },
+    {
+      "key": "ui.homeVisit.denied",
+      "value": "{0} hat Hideout-Besuche deaktiviert."
+    },
+    {
+      "key": "ui.homeVisit.noResponse",
+      "value": "Keine Antwort - Hideout-Besuch nicht möglich."
+    },
+    {
+      "key": "ui.homeVisit.alreadyVisiting",
+      "value": "Du bist bereits bei einem Hideout-Besuch."
+    },
+    {
+      "key": "ui.homeVisit.needBunker",
+      "value": "Besuche sind nur aus dem eigenen Bunker möglich."
+    },
+    {
+      "key": "ui.homeVisit.unavailable",
+      "value": "Hideout-Besuche sind in diesem Modus nicht verfügbar."
+    },
+    {
+      "key": "ui.homeVisit.empty",
+      "value": "Das Hideout von {0} ist noch leer."
+    },
+    {
+      "key": "ui.homeVisit.failed",
+      "value": "Das Hideout konnte nicht geladen werden."
+    },
+    {
+      "key": "ui.settings.allowHomeVisits",
+      "value": "Hideout-Besuche erlauben"
+    },
+    {
+      "key": "ui.settings.allowHomeVisits.desc",
+      "value": "Erlaubt anderen Spielern, dein Hideout zu besichtigen. Besuche dienen nur der Ansicht: Gebäude, Vitrinen und Läden werden angezeigt, doch Fortschritt, Lager und Geld der Besucher bleiben unberührt."
     }
   ]
 }

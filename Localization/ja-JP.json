@@ -1463,6 +1463,86 @@
     {
       "key": "ui.sharedHome.paymentFailed",
       "value": "支払いを完了できませんでした。しばらくしてから再試行してください。"
+    },
+    {
+      "key": "ui.settings.focusClickGuard",
+      "value": "ウィンドウフォーカス時のクリック保護"
+    },
+    {
+      "key": "ui.settings.focusClickGuard.desc",
+      "value": "デスクトップからゲームに戻った直後（Alt+Tab など）は 1.2 秒間左クリックを無効化し、誤射を防ぎます。"
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker",
+      "value": "シェルターで他プレイヤーを非表示"
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker.desc",
+      "value": "シェルター内では他のプレイヤーのキャラクターを非表示にします。シェルターの外では再び表示されます。"
+    },
+    {
+      "key": "ui.homeVisit.button",
+      "value": "見学"
+    },
+    {
+      "key": "ui.homeVisit.end",
+      "value": "見学を終える"
+    },
+    {
+      "key": "ui.homeVisit.visitingShort",
+      "value": "{0} を見学中"
+    },
+    {
+      "key": "ui.homeVisit.visiting",
+      "value": "{0} のシェルターを見学しています。自分の進行状況は変わりません。"
+    },
+    {
+      "key": "ui.homeVisit.visitEnded",
+      "value": "見学を終了し、自分のシェルターに戻りました。"
+    },
+    {
+      "key": "ui.homeVisit.guestArrived",
+      "value": "{0} があなたのシェルターを見学しています。"
+    },
+    {
+      "key": "ui.homeVisit.requestSent",
+      "value": "{0} のシェルター見学をリクエスト中…"
+    },
+    {
+      "key": "ui.homeVisit.denied",
+      "value": "{0} はシェルター見学を無効にしています。"
+    },
+    {
+      "key": "ui.homeVisit.noResponse",
+      "value": "応答がなく、シェルターを見学できません。"
+    },
+    {
+      "key": "ui.homeVisit.alreadyVisiting",
+      "value": "すでにシェルターを見学しています。"
+    },
+    {
+      "key": "ui.homeVisit.needBunker",
+      "value": "見学は自分のシェルターからのみ可能です。"
+    },
+    {
+      "key": "ui.homeVisit.unavailable",
+      "value": "このモードではシェルター見学は利用できません。"
+    },
+    {
+      "key": "ui.homeVisit.empty",
+      "value": "{0} のシェルターはまだ空です。"
+    },
+    {
+      "key": "ui.homeVisit.failed",
+      "value": "シェルターを読み込めませんでした。"
+    },
+    {
+      "key": "ui.settings.allowHomeVisits",
+      "value": "シェルター見学を許可"
+    },
+    {
+      "key": "ui.settings.allowHomeVisits.desc",
+      "value": "他のプレイヤーがあなたのシェルターを見学できるようにします。見学は閲覧のみで、建物・陳列・商店が表示されますが、見学者の進行状況・倉庫・所持金には影響しません。"
     }
   ]
 }

@@ -21,6 +21,7 @@ internal static class SharedHomeSave
     private static readonly Dictionary<string, byte[]> PublishedValues = new();
     internal static bool Capturing { get; private set; }
     internal static bool OverlayActive => _personal != null;
+    internal static bool SkipSafeInventoryClear;
     private static readonly HashSet<string> Keys = new()
     {
         "EXP_Value", "QuestData", "BuildingData", "BeaconManager", "Crafting/UnlockedFormulaIDs",
@@ -32,6 +33,7 @@ internal static class SharedHomeSave
         key.StartsWith("ConstructionSite_") || key.StartsWith("NoteIndex") || SharedHomeWorld.ValueKey(key);
 
     internal static void ResetPublished() => PublishedValues.Clear();
+    internal static void ClearApplyCache() => LastValues.Clear();
     internal static byte[] Capture(bool full = false)
     {
         Capturing = true;
@@ -94,7 +96,7 @@ internal static class SharedHomeSave
         _path = SavesSystem.CurrentFilePath;
         _personal = ES3File.cachedFiles[_path];
         ES3File.cachedFiles[_path] = new ES3File(_personal.LoadRawBytes(), _personal.settings);
-        SharedHomeSafeInventory.ClearPersonal(ES3File.cachedFiles[_path]);
+        if (!SkipSafeInventoryClear) SharedHomeSafeInventory.ClearPersonal(ES3File.cachedFiles[_path]);
         SavesSystem.LoadGlobal<bool>("SharedHome_CacheProbe");
         if (ES3File.cachedFiles.TryGetValue(SavesSystem.GlobalSaveDataFilePath, out _personalGlobal))
             ES3File.cachedFiles[SavesSystem.GlobalSaveDataFilePath] = new ES3File(_personalGlobal.LoadRawBytes(), _personalGlobal.settings);

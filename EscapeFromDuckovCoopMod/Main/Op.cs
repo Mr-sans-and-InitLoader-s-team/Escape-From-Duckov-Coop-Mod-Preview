@@ -99,6 +99,7 @@ public enum Op : byte
     FOOTSTEP = 202,
     SCENE_SPAWN_ENTRY = 203,
     RESCUE = 204,
+    HOME_VISIT = 205, // 双向：独立模式下参观其他玩家的地堡（主机转发）
 
     AI_HEALTH_REPORT = 174,
     AI_HEALTH_BROADCAST = 175,

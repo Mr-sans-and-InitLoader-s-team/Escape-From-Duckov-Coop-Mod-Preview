@@ -433,6 +433,7 @@ public sealed class AISyncSettingsUI : MonoBehaviour
         CreateBoolField(network, CoopLocalization.Get("ui.settings.friendlyFirePlayers"), () => _workingGeneral.FriendlyFirePlayers, v => _workingGeneral.FriendlyFirePlayers = v, true, _defaultGeneral.FriendlyFirePlayers, CoopLocalization.Get("ui.settings.friendlyFirePlayers.desc"));
         CreateBoolField(network, CoopLocalization.Get("ui.settings.focusClickGuard"), () => _workingGeneral.FocusClickGuardEnabled, v => _workingGeneral.FocusClickGuardEnabled = v, true, _defaultGeneral.FocusClickGuardEnabled, CoopLocalization.Get("ui.settings.focusClickGuard.desc"));
         CreateBoolField(network, CoopLocalization.Get("ui.settings.hideGuestsInBunker"), () => _workingGeneral.HideGuestsInBunker, v => _workingGeneral.HideGuestsInBunker = v, true, _defaultGeneral.HideGuestsInBunker, CoopLocalization.Get("ui.settings.hideGuestsInBunker.desc"));
+        CreateBoolField(network, CoopLocalization.Get("ui.settings.allowHomeVisits"), () => _workingGeneral.AllowHomeVisits, v => _workingGeneral.AllowHomeVisits = v, true, _defaultGeneral.AllowHomeVisits, CoopLocalization.Get("ui.settings.allowHomeVisits.desc"));
         CreateThemeModeField(network, CoopLocalization.Get("ui.settings.themeMode"), () => _workingGeneral.UiThemeMode, v => _workingGeneral.UiThemeMode = v, _defaultGeneral.UiThemeMode, CoopLocalization.Get("ui.settings.themeMode.desc"));
 
         var distances = CreateSection(aiSyncContent,

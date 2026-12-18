@@ -81,6 +81,7 @@ public sealed class CoopGeneralSettings
     public bool PrivateSharedHome = false;
     public bool FocusClickGuardEnabled = true;
     public bool HideGuestsInBunker = true;
+    public bool AllowHomeVisits = true;
     public UIThemeMode UiThemeMode = UIThemeMode.White;
 
     public CoopGeneralSettings Clone() => (CoopGeneralSettings)MemberwiseClone();
@@ -98,6 +99,7 @@ public sealed class CoopGeneralSettings
         clone.FriendlyFirePlayers = FriendlyFirePlayers;
         clone.FocusClickGuardEnabled = FocusClickGuardEnabled;
         clone.HideGuestsInBunker = HideGuestsInBunker;
+        clone.AllowHomeVisits = AllowHomeVisits;
         clone.UiThemeMode = MModUITheme.NormalizeMode(clone.UiThemeMode);
         return clone;
     }

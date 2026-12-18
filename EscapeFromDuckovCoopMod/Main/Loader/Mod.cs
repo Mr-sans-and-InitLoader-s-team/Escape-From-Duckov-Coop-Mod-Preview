@@ -140,6 +140,7 @@ public class ModBehaviourF : MonoBehaviour
         RescueSession.Tick();
         TeleporterTravel.Tick();
         if (networkStarted) SharedHome.Tick();
+        HomeVisit.Tick();
         if (SharedHomeEntry.MainMenuSceneActive || LevelManager.Instance == null)
         {
             return;

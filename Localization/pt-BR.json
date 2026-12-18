@@ -1463,6 +1463,22 @@
     {
       "key": "ui.sharedHome.paymentFailed",
       "value": "Não foi possível concluir o pagamento. Tente novamente em instantes."
+    },
+    {
+      "key": "ui.settings.focusClickGuard",
+      "value": "Proteção de clique ao focar a janela"
+    },
+    {
+      "key": "ui.settings.focusClickGuard.desc",
+      "value": "Ao voltar para a janela do jogo (ex.: após Alt-Tab), os cliques esquerdos são filtrados por 1,2 segundos para o personagem não atirar sem querer."
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker",
+      "value": "Ocultar jogadores no bunker"
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker.desc",
+      "value": "Oculta os personagens de outros jogadores dentro do bunker para manter o esconderijo privado. Fora do bunker todos ficam visíveis novamente."
     }
   ]
 }

@@ -1463,6 +1463,22 @@
     {
       "key": "ui.sharedHome.paymentFailed",
       "value": "Не удалось завершить оплату. Повторите попытку позже."
+    },
+    {
+      "key": "ui.settings.focusClickGuard",
+      "value": "Защита кликов при фокусе окна"
+    },
+    {
+      "key": "ui.settings.focusClickGuard.desc",
+      "value": "После возврата в игровое окно (например, после Alt-Tab) левые клики фильтруются 1,2 секунды, чтобы персонаж не выстрелил случайно."
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker",
+      "value": "Скрывать игроков в бункере"
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker.desc",
+      "value": "Скрывает персонажей других игроков в бункере, чтобы убежище оставалось приватным. Вне бункера все снова видны."
     }
   ]
 }

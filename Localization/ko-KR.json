@@ -1463,6 +1463,22 @@
     {
       "key": "ui.sharedHome.paymentFailed",
       "value": "결제를 완료하지 못했습니다. 잠시 후 다시 시도해 주세요."
+    },
+    {
+      "key": "ui.settings.focusClickGuard",
+      "value": "창 포커스 클릭 보호"
+    },
+    {
+      "key": "ui.settings.focusClickGuard.desc",
+      "value": "바탕화면에서 게임 창으로 돌아온 직후(예: Alt+Tab) 1.2초 동안 마우스 왼쪽 버튼을 차단하여 실수로 발사되는 것을 막습니다."
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker",
+      "value": "벙커에서 다른 플레이어 숨기기"
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker.desc",
+      "value": "벙커 안에서는 다른 플레이어의 캐릭터를 숨겨 아지트를 비공개로 유지합니다. 벙커 밖에서는 다시 표시됩니다."
     }
   ]
 }

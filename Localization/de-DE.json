@@ -1463,6 +1463,22 @@
     {
       "key": "ui.sharedHome.paymentFailed",
       "value": "Die Zahlung konnte nicht abgeschlossen werden. Bitte versuche es erneut."
+    },
+    {
+      "key": "ui.settings.focusClickGuard",
+      "value": "Klickschutz nach Fensterfokus"
+    },
+    {
+      "key": "ui.settings.focusClickGuard.desc",
+      "value": "Nach dem Zurückkehren ins Spielfenster (z. B. nach Alt-Tab) werden Linksklicks 1,2 Sekunden lang gefiltert, damit der Charakter nicht versehentlich feuert."
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker",
+      "value": "Mitspieler im Bunker ausblenden"
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker.desc",
+      "value": "Blendet die Charaktere anderer Mitspieler im Bunker aus, damit das Hideout privat bleibt. Außerhalb des Bunkers sind alle wieder sichtbar."
     }
   ]
 }

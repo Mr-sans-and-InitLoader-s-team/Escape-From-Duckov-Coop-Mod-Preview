@@ -1463,6 +1463,22 @@
     {
       "key": "ui.sharedHome.paymentFailed",
       "value": "暂时无法完成付款，请稍后重试。"
+    },
+    {
+      "key": "ui.settings.focusClickGuard",
+      "value": "窗口聚焦点击保护"
+    },
+    {
+      "key": "ui.settings.focusClickGuard.desc",
+      "value": "从桌面切回游戏窗口后（例如 Alt-Tab），1.2 秒内过滤鼠标左键，防止角色误开火。"
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker",
+      "value": "在地堡中隐藏其他玩家"
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker.desc",
+      "value": "在地堡内隐藏其他玩家的角色，保持据点私密。离开地堡后所有人恢复可见。"
     }
   ]
 }

@@ -1463,6 +1463,22 @@
     {
       "key": "ui.sharedHome.paymentFailed",
       "value": "Unable to complete this payment. Please try again."
+    },
+    {
+      "key": "ui.settings.focusClickGuard",
+      "value": "Focus Click Guard"
+    },
+    {
+      "key": "ui.settings.focusClickGuard.desc",
+      "value": "After returning to the game window (e.g. after Alt-Tab), left clicks are filtered for 1.2 seconds so the character does not fire accidentally."
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker",
+      "value": "Hide Guests in Bunker"
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker.desc",
+      "value": "Hides other players' characters inside the bunker so the hideout stays private. Outside the bunker everyone is visible again."
     }
   ]
 }

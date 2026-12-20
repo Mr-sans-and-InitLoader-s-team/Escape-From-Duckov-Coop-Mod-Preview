@@ -1463,6 +1463,86 @@
     {
       "key": "ui.sharedHome.paymentFailed",
       "value": "暂时无法完成付款，请稍后重试。"
+    },
+    {
+      "key": "ui.settings.focusClickGuard",
+      "value": "窗口聚焦点击保护"
+    },
+    {
+      "key": "ui.settings.focusClickGuard.desc",
+      "value": "从桌面切回游戏窗口后（例如 Alt-Tab），1.2 秒内过滤鼠标左键，防止角色误开火。"
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker",
+      "value": "在地堡中隐藏其他玩家"
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker.desc",
+      "value": "在地堡内隐藏其他玩家的角色，保持据点私密。离开地堡后所有人恢复可见。"
+    },
+    {
+      "key": "ui.homeVisit.button",
+      "value": "参观"
+    },
+    {
+      "key": "ui.homeVisit.end",
+      "value": "结束参观"
+    },
+    {
+      "key": "ui.homeVisit.visitingShort",
+      "value": "正在参观 {0}"
+    },
+    {
+      "key": "ui.homeVisit.visiting",
+      "value": "你正在参观 {0} 的地堡。你自己的进度不会受影响。"
+    },
+    {
+      "key": "ui.homeVisit.visitEnded",
+      "value": "参观结束，已恢复你自己的地堡。"
+    },
+    {
+      "key": "ui.homeVisit.guestArrived",
+      "value": "{0} 正在参观你的地堡。"
+    },
+    {
+      "key": "ui.homeVisit.requestSent",
+      "value": "正在请求参观 {0} 的地堡…"
+    },
+    {
+      "key": "ui.homeVisit.denied",
+      "value": "{0} 已关闭地堡参观。"
+    },
+    {
+      "key": "ui.homeVisit.noResponse",
+      "value": "没有收到回应，无法参观该地堡。"
+    },
+    {
+      "key": "ui.homeVisit.alreadyVisiting",
+      "value": "你已经在参观一个地堡了。"
+    },
+    {
+      "key": "ui.homeVisit.needBunker",
+      "value": "只能从自己的地堡发起参观。"
+    },
+    {
+      "key": "ui.homeVisit.unavailable",
+      "value": "此模式下无法使用地堡参观。"
+    },
+    {
+      "key": "ui.homeVisit.empty",
+      "value": "{0} 的地堡还是空的。"
+    },
+    {
+      "key": "ui.homeVisit.failed",
+      "value": "无法加载该地堡。"
+    },
+    {
+      "key": "ui.settings.allowHomeVisits",
+      "value": "允许参观地堡"
+    },
+    {
+      "key": "ui.settings.allowHomeVisits.desc",
+      "value": "允许其他玩家参观你的地堡。参观仅用于查看：会显示建筑、展示柜和商店，但参观者自己的进度、仓库和金钱不受影响。"
     }
   ]
 }

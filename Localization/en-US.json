@@ -1463,6 +1463,86 @@
     {
       "key": "ui.sharedHome.paymentFailed",
       "value": "Unable to complete this payment. Please try again."
+    },
+    {
+      "key": "ui.settings.focusClickGuard",
+      "value": "Focus Click Guard"
+    },
+    {
+      "key": "ui.settings.focusClickGuard.desc",
+      "value": "After returning to the game window (e.g. after Alt-Tab), left clicks are filtered for 1.2 seconds so the character does not fire accidentally."
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker",
+      "value": "Hide Guests in Bunker"
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker.desc",
+      "value": "Hides other players' characters inside the bunker so the hideout stays private. Outside the bunker everyone is visible again."
+    },
+    {
+      "key": "ui.homeVisit.button",
+      "value": "Visit"
+    },
+    {
+      "key": "ui.homeVisit.end",
+      "value": "End visit"
+    },
+    {
+      "key": "ui.homeVisit.visitingShort",
+      "value": "Visiting {0}"
+    },
+    {
+      "key": "ui.homeVisit.visiting",
+      "value": "You are visiting {0}'s hideout. Your own progress stays unchanged."
+    },
+    {
+      "key": "ui.homeVisit.visitEnded",
+      "value": "Visit ended. Your own hideout is restored."
+    },
+    {
+      "key": "ui.homeVisit.guestArrived",
+      "value": "{0} is visiting your hideout."
+    },
+    {
+      "key": "ui.homeVisit.requestSent",
+      "value": "Requesting to visit {0}…"
+    },
+    {
+      "key": "ui.homeVisit.denied",
+      "value": "{0} has disabled hideout visits."
+    },
+    {
+      "key": "ui.homeVisit.noResponse",
+      "value": "No response - cannot visit this hideout."
+    },
+    {
+      "key": "ui.homeVisit.alreadyVisiting",
+      "value": "You are already visiting a hideout."
+    },
+    {
+      "key": "ui.homeVisit.needBunker",
+      "value": "Visits are only possible from inside your bunker."
+    },
+    {
+      "key": "ui.homeVisit.unavailable",
+      "value": "Hideout visits are not available in this mode."
+    },
+    {
+      "key": "ui.homeVisit.empty",
+      "value": "{0}'s hideout is still empty."
+    },
+    {
+      "key": "ui.homeVisit.failed",
+      "value": "The hideout could not be loaded."
+    },
+    {
+      "key": "ui.settings.allowHomeVisits",
+      "value": "Allow Hideout Visits"
+    },
+    {
+      "key": "ui.settings.allowHomeVisits.desc",
+      "value": "Lets other players look around your hideout. Visits are for viewing only: buildings, displays and shops are shown, but the visitor's own progress, storage and money are never touched."
     }
   ]
 }

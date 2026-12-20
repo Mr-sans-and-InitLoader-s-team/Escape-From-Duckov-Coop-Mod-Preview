@@ -56,6 +56,8 @@ public class ModBehaviour : Duckov.Modding.ModBehaviour
         go.AddComponent<VehicleControlHud>();
         go.AddComponent<CoopAISettings>();
         go.AddComponent<AISyncSettingsUI>();
+        go.AddComponent<FocusClickGuardRunner>();
+        go.AddComponent<BunkerGuestHider>();
         go.AddComponent<CoopLootSettings>();
         go.AddComponent<WaitingSynchronizationUI>();
         go.AddComponent<VersionOverlayTMP>();

@@ -1463,6 +1463,86 @@
     {
       "key": "ui.sharedHome.paymentFailed",
       "value": "결제를 완료하지 못했습니다. 잠시 후 다시 시도해 주세요."
+    },
+    {
+      "key": "ui.settings.focusClickGuard",
+      "value": "창 포커스 클릭 보호"
+    },
+    {
+      "key": "ui.settings.focusClickGuard.desc",
+      "value": "바탕화면에서 게임 창으로 돌아온 직후(예: Alt+Tab) 1.2초 동안 마우스 왼쪽 버튼을 차단하여 실수로 발사되는 것을 막습니다."
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker",
+      "value": "벙커에서 다른 플레이어 숨기기"
+    },
+    {
+      "key": "ui.settings.hideGuestsInBunker.desc",
+      "value": "벙커 안에서는 다른 플레이어의 캐릭터를 숨겨 아지트를 비공개로 유지합니다. 벙커 밖에서는 다시 표시됩니다."
+    },
+    {
+      "key": "ui.homeVisit.button",
+      "value": "방문"
+    },
+    {
+      "key": "ui.homeVisit.end",
+      "value": "방문 종료"
+    },
+    {
+      "key": "ui.homeVisit.visitingShort",
+      "value": "{0} 방문 중"
+    },
+    {
+      "key": "ui.homeVisit.visiting",
+      "value": "{0}의 벙커를 둘러보고 있습니다. 내 진행 상황은 변하지 않습니다."
+    },
+    {
+      "key": "ui.homeVisit.visitEnded",
+      "value": "방문이 종료되어 내 벙커가 복원되었습니다."
+    },
+    {
+      "key": "ui.homeVisit.guestArrived",
+      "value": "{0}이(가) 내 벙커를 둘러보고 있습니다."
+    },
+    {
+      "key": "ui.homeVisit.requestSent",
+      "value": "{0}의 벙커 방문을 요청하는 중…"
+    },
+    {
+      "key": "ui.homeVisit.denied",
+      "value": "{0}이(가) 벙커 방문을 비활성화했습니다."
+    },
+    {
+      "key": "ui.homeVisit.noResponse",
+      "value": "응답이 없어 이 벙커를 방문할 수 없습니다."
+    },
+    {
+      "key": "ui.homeVisit.alreadyVisiting",
+      "value": "이미 다른 벙커를 방문 중입니다."
+    },
+    {
+      "key": "ui.homeVisit.needBunker",
+      "value": "방문은 자신의 벙커 안에서만 가능합니다."
+    },
+    {
+      "key": "ui.homeVisit.unavailable",
+      "value": "이 모드에서는 벙커 방문을 사용할 수 없습니다."
+    },
+    {
+      "key": "ui.homeVisit.empty",
+      "value": "{0}의 벙커가 아직 비어 있습니다."
+    },
+    {
+      "key": "ui.homeVisit.failed",
+      "value": "벙커를 불러올 수 없습니다."
+    },
+    {
+      "key": "ui.settings.allowHomeVisits",
+      "value": "벙커 방문 허용"
+    },
+    {
+      "key": "ui.settings.allowHomeVisits.desc",
+      "value": "다른 플레이어가 내 벙커를 둘러볼 수 있도록 허용합니다. 방문은 보기 전용이며 건물·진열장·상점이 표시되지만 방문자의 진행 상황·창고·돈에는 영향이 없습니다."
     }
   ]
 }

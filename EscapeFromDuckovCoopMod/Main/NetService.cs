@@ -226,6 +226,7 @@ public class NetService : MonoBehaviour, ICoopNetworkListener, IModNetworkServic
             HealthM.Instance?.Server_SendAllSnapshotsTo(peer);
             COOPManager.FriendlyFire?.OnPeerConnected(peer);
             SharedHome.PeerConnected(peer);
+            BunkerVisibility.SendTo(peer);
             if (!SharedHome.Enabled) LateJoinScene.SendDestination(peer).Forget();
         }
 
@@ -259,6 +260,8 @@ public class NetService : MonoBehaviour, ICoopNetworkListener, IModNetworkServic
             else ConnectionRecovery.Begin(returnToMenu);
             if (!returnToMenu) MModUI.Instance?.ShowDisconnectNotice(false);
             status = CoopLocalization.Get("net.connectionLost");
+            HomeVisit.Reset();
+            BunkerVisibility.Reset();
             SharedHome.Reset();
             isConnecting = false;
 
@@ -521,6 +524,8 @@ public class NetService : MonoBehaviour, ICoopNetworkListener, IModNetworkServic
         LateJoinScene.Reset();
         SpectatorTravel.Reset();
         LocalAppearanceTravel.Reset();
+        HomeVisit.Reset();
+        BunkerVisibility.Reset();
         SharedHome.Reset();
         CorpseRecovery.StopNetwork();
         TeleporterTravel.Reset();

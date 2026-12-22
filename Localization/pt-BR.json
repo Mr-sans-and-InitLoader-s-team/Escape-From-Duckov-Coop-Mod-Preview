@@ -694,7 +694,7 @@
     },
     {
       "key": "ui.settings.section.network.subtitle",
-      "value": "Transporte e cadência de broadcast (apenas host)"
+      "value": "Somente o anfitrião pode alterar opções marcadas como tal. As demais são pessoais."
     },
     {
       "key": "ui.settings.transportMode",
@@ -1478,7 +1478,7 @@
     },
     {
       "key": "ui.settings.hideGuestsInBunker.desc",
-      "value": "Oculta os personagens de outros jogadores dentro do bunker para manter o esconderijo privado. Fora do bunker todos ficam visíveis novamente."
+      "value": "Alterações do anfitrião valem para todos. Cada jogador pode mudar a própria exibição até a próxima alteração do anfitrião. Fora do bunker, todos ficam visíveis."
     },
     {
       "key": "ui.homeVisit.button",
@@ -1542,7 +1542,7 @@
     },
     {
       "key": "ui.settings.allowHomeVisits.desc",
-      "value": "Permite que outros jogadores conheçam seu esconderijo. As visitas são só para visualização: prédios, vitrines e lojas aparecem, mas o progresso, o armazém e o dinheiro do visitante não são afetados."
+      "value": "Apenas na cooperação independente. Permite que colegas visitem o bunker e vejam construções e vitrines sem alterá-las."
     }
   ]
 }

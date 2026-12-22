@@ -19,12 +19,12 @@ internal static class SharedHomeSafeInventory
 
     internal static void Track(PetProxy proxy)
     {
-        if (SharedHomeSave.OverlayActive) _sharedInventory = proxy.Inventory;
+        if (SharedHomeSave.OverlayActive && !SharedHomeSave.Visiting) _sharedInventory = proxy.Inventory;
     }
 
     internal static bool CanSave(PetProxy proxy)
     {
-        if (!SharedHomeSave.OverlayActive) return !ReferenceEquals(proxy.Inventory, _sharedInventory);
+        if (!SharedHomeSave.OverlayActive || SharedHomeSave.Visiting) return !ReferenceEquals(proxy.Inventory, _sharedInventory);
         Track(proxy);
         return SharedHomeLoadouts.Ready && !proxy.Inventory.Loading;
     }

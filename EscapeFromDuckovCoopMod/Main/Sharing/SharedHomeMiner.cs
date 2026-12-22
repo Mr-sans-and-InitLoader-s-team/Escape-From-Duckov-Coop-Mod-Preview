@@ -10,6 +10,8 @@ internal static class SharedHomeMiner
     private static Item _watched;
     private static int _version;
     private static float _nextPublish;
+    private static bool _visitLoading;
+    internal static bool VisitReadOnly => SharedHomeSave.Visiting || _visitLoading;
     private static void Changed(Item _) => SharedHome.MarkDirty();
 
     internal static void Track(BitcoinMiner miner)
@@ -29,6 +31,7 @@ internal static class SharedHomeMiner
     internal static void Reload(HashSet<string> changed)
     {
         if (changed != null && !changed.Contains(BitcoinMiner.SaveKey)) return;
+        _visitLoading = SharedHomeSave.Visiting;
         Refresh(BitcoinMiner.Instance, ++_version).Forget();
     }
 
@@ -37,11 +40,23 @@ internal static class SharedHomeMiner
         Item item = null;
         try
         {
-            await UniTask.WaitUntil(() => !miner || miner.Initialized && !miner.Loading);
-            if (!miner || version != _version) return;
+            await UniTask.WaitUntil(() => !miner || version != _version ||
+                !miner.Loading && (miner.Initialized || _visitLoading && !miner.isActiveAndEnabled));
+            if (!miner || version != _version || !miner.Initialized) return;
             var cache = ES3File.cachedFiles[SavesSystem.CurrentFilePath];
             var data = cache.KeyExists(BitcoinMiner.SaveKey) ? cache.Load(BitcoinMiner.SaveKey) : null;
-            if (data == null) return;
+            if (data == null)
+            {
+                if (!_visitLoading) return;
+                SharedHome.Apply(() =>
+                {
+                    ItemTool.ApplySnapshot(miner.Item, new ItemSnapshot { TypeId = miner.Item.TypeID, Stack = 1 });
+                    AccessTools.Field(typeof(BitcoinMiner), "work").SetValue(miner, 0d);
+                    AccessTools.Field(typeof(BitcoinMiner), "cachedPerformance").SetValue(miner, 0f);
+                    AccessTools.Field(typeof(BitcoinMiner), "lastUpdateDateTimeRaw").SetValue(miner, DateTime.UtcNow.ToBinary());
+                });
+                return;
+            }
             var type = data.GetType();
             item = await ItemTreeData.InstantiateAsync((ItemTreeData)AccessTools.Field(type, "itemData").GetValue(data));
             if (!miner || version != _version || !item) return;
@@ -53,6 +68,10 @@ internal static class SharedHomeMiner
                     AccessTools.Field(typeof(BitcoinMiner), name).SetValue(miner, AccessTools.Field(type, name).GetValue(data));
             });
         }
-        finally { if (item) item.DestroyTree(); }
+        finally
+        {
+            if (version == _version) _visitLoading = false;
+            if (item) item.DestroyTree();
+        }
     }
 }

@@ -77,6 +77,7 @@ public class MModUI : MonoBehaviour
     private string _displayedLocalId;
     private bool _displayedServer;
     private bool _displayedVisitActive;
+    private bool _displayedVisitAvailable;
     private float _nextPlayerRefresh;
     private float _nextMainRefresh;
     private readonly Dictionary<GameObject, (Vector2 Position, int Serial)> _panelAnimations = new();
@@ -1573,7 +1574,7 @@ public class MModUI : MonoBehaviour
             foreach (var player in clientPlayerStatuses.Values) Add(player);
 
         var rebuild = _displayedServer != IsServer || _displayedLocalId != local?.EndPoint || _players.Count != _playerEntries.Count ||
-            _displayedVisitActive != HomeVisit.Active;
+            _displayedVisitActive != HomeVisit.Active || _displayedVisitAvailable != HomeVisit.Available;
         foreach (var player in _players)
         {
             if (rebuild || !_playerEntries.TryGetValue(player.EndPoint, out var row))
@@ -1607,6 +1608,7 @@ public class MModUI : MonoBehaviour
         _displayedServer = IsServer;
         _displayedLocalId = local?.EndPoint;
         _displayedVisitActive = HomeVisit.Active;
+        _displayedVisitAvailable = HomeVisit.Available;
         foreach (var player in _players)
             CreatePlayerEntry(player, player == local);
     }
@@ -1673,7 +1675,8 @@ public class MModUI : MonoBehaviour
 
         _playerEntries[status.EndPoint] = (nameText, pingText, stateText, dotImage, status.Latency, status.IsInGame);
 
-        if (!isLocal)
+        var canVisit = _displayedVisitAvailable && !_displayedVisitActive;
+        if (!isLocal && (IsServer || canVisit))
         {
             var actionRow = CreateHorizontalGroup(entry.transform, "Actions");
             var layout = actionRow.GetComponent<HorizontalLayoutGroup>();
@@ -1683,10 +1686,11 @@ public class MModUI : MonoBehaviour
                 layout.childForceExpandWidth = false;
             }
 
-            CreateModernButton("VisitBtn", actionRow.transform, CoopLocalization.Get("ui.homeVisit.button"), () =>
-            {
-                HomeVisit.RequestVisit(status.EndPoint, displayName);
-            }, 90, ModernColors.Primary, 36, 14);
+            if (canVisit)
+                CreateModernButton("VisitBtn", actionRow.transform, CoopLocalization.Get("ui.homeVisit.button"), () =>
+                {
+                    HomeVisit.RequestVisit(status.EndPoint, displayName);
+                }, 90, ModernColors.Primary, 36, 14);
 
             if (IsServer)
             {

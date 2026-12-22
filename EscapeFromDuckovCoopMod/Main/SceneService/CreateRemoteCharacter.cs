@@ -145,6 +145,7 @@ public static class CreateRemoteCharacter
             cmc.gameObject.SetActive(false);
             remoteCharacters[peer] = instance;
             cmc.gameObject.SetActive(true);
+            instance.AddComponent<BunkerGuestHider>();
             RemoteLoadoutReplay.ForHost(peer, instance);
             ColdBuffSync.ApplyPending(Service.GetPlayerId(peer), cmc);
 
@@ -312,6 +313,7 @@ public static class CreateRemoteCharacter
         cmc.gameObject.SetActive(false);
         clientRemoteCharacters[playerId] = instance;
         cmc.gameObject.SetActive(true);
+        instance.AddComponent<BunkerGuestHider>();
         RemoteLoadoutReplay.ForClient(playerId, instance);
         ColdBuffSync.ApplyPending(playerId, cmc);
 

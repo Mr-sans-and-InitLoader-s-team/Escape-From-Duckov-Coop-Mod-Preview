@@ -6,13 +6,14 @@ namespace EscapeFromDuckovCoopMod;
 [HarmonyPatch(typeof(BitcoinMiner), "UpdateWork")]
 internal static class SharedHomeMinerChangedPatch
 {
+    private static bool Prefix() => !SharedHomeMiner.VisitReadOnly;
     private static void Postfix(BitcoinMiner __instance) => SharedHomeMiner.Track(__instance);
 }
 
 [HarmonyPatch(typeof(BitcoinMiner), "Save")]
 internal static class SharedHomeMinerSavePatch
 {
-    private static bool Prefix() => !SharedHomeSave.OverlayActive && !SharedHome.Reloading;
+    private static bool Prefix() => !SharedHomeSave.OverlayActive && !SharedHome.Reloading && !SharedHomeMiner.VisitReadOnly;
 }
 
 [HarmonyPatch(typeof(BitcoinMiner), "CreateCoin")]
@@ -31,7 +32,7 @@ internal static class SharedHomeMinerSlotEditPatch
 {
     private static void Postfix(SlotDisplay __instance, ref bool __result)
     {
-        if (SharedHome.Guest && BitcoinMiner.Instance && __instance.Target?.Master == BitcoinMiner.Instance.Item) __result = false;
+        if ((SharedHome.Guest || SharedHomeMiner.VisitReadOnly) && BitcoinMiner.Instance && __instance.Target?.Master == BitcoinMiner.Instance.Item) __result = false;
     }
 }
 
@@ -40,7 +41,7 @@ internal static class SharedHomeMinerInventoryEditPatch
 {
     private static void Postfix(InventoryDisplay __instance, ref bool __result)
     {
-        if (SharedHome.Guest && BitcoinMiner.Instance && __instance.Target == BitcoinMiner.Instance.Item?.Inventory) __result = false;
+        if ((SharedHome.Guest || SharedHomeMiner.VisitReadOnly) && BitcoinMiner.Instance && __instance.Target == BitcoinMiner.Instance.Item?.Inventory) __result = false;
     }
 }
 
@@ -52,5 +53,5 @@ internal static class SharedHomeMinerTransferPatch
         foreach (var name in new[] { "OnMinerSlotEntryDoubleClicked", "OnMinerInventoryEntryDoubleClicked", "OnPlayerItemsDoubleClicked" })
             yield return AccessTools.Method(typeof(BitcoinMinerView), name);
     }
-    private static bool Prefix() => !SharedHome.Guest;
+    private static bool Prefix() => !SharedHome.Guest && !SharedHomeMiner.VisitReadOnly;
 }

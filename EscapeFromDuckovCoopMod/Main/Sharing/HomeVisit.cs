@@ -24,23 +24,39 @@ public static class HomeVisit
     private static string _visitingPid;
     private static string _visitingName;
     private static string _pendingRequestPid;
+    private static int _requestId;
     private static float _pendingRequestDeadline;
     private static float _nextRequestTime;
 
     public static bool Active => !string.IsNullOrEmpty(_visitingPid);
     public static string VisitingName => _visitingName ?? string.Empty;
 
+    internal static bool Available => NetService.Instance?.networkStarted == true && !SharedHome.Enabled &&
+        !SceneLoader.IsSceneLoading && LevelManager.LevelInited && InBaseScene;
+
+    internal static void Reset()
+    {
+        _pendingRequestPid = null;
+        _nextRequestTime = 0f;
+        EndVisit();
+    }
+
     public static void Tick()
     {
+        if (!Active && _pendingRequestPid == null) return;
+        if (!Available)
+        {
+            Reset();
+            return;
+        }
         if (Active)
         {
             var service = NetService.Instance;
-            if (service == null || !service.networkStarted || !IsPlayerKnown(service, _visitingPid))
+            if (!IsPlayerKnown(service, _visitingPid))
                 EndVisit();
             return;
         }
 
-        if (_pendingRequestPid == null) return;
         if (Time.unscaledTime <= _pendingRequestDeadline) return;
         _pendingRequestPid = null;
         MModUI.ShowTip(CoopLocalization.Get("ui.homeVisit.noResponse"));
@@ -49,7 +65,7 @@ public static class HomeVisit
     public static void RequestVisit(string targetPid, string targetName)
     {
         var service = NetService.Instance;
-        if (service == null || !service.networkStarted)
+        if (service == null || !service.networkStarted || SharedHome.Enabled)
         {
             MModUI.ShowTip(CoopLocalization.Get("ui.homeVisit.unavailable"));
             return;
@@ -59,12 +75,12 @@ public static class HomeVisit
             MModUI.ShowTip(CoopLocalization.Get("ui.homeVisit.alreadyVisiting"));
             return;
         }
-        if (!InBaseScene)
+        if (!Available)
         {
             MModUI.ShowTip(CoopLocalization.Get("ui.homeVisit.needBunker"));
             return;
         }
-        if (string.IsNullOrEmpty(targetPid) || Time.unscaledTime < _nextRequestTime) return;
+        if (_pendingRequestPid != null || string.IsNullOrEmpty(targetPid) || Time.unscaledTime < _nextRequestTime) return;
         _nextRequestTime = Time.unscaledTime + 2f;
 
         var localPid = service.GetPlayerId(null);
@@ -73,6 +89,7 @@ public static class HomeVisit
         var message = new HomeVisitRpc
         {
             Kind = KindRequest,
+            RequestId = ++_requestId,
             SourcePid = localPid,
             SourceName = OwnName(service),
             TargetPid = targetPid
@@ -88,6 +105,7 @@ public static class HomeVisit
             {
                 _pendingRequestPid = null;
                 MModUI.ShowTip(CoopLocalization.Get("ui.homeVisit.noResponse"));
+                return;
             }
         }
         else CoopTool.SendRpc(in message);
@@ -107,75 +125,72 @@ public static class HomeVisit
         catch (Exception e)
         {
             Debug.LogError("[HomeVisit] Restore failed: " + e);
+            MModUI.ShowTip(CoopLocalization.Get("ui.homeVisit.failed"));
+            return;
         }
-        SharedHomeSave.SkipSafeInventoryClear = false;
         MModUI.ShowTip(CoopLocalization.Get("ui.homeVisit.visitEnded"));
     }
 
     public static void Handle(RpcContext context, HomeVisitRpc message)
     {
         var service = context.Service;
-        if (service == null || !service.networkStarted) return;
+        if (service == null || !service.networkStarted || SharedHome.Enabled) return;
 
         var localPid = service.GetPlayerId(null);
         var targetPid = message.TargetPid ?? string.Empty;
         var forMe = string.Equals(targetPid, localPid, StringComparison.OrdinalIgnoreCase);
 
-        if (context.IsServer && !forMe)
+        if (context.IsServer)
         {
-            if (service.TryGetPeerByPlayerId(targetPid, out var peer))
+            if (context.Sender == null) return;
+            message.SourcePid = service.GetPlayerId(context.Sender);
+            message.SourceName = service.ResolvePeerDisplayName(context.Sender, message.SourceName);
+            if (!forMe)
             {
-                var relayed = message;
-                if (message.Kind == KindRequest && string.IsNullOrEmpty(relayed.SourcePid))
-                    relayed.SourcePid = service.GetPlayerId(context.Sender);
-                if (string.IsNullOrEmpty(relayed.SourceName))
-                    relayed.SourceName = service.ResolvePeerDisplayName(context.Sender, relayed.SourcePid);
-                CoopTool.SendRpcTo(peer, in relayed);
+                if (service.TryGetPeerByPlayerId(targetPid, out var peer) && peer != context.Sender)
+                    CoopTool.SendRpcTo(peer, in message);
+                return;
             }
-            return;
         }
 
         if (!forMe) return;
-
-        switch (message.Kind)
+        if (message.Kind == KindRequest)
         {
-            case KindRequest:
-                ReceiveRequest(service, message.SourcePid, message.SourceName, localPid);
-                break;
-            case KindSnapshot:
-                if (string.Equals(_pendingRequestPid, message.SourcePid, StringComparison.OrdinalIgnoreCase))
-                    _pendingRequestPid = null;
-                ApplyVisit(message.Data, message.SourcePid, message.SourceName);
-                break;
-            case KindDenied:
-                if (string.Equals(_pendingRequestPid, message.SourcePid, StringComparison.OrdinalIgnoreCase))
-                    _pendingRequestPid = null;
-                MModUI.ShowTip(CoopLocalization.Get("ui.homeVisit.denied", string.IsNullOrEmpty(message.SourceName) ? message.SourcePid : message.SourceName));
-                break;
+            ReceiveRequest(service, message.SourcePid, message.SourceName, localPid, message.RequestId);
+            return;
         }
+
+        if (_pendingRequestPid == null || message.RequestId != _requestId || Time.unscaledTime > _pendingRequestDeadline ||
+            !string.Equals(_pendingRequestPid, message.SourcePid, StringComparison.OrdinalIgnoreCase)) return;
+        _pendingRequestPid = null;
+        if (message.Kind == KindSnapshot)
+            ApplyVisit(message.Data, message.SourcePid, message.SourceName);
+        else if (message.Kind == KindDenied)
+            MModUI.ShowTip(CoopLocalization.Get("ui.homeVisit.denied", string.IsNullOrEmpty(message.SourceName) ? message.SourcePid : message.SourceName));
     }
 
-    private static void ReceiveRequest(NetService service, string sourcePid, string sourceName, string localPid)
+    private static void ReceiveRequest(NetService service, string sourcePid, string sourceName, string localPid, int requestId)
     {
         if (string.IsNullOrEmpty(sourcePid) || string.Equals(sourcePid, localPid, StringComparison.OrdinalIgnoreCase)) return;
         if (string.IsNullOrEmpty(sourceName)) sourceName = sourcePid;
 
-        if (Active || !CoopAISettings.ActiveGeneral.AllowHomeVisits)
+        if (!Available || Active || !CoopAISettings.ActiveGeneral.AllowHomeVisits)
         {
-            SendKind(service, localPid, sourcePid, KindDenied, null);
+            SendKind(service, localPid, sourcePid, KindDenied, null, requestId);
             return;
         }
 
         var snapshot = CaptureSnapshot();
         MModUI.ShowTip(CoopLocalization.Get("ui.homeVisit.guestArrived", sourceName));
-        SendKind(service, localPid, sourcePid, KindSnapshot, snapshot);
+        SendKind(service, localPid, sourcePid, KindSnapshot, snapshot, requestId);
     }
 
-    private static void SendKind(NetService service, string localPid, string targetPid, byte kind, byte[] data)
+    private static void SendKind(NetService service, string localPid, string targetPid, byte kind, byte[] data, int requestId)
     {
         var message = new HomeVisitRpc
         {
             Kind = kind,
+            RequestId = requestId,
             SourcePid = localPid,
             SourceName = OwnName(service),
             TargetPid = targetPid,
@@ -199,9 +214,14 @@ public static class HomeVisit
             MModUI.ShowTip(CoopLocalization.Get(Active ? "ui.homeVisit.alreadyVisiting" : "ui.homeVisit.unavailable"));
             return;
         }
-        if (!InBaseScene)
+        if (!Available)
         {
             MModUI.ShowTip(CoopLocalization.Get("ui.homeVisit.needBunker"));
+            return;
+        }
+        if (Duckov.UI.View.ActiveView || CharacterMainControl.Main?.interactAction?.InteractingTarget)
+        {
+            MModUI.ShowTip(CoopLocalization.Get("ui.homeVisit.failed"));
             return;
         }
         if (data == null || data.Length == 0)
@@ -212,9 +232,7 @@ public static class HomeVisit
 
         try
         {
-            SharedHomeSave.ClearApplyCache();
-            SharedHomeSave.SkipSafeInventoryClear = true;
-            SharedHome.Apply(() => SharedHomeSave.Apply(data));
+            SharedHome.Apply(() => SharedHomeSave.ApplyVisit(data));
         }
         catch (Exception e)
         {
@@ -227,7 +245,6 @@ public static class HomeVisit
             {
                 Debug.LogError("[HomeVisit] Restore after failed apply failed: " + restoreError);
             }
-            SharedHomeSave.SkipSafeInventoryClear = false;
             MModUI.ShowTip(CoopLocalization.Get("ui.homeVisit.failed"));
             return;
         }
@@ -274,7 +291,7 @@ public static class HomeVisit
         }
     }
 
-    private static bool IsHomeKey(string key)
+    internal static bool IsHomeKey(string key)
     {
         if (string.IsNullOrEmpty(key)) return false;
         foreach (var exact in ExactKeys)

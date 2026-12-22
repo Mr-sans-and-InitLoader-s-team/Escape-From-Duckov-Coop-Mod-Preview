@@ -1,6 +1,6 @@
 using System;
 using System.Reflection;
-using Duckov.Utilities;
+using UnityEngine.InputSystem;
 using HarmonyLib;
 
 namespace EscapeFromDuckovCoopMod;
@@ -30,6 +30,22 @@ public static class FocusClickGuard
         if (!Enabled) return false;
         if (Time.unscaledTime >= _suppressUntil) return false;
         return CharacterMainControl.Main != null;
+    }
+}
+
+// The game fires through the Input System, independently of legacy mouse polling.
+[HarmonyPatch(typeof(CharacterInputControl), nameof(CharacterInputControl.OnPlayerTriggerInputUsingMouseKeyboard))]
+internal static class FocusTriggerGuard
+{
+    private static bool _blockedPress;
+
+    private static bool Prefix(InputAction.CallbackContext __0)
+    {
+        if (__0.control is not { device: Mouse mouse } control || control != mouse.leftButton) return true;
+        if (__0.started) _blockedPress = FocusClickGuard.ShouldBlock(0);
+        if (!_blockedPress) return true;
+        if (__0.canceled) _blockedPress = false;
+        return false;
     }
 }
 

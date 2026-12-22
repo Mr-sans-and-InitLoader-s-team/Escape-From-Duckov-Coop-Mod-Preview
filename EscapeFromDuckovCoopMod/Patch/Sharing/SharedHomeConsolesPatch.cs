@@ -25,8 +25,9 @@ internal static class SharedHomeConsoleChangedPatch
 [HarmonyPatch(typeof(GamingConsoleView), "Show")]
 internal static class SharedHomeConsoleEditPatch
 {
-    private static bool Prefix()
+    private static bool Prefix(GamingConsole __0)
     {
+        if (SharedHomeSave.Visiting || SharedHomeConsoles.Loading(__0)) return false;
         if (!SharedHome.Guest) return true;
         MModUI.ShowTip(CoopLocalization.Get("ui.sharedHome.consoleHostOnly"));
         return false;

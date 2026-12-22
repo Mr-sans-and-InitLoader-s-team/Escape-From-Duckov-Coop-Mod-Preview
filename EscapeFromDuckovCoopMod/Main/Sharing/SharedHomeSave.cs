@@ -21,7 +21,8 @@ internal static class SharedHomeSave
     private static readonly Dictionary<string, byte[]> PublishedValues = new();
     internal static bool Capturing { get; private set; }
     internal static bool OverlayActive => _personal != null;
-    internal static bool SkipSafeInventoryClear;
+    private static HashSet<string> _visitKeys;
+    internal static bool Visiting => _visitKeys != null;
     private static readonly HashSet<string> Keys = new()
     {
         "EXP_Value", "QuestData", "BuildingData", "BeaconManager", "Crafting/UnlockedFormulaIDs",
@@ -33,7 +34,6 @@ internal static class SharedHomeSave
         key.StartsWith("ConstructionSite_") || key.StartsWith("NoteIndex") || SharedHomeWorld.ValueKey(key);
 
     internal static void ResetPublished() => PublishedValues.Clear();
-    internal static void ClearApplyCache() => LastValues.Clear();
     internal static byte[] Capture(bool full = false)
     {
         Capturing = true;
@@ -86,7 +86,27 @@ internal static class SharedHomeSave
         foreach (var key in incoming.GetKeys()) combined.Save(key, incoming.Load(key));
         return combined.LoadRawBytes();
     }
-    internal static void Begin()
+    internal static void ApplyVisit(byte[] bytes)
+    {
+        if (OverlayActive || SharedHome.Reloading) throw new InvalidOperationException("A home overlay is already in use");
+        var incoming = new ES3File(bytes);
+        var keys = incoming.GetKeys();
+        if (keys.Length == 0 || keys.Any(key => !HomeVisit.IsHomeKey(key)))
+            throw new InvalidOperationException("Unexpected home visit data");
+
+        // Include personal keys missing from the visited home so an empty display clears and restores correctly.
+        BeginOverlay(new HashSet<string>(keys));
+        var target = ES3File.cachedFiles[_path];
+        foreach (var key in target.GetKeys().Where(HomeVisit.IsHomeKey))
+        {
+            _visitKeys.Add(key);
+            target.DeleteKey(key);
+        }
+        foreach (var key in keys) target.Save(key, incoming.Load(key));
+        Reload(_visitKeys);
+    }
+    internal static void Begin() => BeginOverlay(null);
+    private static void BeginOverlay(HashSet<string> visitKeys)
     {
         if (_personal != null) return;
         SavesSystem.KeyExisits("Created");
@@ -95,8 +115,9 @@ internal static class SharedHomeSave
         else SavesSystem.CollectSaveData();
         _path = SavesSystem.CurrentFilePath;
         _personal = ES3File.cachedFiles[_path];
+        _visitKeys = visitKeys;
         ES3File.cachedFiles[_path] = new ES3File(_personal.LoadRawBytes(), _personal.settings);
-        if (!SkipSafeInventoryClear) SharedHomeSafeInventory.ClearPersonal(ES3File.cachedFiles[_path]);
+        if (!Visiting) SharedHomeSafeInventory.ClearPersonal(ES3File.cachedFiles[_path]);
         SavesSystem.LoadGlobal<bool>("SharedHome_CacheProbe");
         if (ES3File.cachedFiles.TryGetValue(SavesSystem.GlobalSaveDataFilePath, out _personalGlobal))
             ES3File.cachedFiles[SavesSystem.GlobalSaveDataFilePath] = new ES3File(_personalGlobal.LoadRawBytes(), _personalGlobal.settings);
@@ -148,6 +169,17 @@ internal static class SharedHomeSave
         _personalGlobal = null;
         LastValues.Clear();
         SharedHome.Reloading = true;
+        if (Visiting)
+        {
+            // Restore the owner's layout before a scene transition can collect it into the personal save.
+            try { SharedHome.Apply(() => Reload(_visitKeys)); }
+            finally
+            {
+                _visitKeys = null;
+                SharedHome.Reloading = false;
+            }
+            return;
+        }
         var defer = SceneLoader.IsSceneLoading;
         if (!defer) SharedHome.Apply(() => Reload(null));
         FinishRestore(defer).Forget();
@@ -210,6 +242,8 @@ internal static class SharedHomeSave
         if (Has("BlackMarket_Data")) Load(BlackMarket.Instance);
         if (Has("BuildingData"))
             SharedHomeBuildings.ApplyLayout();
+        if (Visiting && changed.Any(key => key.StartsWith("ConstructionSite_")))
+            SharedHomeBuildings.ReloadVisitSites(changed);
         SharedHomeDisplays.Reload(changed);
         SharedHomeConsoles.Reload(changed);
         SharedHomeMiner.Reload(changed);

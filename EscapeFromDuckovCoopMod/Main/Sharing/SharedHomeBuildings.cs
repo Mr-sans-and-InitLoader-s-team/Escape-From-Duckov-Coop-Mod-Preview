@@ -18,6 +18,14 @@ internal static class SharedHomeBuildings
         return area && area.IsPlacementWithinRange(info.Dimensions, (BuildingRotation)rotation, point) &&
             !area.AreaData.Collide(info.Dimensions, (BuildingRotation)rotation, point);
     }
+    internal static void ReloadVisitSites(HashSet<string> keys)
+    {
+        var saveKey = AccessTools.Property(typeof(ConstructionSite), "SaveKey");
+        var dontSave = AccessTools.Field(typeof(ConstructionSite), "dontSave");
+        foreach (var site in Object.FindObjectsByType<ConstructionSite>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (!(bool)dontSave.GetValue(site) && keys.Contains((string)saveKey.GetValue(site)))
+                SharedHomeSave.Load(site);
+    }
     internal static void ApplyLayout()
     {
         if (!BuildingManager.Instance) return;
@@ -30,7 +38,7 @@ internal static class SharedHomeBuildings
             foreach (var building in active.ToArray())
             {
                 if (!building) { active.Remove(building); continue; }
-                if (desired.TryGetValue(building.GUID, out var data))
+                if (desired.TryGetValue(building.GUID, out var data) && (!SharedHomeSave.Visiting || building.ID == data.ID))
                 {
                     building.transform.position = (Vector3)AccessTools.Method(typeof(BuildingManager.BuildingData), "GetTransformPosition").Invoke(data, null);
                     building.transform.localRotation = Quaternion.Euler(0, (int)data.Rotation * 90, 0);

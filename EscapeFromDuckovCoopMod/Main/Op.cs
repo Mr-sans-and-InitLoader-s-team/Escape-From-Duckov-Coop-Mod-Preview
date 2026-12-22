@@ -110,6 +110,7 @@ public enum Op : byte
     AI_VOICE_SOUND = 184,
     ITEM_DROP_SNAPSHOT_REQUEST = 178,
     ITEM_DROP_SNAPSHOT_CHUNK = 179,
+    BUNKER_VISIBILITY = 219,
     ENV_DESTRUCTIBLE_HEALTH_REPORT = 218, // 客户端 -> 主机：上报 HealthSimpleBase 血量与受击信息
     ENV_HURT_REQUEST = 220, // 客户端 -> 主机：请求对某个 HealthSimpleBase 结算一次受击
     ENV_HURT_EVENT = 221, // 主机 -> 全体：某个对象受击（含当前血量与命中点/法线）

@@ -694,7 +694,7 @@
     },
     {
       "key": "ui.settings.section.network.subtitle",
-      "value": "传输模式和广播节奏（仅主机生效）"
+      "value": "标有「主机」的设置仅主机可改，其他设置可单独调整。"
     },
     {
       "key": "ui.settings.transportMode",
@@ -1478,7 +1478,7 @@
     },
     {
       "key": "ui.settings.hideGuestsInBunker.desc",
-      "value": "在地堡内隐藏其他玩家的角色，保持据点私密。离开地堡后所有人恢复可见。"
+      "value": "主机切换时全房同步。客机可以单独调整自己的显示，下次主机切换时再次跟随。离开地堡后队友恢复可见。"
     },
     {
       "key": "ui.homeVisit.button",
@@ -1542,7 +1542,7 @@
     },
     {
       "key": "ui.settings.allowHomeVisits.desc",
-      "value": "允许其他玩家参观你的地堡。参观仅用于查看：会显示建筑、展示柜和商店，但参观者自己的进度、仓库和金钱不受影响。"
+      "value": "仅独立合作可用。允许队友在地堡中只读参观你的建筑和展示柜。"
     }
   ]
 }

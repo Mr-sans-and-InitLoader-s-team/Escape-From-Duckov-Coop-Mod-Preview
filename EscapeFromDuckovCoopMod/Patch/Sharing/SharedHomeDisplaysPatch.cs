@@ -27,6 +27,7 @@ internal static class SharedHomeDisplayEditPatch
     // confirmed; opening the unmodified editor would let it clone those items.
     private static bool Prefix()
     {
+        if (SharedHomeSave.Visiting || SharedHomeDisplays.Loading) return false;
         if (!SharedHome.Guest) return true;
         MModUI.ShowTip(CoopLocalization.Get("ui.sharedHome.displayHostOnly"));
         return false;

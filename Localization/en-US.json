@@ -694,7 +694,7 @@
     },
     {
       "key": "ui.settings.section.network.subtitle",
-      "value": "Transport and broadcast pacing (host only)"
+      "value": "Only the host can change settings marked Host. Other settings are personal."
     },
     {
       "key": "ui.settings.transportMode",
@@ -1478,7 +1478,7 @@
     },
     {
       "key": "ui.settings.hideGuestsInBunker.desc",
-      "value": "Hides other players' characters inside the bunker so the hideout stays private. Outside the bunker everyone is visible again."
+      "value": "A host change applies to everyone. Clients can override their own view until the next host change. Teammates are visible outside the bunker."
     },
     {
       "key": "ui.homeVisit.button",
@@ -1542,7 +1542,7 @@
     },
     {
       "key": "ui.settings.allowHomeVisits.desc",
-      "value": "Lets other players look around your hideout. Visits are for viewing only: buildings, displays and shops are shown, but the visitor's own progress, storage and money are never touched."
+      "value": "Independent co-op only. Let teammates visit your bunker to view buildings and displays without editing them."
     }
   ]
 }

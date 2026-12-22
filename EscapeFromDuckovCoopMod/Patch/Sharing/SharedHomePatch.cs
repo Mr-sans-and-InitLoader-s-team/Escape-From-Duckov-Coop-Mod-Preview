@@ -28,6 +28,7 @@ internal static class SharedHomeChangeSlotPatch
 {
     private static void Prefix()
     {
+        HomeVisit.Reset();
         if (SharedHome.Active) NetService.Instance.StopNetwork();
         CustomFace.ResetCache();
     }
@@ -36,7 +37,7 @@ internal static class SharedHomeChangeSlotPatch
 [HarmonyPatch(typeof(Duckov.Achievements.AchievementManager), "Unlock")]
 internal static class SharedHomeAchievementPatch
 {
-    private static bool Prefix() => !SharedHome.Guest;
+    private static bool Prefix() => !SharedHome.Guest && !SharedHomeSave.Visiting;
 }
 
 [HarmonyPatch(typeof(SavesSystem), nameof(SavesSystem.SaveFile))]
@@ -191,6 +192,11 @@ internal static class SharedHomeBuildPatch
 {
     private static bool Prefix(string areaID, string id, Vector2Int coord, BuildingRotation rotation, ref BuildingBuyAndPlaceResults __result)
     {
+        if (SharedHomeSave.Visiting)
+        {
+            __result = BuildingBuyAndPlaceResults.NoReferences;
+            return false;
+        }
         if (!SharedHome.Guest || SharedHome.Applying) return true;
         SharedHome.Request("build", new { area = areaID, building = id, x = coord.x, y = coord.y, rotation = (int)rotation });
         __result = BuildingBuyAndPlaceResults.Succeed;
@@ -203,6 +209,11 @@ internal static class SharedHomeReturnBuildingPatch
 {
     private static bool Prefix(int guid, ref string areaID, ref UniTask<bool> __result)
     {
+        if (SharedHomeSave.Visiting)
+        {
+            __result = UniTask.FromResult(false);
+            return false;
+        }
         if (!SharedHome.Guest || SharedHome.Applying)
         {
             // Native scoped lookup fills the out values but returns false. Validate

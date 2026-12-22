@@ -694,7 +694,7 @@
     },
     {
       "key": "ui.settings.section.network.subtitle",
-      "value": "Transport und Broadcast-Takt (nur Host)"
+      "value": "Nur der Host kann die mit „Host“ markierten Optionen ändern. Die übrigen gelten für dich."
     },
     {
       "key": "ui.settings.transportMode",
@@ -1478,7 +1478,7 @@
     },
     {
       "key": "ui.settings.hideGuestsInBunker.desc",
-      "value": "Blendet die Charaktere anderer Mitspieler im Bunker aus, damit das Hideout privat bleibt. Außerhalb des Bunkers sind alle wieder sichtbar."
+      "value": "Änderungen des Hosts gelten für alle. Du kannst die Anzeige bis zur nächsten Änderung selbst anpassen. Außerhalb des Bunkers sind alle sichtbar."
     },
     {
       "key": "ui.homeVisit.button",
@@ -1542,7 +1542,7 @@
     },
     {
       "key": "ui.settings.allowHomeVisits.desc",
-      "value": "Erlaubt anderen Spielern, dein Hideout zu besichtigen. Besuche dienen nur der Ansicht: Gebäude, Vitrinen und Läden werden angezeigt, doch Fortschritt, Lager und Geld der Besucher bleiben unberührt."
+      "value": "Nur im unabhängigen Koop. Mitspieler dürfen deine Gebäude und Vitrinen im Bunker ansehen, aber nicht verändern."
     }
   ]
 }

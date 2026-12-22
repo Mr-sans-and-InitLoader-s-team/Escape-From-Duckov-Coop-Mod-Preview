@@ -436,12 +436,7 @@ public class HealthM : MonoBehaviour
     {
         for (var i = 0; i < attempts; i++)
         {
-            if (h == null) yield break;
-            if (!ShouldShowHealthBar(h))
-            {
-                SuppressHealthBar(h);
-                yield break;
-            }
+            if (!CanRequestHealthBar(h)) yield break;
 
             if (NetService.Instance.IsServer)
             {
@@ -537,11 +532,7 @@ public class HealthM : MonoBehaviour
 
     private void EnsureHealthBar(Health h)
     {
-        if (!ShouldShowHealthBar(h))
-        {
-            SuppressHealthBar(h);
-            return;
-        }
+        if (!CanRequestHealthBar(h)) return;
 
         if (NetService.Instance.IsServer)
         {
@@ -596,9 +587,8 @@ public class HealthM : MonoBehaviour
         var clampedCur = Mathf.Max(0f, cur);
         ForceSetHealth(h, max, clampedCur, false, exactMax: true);
 
-        if (!ShouldShowHealthBar(h))
+        if (!CanRequestHealthBar(h))
         {
-            SuppressHealthBar(h);
             EnsureRemoteDeathState(cmc, h, clampedCur);
             return;
         }
@@ -704,9 +694,12 @@ public class HealthM : MonoBehaviour
     }
 
   
-    private static bool ShouldShowHealthBar(Health h)
+    private static bool CanRequestHealthBar(Health h)
     {
-        return h && !IsVehicleHealth(h);
+        if (!h || BunkerGuestHider.IsHidden(h)) return false;
+        if (!IsVehicleHealth(h)) return true;
+        SuppressHealthBar(h);
+        return false;
     }
 
     public static bool IsVehicleHealth(Health h)

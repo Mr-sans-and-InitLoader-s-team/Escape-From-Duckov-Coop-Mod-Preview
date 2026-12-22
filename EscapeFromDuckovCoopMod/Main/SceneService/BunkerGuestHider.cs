@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using Duckov.Scenes;
-using Duckov.Utilities;
 
 namespace EscapeFromDuckovCoopMod;
 
@@ -11,95 +10,58 @@ namespace EscapeFromDuckovCoopMod;
 /// </summary>
 internal sealed class BunkerGuestHider : MonoBehaviour
 {
-    private const float RefreshInterval = 0.5f;
+    private static readonly HashSet<Health> HiddenHealth = new();
+    private MultiSceneCore _scene;
+    private bool _inBunker;
+    private GameObject _hiddenModel;
+    private Health _health;
+    private bool _hidden;
 
-    private readonly List<CharacterMainControl> _replicas = new();
+    internal static bool IsHidden(Health health) => HiddenHealth.Contains(health);
 
-    private float _nextScan;
-    private float _nextApply;
-
-    private void OnDisable()
-    {
-        Apply(hide: false);
-    }
+    private void OnEnable() => Update();
+    private void OnDisable() => SetHidden(false);
 
     private void Update()
     {
-        var now = Time.unscaledTime;
-
-        if (now >= _nextScan)
+        var scene = MultiSceneCore.Instance;
+        if (!ReferenceEquals(_scene, scene))
         {
-            _nextScan = now + RefreshInterval * 4f;
-            ScanReplicas();
+            _scene = scene;
+            _inBunker = scene && MultiSceneCore.MainSceneID == SceneInfoCollection.BaseSceneID;
         }
-
-        if (now < _nextApply) return;
-        _nextApply = now + RefreshInterval;
-
-        var hide = CoopAISettings.ActiveGeneral.HideGuestsInBunker
-                   && MultiSceneCore.Instance != null
-                   && MultiSceneCore.MainSceneID == SceneInfoCollection.BaseSceneID;
-        Apply(hide);
+        SetHidden(_inBunker && BunkerVisibility.Hidden);
     }
 
-    private void ScanReplicas()
+    private void SetHidden(bool hide)
     {
-        _replicas.Clear();
-
-        foreach (var cmc in Object.FindObjectsOfType<CharacterMainControl>(true))
+        if (_hidden == hide) return;
+        _hidden = hide;
+        if (hide)
         {
-            if (!cmc || cmc.IsMainCharacter) continue;
-            if (!cmc.GetComponent<RemoteReplicaTag>()) continue;
-            _replicas.Add(cmc);
-        }
-    }
-
-    private void Apply(bool hide)
-    {
-        for (var i = _replicas.Count - 1; i >= 0; i--)
-        {
-            var cmc = _replicas[i];
-            if (!cmc)
+            var character = GetComponent<CharacterMainControl>();
+            var model = character.characterModel;
+            if (model && model.gameObject.activeSelf)
             {
-                _replicas.RemoveAt(i);
-                continue;
+                _hiddenModel = model.gameObject;
+                _hiddenModel.SetActive(false);
             }
 
-            var model = cmc.characterModel;
-            if (model)
-            {
-                var target = !hide;
-                if (model.gameObject.activeSelf != target)
-                    model.gameObject.SetActive(target);
-            }
-
-            if (!hide)
-            {
-                SetHostForceHealthBar(cmc, true);
-                SetShowHealthBar(cmc, true);
-                continue;
-            }
-
-            SetHostForceHealthBar(cmc, false);
-            SetShowHealthBar(cmc, false);
+            var force = GetComponent<HostForceHealthBar>();
+            if (force) force.enabled = false;
+            _health = character.Health;
+            if (!_health) return;
+            HiddenHealth.Add(_health);
+            // The pooled health bar owns the name label and outlives the model.
+            HealthM.SuppressHealthBar(_health);
+            return;
         }
-    }
 
-    private static void SetHostForceHealthBar(CharacterMainControl cmc, bool enabled)
-    {
-        var force = cmc.GetComponent<HostForceHealthBar>();
-        if (force && force.enabled != enabled) force.enabled = enabled;
-    }
-
-    private static void SetShowHealthBar(CharacterMainControl cmc, bool show)
-    {
-        try
-        {
-            var health = cmc.GetComponentInChildren<Health>(true);
-            if (health && health.showHealthBar != show) health.showHealthBar = show;
-        }
-        catch
-        {
-        }
+        if (_hiddenModel) _hiddenModel.SetActive(true);
+        _hiddenModel = null;
+        HiddenHealth.Remove(_health);
+        if (!_health || _health.IsDead) return;
+        _health.showHealthBar = true;
+        if (_health.isActiveAndEnabled) _health.RequestHealthBar();
     }
 }

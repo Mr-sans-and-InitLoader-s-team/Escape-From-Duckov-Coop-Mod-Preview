@@ -69,6 +69,12 @@ public sealed class AISyncSettingsUI : MonoBehaviour
     private readonly List<Toggle> _hostOnlyToggles = new();
     private readonly Dictionary<UIThemeMode, Button> _themeButtons = new();
     private bool _lastHostState;
+    private Toggle _bunkerVisibility;
+
+    internal void RefreshBunkerVisibility()
+    {
+        if (_bunkerVisibility) _bunkerVisibility.SetIsOnWithoutNotify(BunkerVisibility.Hidden);
+    }
 
     private void EnsureWorkingCopies()
     {
@@ -424,16 +430,20 @@ public sealed class AISyncSettingsUI : MonoBehaviour
         var network = CreateSection(networkContent,
             CoopLocalization.Get("ui.settings.section.network.title"),
             CoopLocalization.Get("ui.settings.section.network.subtitle"),
-            true,
+            false,
             "network");
         CreateFloatField(network, CoopLocalization.Get("ui.settings.broadcastInterval"), () => _workingGeneral.BroadcastInterval, v => _workingGeneral.BroadcastInterval = v, 1f, 30f, true, _defaultGeneral.BroadcastInterval, CoopLocalization.Get("ui.settings.broadcastInterval.desc"));
         CreateFloatField(network, CoopLocalization.Get("ui.settings.syncInterval"), () => _workingGeneral.SyncInterval, v => _workingGeneral.SyncInterval = v, 0.01f, 0.1f, true, _defaultGeneral.SyncInterval, CoopLocalization.Get("ui.settings.syncInterval.desc"));
         CreateFloatField(network, CoopLocalization.Get("ui.settings.projectileSyncMaxDistance"), () => _workingGeneral.ProjectileSyncMaxDistance, v => _workingGeneral.ProjectileSyncMaxDistance = v, 0f, 500f, true, _defaultGeneral.ProjectileSyncMaxDistance, CoopLocalization.Get("ui.settings.projectileSyncMaxDistance.desc"));
         CreateBoolField(network, CoopLocalization.Get("ui.settings.teleporterSpawnTogether"), () => _workingGeneral.TeleporterSpawnTogether, v => _workingGeneral.TeleporterSpawnTogether = v, true, _defaultGeneral.TeleporterSpawnTogether, CoopLocalization.Get("ui.settings.teleporterSpawnTogether.desc"));
         CreateBoolField(network, CoopLocalization.Get("ui.settings.friendlyFirePlayers"), () => _workingGeneral.FriendlyFirePlayers, v => _workingGeneral.FriendlyFirePlayers = v, true, _defaultGeneral.FriendlyFirePlayers, CoopLocalization.Get("ui.settings.friendlyFirePlayers.desc"));
-        CreateBoolField(network, CoopLocalization.Get("ui.settings.focusClickGuard"), () => _workingGeneral.FocusClickGuardEnabled, v => _workingGeneral.FocusClickGuardEnabled = v, true, _defaultGeneral.FocusClickGuardEnabled, CoopLocalization.Get("ui.settings.focusClickGuard.desc"));
-        CreateBoolField(network, CoopLocalization.Get("ui.settings.hideGuestsInBunker"), () => _workingGeneral.HideGuestsInBunker, v => _workingGeneral.HideGuestsInBunker = v, true, _defaultGeneral.HideGuestsInBunker, CoopLocalization.Get("ui.settings.hideGuestsInBunker.desc"));
-        CreateBoolField(network, CoopLocalization.Get("ui.settings.allowHomeVisits"), () => _workingGeneral.AllowHomeVisits, v => _workingGeneral.AllowHomeVisits = v, true, _defaultGeneral.AllowHomeVisits, CoopLocalization.Get("ui.settings.allowHomeVisits.desc"));
+        CreateBoolField(network, CoopLocalization.Get("ui.settings.focusClickGuard"), () => _workingGeneral.FocusClickGuardEnabled, v => _workingGeneral.FocusClickGuardEnabled = v, false, _defaultGeneral.FocusClickGuardEnabled, CoopLocalization.Get("ui.settings.focusClickGuard.desc"));
+        _bunkerVisibility = CreateBoolField(network, CoopLocalization.Get("ui.settings.hideGuestsInBunker"), () => BunkerVisibility.Hidden, v =>
+        {
+            BunkerVisibility.SetLocal(v);
+            _workingGeneral.HideGuestsInBunker = v;
+        }, false, _defaultGeneral.HideGuestsInBunker, CoopLocalization.Get("ui.settings.hideGuestsInBunker.desc"));
+        CreateBoolField(network, CoopLocalization.Get("ui.settings.allowHomeVisits"), () => _workingGeneral.AllowHomeVisits, v => _workingGeneral.AllowHomeVisits = v, false, _defaultGeneral.AllowHomeVisits, CoopLocalization.Get("ui.settings.allowHomeVisits.desc"));
         CreateThemeModeField(network, CoopLocalization.Get("ui.settings.themeMode"), () => _workingGeneral.UiThemeMode, v => _workingGeneral.UiThemeMode = v, _defaultGeneral.UiThemeMode, CoopLocalization.Get("ui.settings.themeMode.desc"));
 
         var distances = CreateSection(aiSyncContent,
@@ -1011,7 +1021,7 @@ public sealed class AISyncSettingsUI : MonoBehaviour
         });
     }
 
-    private void CreateBoolField(Transform parent, string label, System.Func<bool> getter, System.Action<bool> setter, bool hostOnly = false, bool? defaultValue = null, string tooltip = null)
+    private Toggle CreateBoolField(Transform parent, string label, System.Func<bool> getter, System.Action<bool> setter, bool hostOnly = false, bool? defaultValue = null, string tooltip = null)
     {
         var row = CreateFieldRow(parent, label, hostOnly, tooltip);
 
@@ -1091,6 +1101,7 @@ public sealed class AISyncSettingsUI : MonoBehaviour
             toggle.SetIsOnWithoutNotify(resetVal);
             ApplyChanges();
         });
+        return toggle;
     }
 
     private void CreateIntField(Transform parent, string label, System.Func<int> getter, System.Action<int> setter, int min, int max, bool hostOnly = false, int? defaultValue = null, string tooltip = null)

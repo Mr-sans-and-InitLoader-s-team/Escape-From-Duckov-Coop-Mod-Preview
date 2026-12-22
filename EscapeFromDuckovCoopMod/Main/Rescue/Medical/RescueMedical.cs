@@ -67,6 +67,7 @@ internal static class RescueMedical
         if (!IsLocalKit(item, user)) return true;
         var health = ((CharacterMainControl)user).Health;
         if (RescueSession.LocalDown || !health || health.IsDead || item.Durability <= 0f) return false;
+        if (RescueSession.LocalLoss <= 0) return true;
         if (CanRepair(item) && !RescueSession.Repair(item.TypeID == LargeKit)) return false;
         __state = health;
         return true;

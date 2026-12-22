@@ -46,7 +46,7 @@ internal sealed class BunkerGuestHider : MonoBehaviour
     {
         _replicas.Clear();
 
-        foreach (var cmc in Object.FindObjectsOfType<CharacterMainControl>(true))
+        foreach (var cmc in UnityEngine.Object.FindObjectsOfType<CharacterMainControl>(true))
         {
             if (!cmc || cmc.IsMainCharacter) continue;
             if (!cmc.GetComponent<RemoteReplicaTag>()) continue;

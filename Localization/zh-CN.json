@@ -689,6 +689,26 @@
       "value": "战利品"
     },
     {
+      "key": "ui.settings.nav.dangerousOptions",
+      "value": "危险选项"
+    },
+    {
+      "key": "ui.settings.dangerousOptions.subtitle",
+      "value": "这些设置只影响本机。关闭堆叠安全审查可能导致游戏卡死。"
+    },
+    {
+      "key": "ui.settings.stackSafetyCheck",
+      "value": "堆叠安全审查"
+    },
+    {
+      "key": "ui.settings.stackSafetyCheck.desc",
+      "value": "自动合并时检查物品能否堆叠、数量是否减少。发现异常时停止合并并提示。关闭后不拦截，也不提示。"
+    },
+    {
+      "key": "ui.settings.stackSafetyCheck.warning",
+      "value": "已拦截「{0}」的异常堆叠。请检查背包和容器中的物品数量。"
+    },
+    {
       "key": "ui.settings.section.network.title",
       "value": "网络"
     },

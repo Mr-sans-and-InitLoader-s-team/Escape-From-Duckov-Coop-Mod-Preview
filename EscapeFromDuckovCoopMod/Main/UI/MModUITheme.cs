@@ -1,4 +1,5 @@
 using System;
+using EscapeFromDuckovCoopMod.Utils;
 using UnityEngine;
 
 namespace EscapeFromDuckovCoopMod;
@@ -13,7 +14,9 @@ public enum UIThemeMode
 
 internal static class MModUITheme
 {
-    internal static UIThemeMode CurrentMode { get; private set; } = UIThemeMode.White;
+    private static UIThemeMode _preferredMode = UIThemeMode.White;
+    internal static bool IsSpringFestival { get; set; } = CnyUtil.IsChuxiOrSpringFestivalToday();
+    internal static UIThemeMode CurrentMode => IsSpringFestival ? UIThemeMode.Spring : _preferredMode;
 
     internal static UIThemeMode NormalizeMode(UIThemeMode mode)
     {
@@ -25,13 +28,9 @@ internal static class MModUITheme
 
     internal static bool SetThemeMode(UIThemeMode mode)
     {
-        mode = NormalizeMode(mode);
-
-        if (CurrentMode == mode)
-            return false;
-
-        CurrentMode = mode;
-        return true;
+        var previous = CurrentMode;
+        _preferredMode = NormalizeMode(mode);
+        return CurrentMode != previous;
     }
 
     internal static bool UseLunarNewYearTheme => CurrentMode == UIThemeMode.Spring;

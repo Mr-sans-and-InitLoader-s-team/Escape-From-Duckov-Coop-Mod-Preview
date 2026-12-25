@@ -1,6 +1,10 @@
 {
   "translations": [
     {
+      "key": "ui.version.newYear",
+      "value": "Frohes Mondneujahr!"
+    },
+    {
       "key": "ui.window.title",
       "value": "Co-op-Mod-Kontrollpanel"
     },
@@ -1103,6 +1107,10 @@
     {
       "key": "ui.settings.friendlyFirePlayers.desc",
       "value": "Nur Host. Aktiviert Friendly Fire zwischen Spielern: Alle Spieler werden auf das neutrale Team gesetzt; Deaktivieren stellt das Spielerteam wieder her."
+    },
+    {
+      "key": "ui.settings.themeAfterFestival",
+      "value": "Design nach dem Mondneujahr"
     },
     {
       "key": "ui.settings.themeMode",

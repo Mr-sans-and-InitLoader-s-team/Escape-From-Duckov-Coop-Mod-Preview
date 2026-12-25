@@ -32,6 +32,7 @@ namespace EscapeFromDuckovCoopMod
         private GradientFlowTMP _flow;
 
         private float _nextMenuCheck;
+        private string _greetingLanguage;
 
 
         void Awake()
@@ -46,9 +47,6 @@ namespace EscapeFromDuckovCoopMod
 
             DontDestroyOnLoad(gameObject);
             BuildUI();
-            _label.text = BuildInfo.Name + (string.IsNullOrEmpty(BuildInfo.ModVersion) ? "" : $" v{BuildInfo.ModVersion}");
-            _flow.coloredCharacterCount = BuildInfo.Name.Length;
-            _root.sizeDelta = _label.GetPreferredValues(_label.text);
             ApplyVisible();
         }
 
@@ -64,7 +62,18 @@ namespace EscapeFromDuckovCoopMod
         {
             _canvas.enabled = visible;
             _nextMenuCheck = Time.unscaledTime + .5f;
-            var animate = visible && SharedHomeEntry.MainMenuSceneActive;
+            var festival = CnyUtil.IsChuxiOrSpringFestivalToday();
+            var language = festival ? CoopLocalization.GetCurrentLanguage() : string.Empty;
+            if (language != _greetingLanguage)
+            {
+                _greetingLanguage = language;
+                var greeting = festival ? CoopLocalization.Get("ui.version.newYear") + " · " : "";
+                _label.text = greeting + BuildInfo.Name + (string.IsNullOrEmpty(BuildInfo.ModVersion) ? "" : $" v{BuildInfo.ModVersion}");
+                _flow.coloredCharacterCount = festival ? -1 : BuildInfo.Name.Length;
+                _flow.gradient = MakeVersionGradient(festival);
+                _root.sizeDelta = _label.GetPreferredValues(_label.text);
+            }
+            var animate = visible && (festival || SharedHomeEntry.MainMenuSceneActive);
             _flow.enabled = animate;
             Color color = animate ? Color.white : (Color)new Color32(218, 227, 237, 155);
             if (_label.color != color) _label.color = color;
@@ -118,7 +127,6 @@ namespace EscapeFromDuckovCoopMod
             _flow.pingPong = pingPong;
             _flow.unscaledTime = true;
             _flow.updateInterval = 0.05f;
-            _flow.gradient = MakeVersionGradient();
         }
 
         private static TextMeshProUGUI CreateTMP(Transform parent, string name, float fontSize, Color32 color)
@@ -140,10 +148,17 @@ namespace EscapeFromDuckovCoopMod
             return tmp;
         }
 
-        private static Gradient MakeVersionGradient()
+        private static Gradient MakeVersionGradient(bool festival)
         {
             var g = new Gradient();
             g.SetKeys(
+                festival ? new[]
+                {
+                    new GradientColorKey(new Color32(255, 77, 62, 255), 0f),
+                    new GradientColorKey(new Color32(255, 200, 68, 255), .38f),
+                    new GradientColorKey(new Color32(255, 239, 160, 255), .55f),
+                    new GradientColorKey(new Color32(255, 77, 62, 255), 1f),
+                } :
                 new[]
                 {
                     new GradientColorKey(new Color32(139, 211, 248, 255), 0f),

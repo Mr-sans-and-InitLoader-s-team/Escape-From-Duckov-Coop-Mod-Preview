@@ -1,6 +1,10 @@
 {
   "translations": [
     {
+      "key": "ui.version.newYear",
+      "value": "新年快乐！"
+    },
+    {
       "key": "ui.window.title",
       "value": "联机Mod控制面板"
     },
@@ -1103,6 +1107,10 @@
     {
       "key": "ui.settings.friendlyFirePlayers.desc",
       "value": "仅主机可改。开启后将所有玩家代理设为中立队伍以允许误伤，关闭会恢复为玩家队伍。"
+    },
+    {
+      "key": "ui.settings.themeAfterFestival",
+      "value": "节后界面主题"
     },
     {
       "key": "ui.settings.themeMode",

@@ -247,6 +247,11 @@ namespace EscapeFromDuckovCoopMod
             currentTranslations["ui.vote.readyIcon"] = "✅ Ready";
             currentTranslations["ui.vote.notReadyIcon"] = "⌛ Not Ready";
             currentTranslations["ui.spectator.mode"] = "Spectator Mode: LMB ▶ Next | RMB ◀ Previous | Press F8 to end and view results (failsafe)";
+            currentTranslations["ui.settings.nav.dangerousOptions"] = "Dangerous Options";
+            currentTranslations["ui.settings.dangerousOptions.subtitle"] = "These settings apply only to you. Disabling the stack safety check may cause the game to freeze.";
+            currentTranslations["ui.settings.stackSafetyCheck"] = "Stack Safety Check";
+            currentTranslations["ui.settings.stackSafetyCheck.desc"] = "Checks whether items can stack and whether the source count decreases. Stops unsafe automatic merges and warns you. When off, it neither blocks nor warns.";
+            currentTranslations["ui.settings.stackSafetyCheck.warning"] = "Blocked an unsafe stack merge for {0}. Check the item counts in your inventory and the container.";
             currentTranslations["ui.settings.friendlyFirePlayers"] = "Friendly Fire (Players)";
             currentTranslations["ui.settings.friendlyFirePlayers.desc"] = "Host only. When enabled, new and existing player proxies are set to the neutral team so friendly fire is possible; disabling restores everyone to the Player team.";
             currentTranslations["ui.settings.themeMode"] = "UI Theme";

@@ -26,7 +26,7 @@ namespace EscapeFromDuckovCoopMod;
 /// <summary>
 /// 联机 AI 同步参数的可视化调节界面（延续 MModUI 的玻璃拟态风格）。
 /// </summary>
-public sealed class AISyncSettingsUI : MonoBehaviour
+public sealed partial class AISyncSettingsUI : MonoBehaviour
 {
     public static AISyncSettingsUI Instance;
 
@@ -426,6 +426,8 @@ public sealed class AISyncSettingsUI : MonoBehaviour
 
         var lootContent = CreatePage("loot", pagesContainer.transform);
         CreateNavButton(nav, "loot", CoopLocalization.Get("ui.settings.nav.loot"));
+
+        BuildDangerousOptionsPage(nav, pagesContainer.transform);
 
         var network = CreateSection(networkContent,
             CoopLocalization.Get("ui.settings.section.network.title"),

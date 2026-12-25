@@ -693,6 +693,26 @@
       "value": "전리품"
     },
     {
+      "key": "ui.settings.nav.dangerousOptions",
+      "value": "위험 옵션"
+    },
+    {
+      "key": "ui.settings.dangerousOptions.subtitle",
+      "value": "이 설정은 본인에게만 적용됩니다. 아이템 중첩 안전 검사를 끄면 게임이 멈출 수 있습니다."
+    },
+    {
+      "key": "ui.settings.stackSafetyCheck",
+      "value": "아이템 중첩 안전 검사"
+    },
+    {
+      "key": "ui.settings.stackSafetyCheck.desc",
+      "value": "자동으로 합칠 때 중첩할 수 있는지, 원래 수량이 줄었는지 확인합니다. 이상이 있으면 합치기를 중단하고 경고합니다. 끄면 차단하거나 경고하지 않습니다."
+    },
+    {
+      "key": "ui.settings.stackSafetyCheck.warning",
+      "value": "{0} 아이템의 비정상적인 중첩을 차단했습니다. 가방과 보관함의 수량을 확인하세요."
+    },
+    {
       "key": "ui.settings.section.network.title",
       "value": "네트워크"
     },

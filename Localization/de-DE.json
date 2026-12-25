@@ -693,6 +693,26 @@
       "value": "Loot"
     },
     {
+      "key": "ui.settings.nav.dangerousOptions",
+      "value": "Riskante Optionen"
+    },
+    {
+      "key": "ui.settings.dangerousOptions.subtitle",
+      "value": "Diese Einstellungen gelten nur lokal. Ohne Stapelprüfung kann das Spiel einfrieren."
+    },
+    {
+      "key": "ui.settings.stackSafetyCheck",
+      "value": "Stapelprüfung"
+    },
+    {
+      "key": "ui.settings.stackSafetyCheck.desc",
+      "value": "Prüft beim automatischen Stapeln, ob sich die Gegenstände stapeln lassen und die Ausgangsmenge sinkt. Bei Fehlern wird der Vorgang mit einer Warnung gestoppt. Ausgeschaltet gibt es weder Sperren noch Warnungen."
+    },
+    {
+      "key": "ui.settings.stackSafetyCheck.warning",
+      "value": "Unsicheres Stapeln von „{0}“ wurde gestoppt. Prüfe die Mengen im Inventar und im Behälter."
+    },
+    {
       "key": "ui.settings.section.network.title",
       "value": "Netzwerk"
     },

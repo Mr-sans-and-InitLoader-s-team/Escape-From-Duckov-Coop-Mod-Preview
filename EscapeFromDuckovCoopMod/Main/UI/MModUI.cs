@@ -19,6 +19,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using EscapeFromDuckovCoopMod.Utils;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -38,6 +39,7 @@ public class MModUI : MonoBehaviour
     private Canvas _canvas;
     private Image _menuShade;
     private CoopModeSelectionUI _modeSelection;
+    private float _nextFestivalCheck;
     private MModUIComponents _components;
     private MModUILayoutBuilder _layoutBuilder;
 
@@ -229,6 +231,11 @@ public class MModUI : MonoBehaviour
         //}
         // 语言变更检测及自动重载
         CoopLocalization.CheckLanguageChange();
+        if (Time.unscaledTime >= _nextFestivalCheck)
+        {
+            _nextFestivalCheck = Time.unscaledTime + 1f;
+            RefreshFestivalTheme();
+        }
 
         // 切换主界面显示
         if (Input.GetKeyDown(toggleUIKey))
@@ -419,6 +426,23 @@ public class MModUI : MonoBehaviour
         CreateUI();
     }
 
+    private void RefreshFestivalTheme()
+    {
+        var festival = CnyUtil.IsChuxiOrSpringFestivalToday();
+        if (festival == MModUITheme.IsSpringFestival) return;
+
+        // Rebuilding the canvas must not interrupt a choice or input in progress.
+        if (_modeSelection && _modeSelection.IsOpen) return;
+        var selected = EventSystem.current?.currentSelectedGameObject;
+        if (selected && selected.TryGetComponent<TMP_InputField>(out var input) && input.isFocused) return;
+
+        var previous = MModUITheme.CurrentMode;
+        MModUITheme.IsSpringFestival = festival;
+        if (previous != MModUITheme.CurrentMode)
+            RefreshTheme();
+        _aiSettingsUI?.RebuildForCurrentTheme();
+    }
+
     internal void RefreshTheme()
     {
         if (_canvas == null)
@@ -427,6 +451,7 @@ public class MModUI : MonoBehaviour
         var mainVisible = showUI;
         var playerStatusVisible = showPlayerStatusWindow;
         var chatVisible = _chatVisible;
+        var draft = _components.ChatInput?.text;
 
         if (_chatAutoHideRoutine != null)
         {
@@ -455,6 +480,10 @@ public class MModUI : MonoBehaviour
             _components.PlayerStatusPanel.SetActive(playerStatusVisible);
         if (_components.ChatPanel != null)
             _components.ChatPanel.SetActive(chatVisible);
+        if (!string.IsNullOrEmpty(draft))
+            _components.ChatInput.SetTextWithoutNotify(draft);
+        if (chatVisible && _chatAutoHideArmed)
+            _chatAutoHideRoutine = StartCoroutine(ChatAutoHideRoutine());
 
         foreach (var message in _chatHistory)
             AppendChatEntry(message.sender, message.content);
@@ -875,7 +904,6 @@ public class MModUI : MonoBehaviour
         // 使用布局构建器创建主面板
         _layoutBuilder.BuildMainPanel(_canvas.transform);
 
-        // Seasonal decorations are only created on Chinese New Year's Eve / New Year.
         CreateSideDecorations();
 
         // 根据当前传输模式显示对应面板

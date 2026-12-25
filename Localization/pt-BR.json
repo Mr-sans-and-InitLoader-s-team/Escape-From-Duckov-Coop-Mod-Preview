@@ -1,6 +1,10 @@
 {
   "translations": [
     {
+      "key": "ui.version.newYear",
+      "value": "Feliz Ano-Novo Lunar!"
+    },
+    {
       "key": "ui.window.title",
       "value": "Painel de Controle do Mod Co-op"
     },
@@ -1083,6 +1087,10 @@
     {
       "key": "ui.settings.friendlyFirePlayers.desc",
       "value": "Host only. Sets player proxies neutral so friendly fire is possible; disabling restores Player team."
+    },
+    {
+      "key": "ui.settings.themeAfterFestival",
+      "value": "Tema após o Ano-Novo Lunar"
     },
     {
       "key": "ui.settings.themeMode",

@@ -1,6 +1,10 @@
 {
   "translations": [
     {
+      "key": "ui.version.newYear",
+      "value": "Happy Lunar New Year!"
+    },
+    {
       "key": "ui.window.title",
       "value": "Co-op Mod Control Panel"
     },
@@ -1083,6 +1087,10 @@
     {
       "key": "ui.settings.friendlyFirePlayers.desc",
       "value": "Host only. When enabled, new and existing player proxies are set to the neutral team so friendly fire is possible; disabling restores everyone to the Player team."
+    },
+    {
+      "key": "ui.settings.themeAfterFestival",
+      "value": "Theme after Lunar New Year"
     },
     {
       "key": "ui.settings.themeMode",

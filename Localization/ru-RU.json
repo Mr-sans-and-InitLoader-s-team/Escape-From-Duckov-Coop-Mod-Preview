@@ -1,6 +1,10 @@
 {
   "translations": [
     {
+      "key": "ui.version.newYear",
+      "value": "С Новым годом по лунному календарю!"
+    },
+    {
       "key": "ui.window.title",
       "value": "Панель управления кооперативным модом"
     },
@@ -1103,6 +1107,10 @@
     {
       "key": "ui.settings.friendlyFirePlayers.desc",
       "value": "Только хост. При включении новые и существующие прокси игроков переводятся в нейтральную команду, чтобы был возможен огонь по своим; при выключении все возвращаются в команду Игрока."
+    },
+    {
+      "key": "ui.settings.themeAfterFestival",
+      "value": "Тема после праздника"
     },
     {
       "key": "ui.settings.themeMode",

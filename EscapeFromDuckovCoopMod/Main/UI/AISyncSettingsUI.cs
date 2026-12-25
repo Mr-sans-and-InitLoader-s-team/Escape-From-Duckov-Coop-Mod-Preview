@@ -446,7 +446,8 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
             _workingGeneral.HideGuestsInBunker = v;
         }, false, _defaultGeneral.HideGuestsInBunker, CoopLocalization.Get("ui.settings.hideGuestsInBunker.desc"));
         CreateBoolField(network, CoopLocalization.Get("ui.settings.allowHomeVisits"), () => _workingGeneral.AllowHomeVisits, v => _workingGeneral.AllowHomeVisits = v, false, _defaultGeneral.AllowHomeVisits, CoopLocalization.Get("ui.settings.allowHomeVisits.desc"));
-        CreateThemeModeField(network, CoopLocalization.Get("ui.settings.themeMode"), () => _workingGeneral.UiThemeMode, v => _workingGeneral.UiThemeMode = v, _defaultGeneral.UiThemeMode, CoopLocalization.Get("ui.settings.themeMode.desc"));
+        var themeLabel = MModUITheme.IsSpringFestival ? "ui.settings.themeAfterFestival" : "ui.settings.themeMode";
+        CreateThemeModeField(network, CoopLocalization.Get(themeLabel), () => _workingGeneral.UiThemeMode, v => _workingGeneral.UiThemeMode = v, _defaultGeneral.UiThemeMode, CoopLocalization.Get("ui.settings.themeMode.desc"));
 
         var distances = CreateSection(aiSyncContent,
             CoopLocalization.Get("ui.aiSettings.section.distance.title"),
@@ -555,14 +556,16 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
         DifficultyManager.SetCustomSettings(customDifficulty);
         DifficultyManager.SetDifficulty(_workingDifficultySelection);
 
-        if (_initialized && previousTheme != MModUITheme.CurrentMode)
+        if (previousTheme != MModUITheme.CurrentMode)
         {
             RebuildForCurrentTheme();
         }
     }
 
-    private void RebuildForCurrentTheme()
+    internal void RebuildForCurrentTheme()
     {
+        if (!_initialized) return;
+
         var wasVisible = _visible;
         var activePage = string.IsNullOrEmpty(_activePageKey) ? "network" : _activePageKey;
         var searchText = _searchInput != null ? _searchInput.text : string.Empty;

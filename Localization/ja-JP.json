@@ -1,6 +1,10 @@
 {
   "translations": [
     {
+      "key": "ui.version.newYear",
+      "value": "春節おめでとうございます！"
+    },
+    {
       "key": "ui.window.title",
       "value": "協力Mod コントロールパネル"
     },
@@ -1083,6 +1087,10 @@
     {
       "key": "ui.settings.friendlyFirePlayers.desc",
       "value": "Host only. Sets player proxies neutral so friendly fire is possible; disabling restores Player team."
+    },
+    {
+      "key": "ui.settings.themeAfterFestival",
+      "value": "春節後のテーマ"
     },
     {
       "key": "ui.settings.themeMode",

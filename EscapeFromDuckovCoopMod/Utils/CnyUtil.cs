@@ -8,14 +8,27 @@ namespace EscapeFromDuckovCoopMod.Utils
     public static class CnyUtil
     {
         private static readonly ChineseLunisolarCalendar CLC = new ChineseLunisolarCalendar();
+        private static DateTime _checkedDate;
+        private static bool _isFestival;
 
         /// <summary>
         /// 今天是否为：除夕 或 春节（正月初一）
         /// </summary>
         public static bool IsChuxiOrSpringFestivalToday()
         {
-            // 中国：UTC+8；如果只用本机时间也可换成 DateTime.Today
-            DateTime today = DateTime.UtcNow.AddHours(8).Date;
+            var today = DateTime.UtcNow.AddHours(8).Date;
+            if (today != _checkedDate)
+            {
+                _isFestival = IsChuxiOrSpringFestival(today);
+                _checkedDate = today;
+            }
+            return _isFestival;
+        }
+
+        private static bool IsChuxiOrSpringFestival(DateTime today)
+        {
+            if (today < CLC.MinSupportedDateTime || today >= CLC.MaxSupportedDateTime.Date)
+                return false;
 
             // 1) 春节：农历正月初一
             GetLunarMonthDay(today, out int m, out int d, out bool leap);

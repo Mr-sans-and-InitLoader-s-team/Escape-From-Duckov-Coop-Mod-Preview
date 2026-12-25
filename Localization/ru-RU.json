@@ -2,7 +2,7 @@
   "translations": [
     {
       "key": "ui.version.newYear",
-      "value": "С Новым годом по лунному календарю!"
+      "value": "С китайским Новым годом!"
     },
     {
       "key": "ui.window.title",
@@ -1110,7 +1110,7 @@
     },
     {
       "key": "ui.settings.themeAfterFestival",
-      "value": "Тема после праздника"
+      "value": "Тема после китайского Нового года"
     },
     {
       "key": "ui.settings.themeMode",
@@ -1130,7 +1130,7 @@
     },
     {
       "key": "ui.settings.theme.spring",
-      "value": "Весна"
+      "value": "Китайский Новый год"
     },
     {
       "key": "ui.settings.theme.summer",

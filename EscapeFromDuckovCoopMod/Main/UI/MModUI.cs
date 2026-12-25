@@ -1429,8 +1429,8 @@ public class MModUI : MonoBehaviour
         button.transition = Selectable.Transition.ColorTint;
         var colors = button.colors;
         colors.normalColor = GlassTheme.CardBg;
-        colors.highlightedColor = new Color(ModernColors.Primary.r, ModernColors.Primary.g, ModernColors.Primary.b, MModUITheme.UseLunarNewYearTheme ? 0.34f : 0.14f);
-        colors.pressedColor = new Color(ModernColors.Primary.r, ModernColors.Primary.g, ModernColors.Primary.b, MModUITheme.UseLunarNewYearTheme ? 0.48f : 0.20f);
+        colors.highlightedColor = new Color(ModernColors.Primary.r, ModernColors.Primary.g, ModernColors.Primary.b, MModUITheme.UseChineseNewYearTheme ? 0.34f : 0.14f);
+        colors.pressedColor = new Color(ModernColors.Primary.r, ModernColors.Primary.g, ModernColors.Primary.b, MModUITheme.UseChineseNewYearTheme ? 0.48f : 0.20f);
         button.colors = colors;
         button.targetGraphic = bg;
 
@@ -2379,7 +2379,7 @@ public class MModUI : MonoBehaviour
         var borderColor = WithAlpha(ModernColors.Error, 0.24f);
         var shadowColor = WithAlpha(ModernColors.Shadow, 0.10f);
 
-        if (MModUITheme.UseLunarNewYearTheme)
+        if (MModUITheme.UseChineseNewYearTheme)
         {
             normal = new Color(1f, 0.82f, 0.20f, 0.90f);
             highlighted = new Color(1f, 0.91f, 0.36f, 1f);
@@ -2450,7 +2450,7 @@ public class MModUI : MonoBehaviour
         if (parent == null)
             return;
 
-        var usesBrightTheme = MModUITheme.UseLunarNewYearTheme || MModUITheme.IsSummerTheme;
+        var usesBrightTheme = MModUITheme.UseChineseNewYearTheme || MModUITheme.IsSummerTheme;
         var glyphSize = Mathf.Max(usesBrightTheme ? 13f : 12f, buttonSize * (usesBrightTheme ? 0.46f : 0.42f));
         var strokeHeight = Mathf.Max(usesBrightTheme ? 2.8f : 2.4f, buttonSize * (usesBrightTheme ? 0.09f : 0.075f));
         CreateCloseGlyphStroke(parent, "CloseStrokeA", color, glyphSize, strokeHeight, 45f);
@@ -2815,7 +2815,7 @@ public class MModUI : MonoBehaviour
         layoutElement.preferredWidth = 50;
 
         var bg = badge.AddComponent<Image>();
-        StyleToggleBoxImage(bg, new Color(color.r, color.g, color.b, MModUITheme.UseLunarNewYearTheme ? 0.20f : 0.13f));
+        StyleToggleBoxImage(bg, new Color(color.r, color.g, color.b, MModUITheme.UseChineseNewYearTheme ? 0.20f : 0.13f));
         bg.raycastTarget = false;
 
         var badgeText = CoopModeCard.Text("Text", badge.transform, text, 12, color, Vector2.zero, Vector2.zero, TextAlignmentOptions.Center);
@@ -2962,10 +2962,10 @@ public class MModUI : MonoBehaviour
 
         var colors = button.colors;
         colors.normalColor = baseColor;
-        colors.highlightedColor = MModUITheme.UseLunarNewYearTheme
+        colors.highlightedColor = MModUITheme.UseChineseNewYearTheme
             ? AdjustColor(baseColor, 1.18f)
             : BlendColor(AdjustColor(baseColor, 1.06f), ModernColors.PrimaryHover, 0.28f);
-        colors.pressedColor = MModUITheme.UseLunarNewYearTheme
+        colors.pressedColor = MModUITheme.UseChineseNewYearTheme
             ? AdjustColor(baseColor, 0.66f)
             : BlendColor(AdjustColor(baseColor, 0.72f), ModernColors.PrimaryActive, 0.44f);
         colors.selectedColor = colors.highlightedColor;
@@ -3019,7 +3019,7 @@ public class MModUI : MonoBehaviour
         var isCloseButton = IsCloseIconButton(name, icon);
         var image = btnObj.AddComponent<Image>();
         if (!isCloseButton)
-            StylePillImage(image, new Color(1f, 1f, 1f, MModUITheme.UseLunarNewYearTheme ? 0f : 0.24f));
+            StylePillImage(image, new Color(1f, 1f, 1f, MModUITheme.UseChineseNewYearTheme ? 0f : 0.24f));
 
         var button = btnObj.AddComponent<Button>();
         button.targetGraphic = image;

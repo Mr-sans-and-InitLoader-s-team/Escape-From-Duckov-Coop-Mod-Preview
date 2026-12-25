@@ -2,7 +2,7 @@
   "translations": [
     {
       "key": "ui.version.newYear",
-      "value": "새해 복 많이 받으세요!"
+      "value": "중국 춘절을 축하합니다!"
     },
     {
       "key": "ui.window.title",
@@ -1110,7 +1110,7 @@
     },
     {
       "key": "ui.settings.themeAfterFestival",
-      "value": "설 연휴 이후 테마"
+      "value": "중국 춘절 이후 테마"
     },
     {
       "key": "ui.settings.themeMode",
@@ -1130,7 +1130,7 @@
     },
     {
       "key": "ui.settings.theme.spring",
-      "value": "설날"
+      "value": "중국 춘절"
     },
     {
       "key": "ui.settings.theme.summer",

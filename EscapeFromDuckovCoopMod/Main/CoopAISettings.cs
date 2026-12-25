@@ -80,8 +80,8 @@ public sealed class CoopGeneralSettings
     public bool FriendlyFirePlayers = false;
     public bool PrivateSharedHome = false;
     public bool FocusClickGuardEnabled = true;
-    public bool HideGuestsInBunker = true;
-    public bool AllowHomeVisits = true;
+    public bool HideGuestsInBunker = false;
+    public bool AllowHomeVisits = false;
     public bool StackSafetyCheckEnabled = true;
     public UIThemeMode UiThemeMode = UIThemeMode.White;
 

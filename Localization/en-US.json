@@ -689,6 +689,26 @@
       "value": "Loot"
     },
     {
+      "key": "ui.settings.nav.dangerousOptions",
+      "value": "Dangerous Options"
+    },
+    {
+      "key": "ui.settings.dangerousOptions.subtitle",
+      "value": "These settings apply only to you. Disabling the stack safety check may cause the game to freeze."
+    },
+    {
+      "key": "ui.settings.stackSafetyCheck",
+      "value": "Stack Safety Check"
+    },
+    {
+      "key": "ui.settings.stackSafetyCheck.desc",
+      "value": "Checks whether items can stack and whether the source count decreases. Stops unsafe automatic merges and warns you. When off, it neither blocks nor warns."
+    },
+    {
+      "key": "ui.settings.stackSafetyCheck.warning",
+      "value": "Blocked an unsafe stack merge for {0}. Check the item counts in your inventory and the container."
+    },
+    {
       "key": "ui.settings.section.network.title",
       "value": "Network"
     },

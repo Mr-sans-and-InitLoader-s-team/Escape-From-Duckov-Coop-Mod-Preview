@@ -689,6 +689,26 @@
       "value": "Loot"
     },
     {
+      "key": "ui.settings.nav.dangerousOptions",
+      "value": "Opções de risco"
+    },
+    {
+      "key": "ui.settings.dangerousOptions.subtitle",
+      "value": "Estas opções só afetam seu jogo. Desativar a verificação de pilhas pode travar o jogo."
+    },
+    {
+      "key": "ui.settings.stackSafetyCheck",
+      "value": "Verificação de pilhas"
+    },
+    {
+      "key": "ui.settings.stackSafetyCheck.desc",
+      "value": "Ao empilhar automaticamente, verifica se os itens podem ser empilhados e se a quantidade de origem diminui. Em caso de erro, interrompe a operação e avisa você. Quando desativada, não bloqueia nem avisa."
+    },
+    {
+      "key": "ui.settings.stackSafetyCheck.warning",
+      "value": "Empilhamento de “{0}” bloqueado por segurança. Confira as quantidades no inventário e no recipiente."
+    },
+    {
       "key": "ui.settings.section.network.title",
       "value": "Rede"
     },

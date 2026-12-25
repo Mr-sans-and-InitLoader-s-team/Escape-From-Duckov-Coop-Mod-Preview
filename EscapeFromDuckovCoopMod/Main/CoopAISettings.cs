@@ -82,6 +82,7 @@ public sealed class CoopGeneralSettings
     public bool FocusClickGuardEnabled = true;
     public bool HideGuestsInBunker = true;
     public bool AllowHomeVisits = true;
+    public bool StackSafetyCheckEnabled = true;
     public UIThemeMode UiThemeMode = UIThemeMode.White;
 
     public CoopGeneralSettings Clone() => (CoopGeneralSettings)MemberwiseClone();

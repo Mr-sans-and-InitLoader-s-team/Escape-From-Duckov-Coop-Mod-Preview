@@ -693,6 +693,26 @@
       "value": "ドロップ"
     },
     {
+      "key": "ui.settings.nav.dangerousOptions",
+      "value": "危険な設定"
+    },
+    {
+      "key": "ui.settings.dangerousOptions.subtitle",
+      "value": "この設定は自分にのみ適用されます。スタックの安全確認をオフにすると、ゲームがフリーズするおそれがあります。"
+    },
+    {
+      "key": "ui.settings.stackSafetyCheck",
+      "value": "スタックの安全確認"
+    },
+    {
+      "key": "ui.settings.stackSafetyCheck.desc",
+      "value": "自動でまとめる際に、スタック可能か、移動元の数量が減ったかを確認します。異常があれば処理を止めて警告します。オフの場合は停止も警告もしません。"
+    },
+    {
+      "key": "ui.settings.stackSafetyCheck.warning",
+      "value": "「{0}」の異常なスタック処理を止めました。バッグとコンテナ内の個数を確認してください。"
+    },
+    {
       "key": "ui.settings.section.network.title",
       "value": "ネットワーク"
     },

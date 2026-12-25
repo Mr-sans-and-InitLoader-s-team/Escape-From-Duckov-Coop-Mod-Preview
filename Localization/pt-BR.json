@@ -2,7 +2,7 @@
   "translations": [
     {
       "key": "ui.version.newYear",
-      "value": "Feliz Ano-Novo Lunar!"
+      "value": "Feliz Ano-Novo Chinês!"
     },
     {
       "key": "ui.window.title",
@@ -1110,7 +1110,7 @@
     },
     {
       "key": "ui.settings.themeAfterFestival",
-      "value": "Tema após o Ano-Novo Lunar"
+      "value": "Tema após o Ano-Novo Chinês"
     },
     {
       "key": "ui.settings.themeMode",
@@ -1130,7 +1130,7 @@
     },
     {
       "key": "ui.settings.theme.spring",
-      "value": "Primavera"
+      "value": "Ano-Novo Chinês"
     },
     {
       "key": "ui.settings.theme.summer",

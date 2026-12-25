@@ -166,7 +166,7 @@ namespace EscapeFromDuckovCoopMod
             // 기본 영어 번역을 하드코딩으로 제공
             currentTranslations.Clear();
             currentTranslations["ui.window.title"] = "Co-op Mod Control Panel";
-            currentTranslations["ui.version.newYear"] = "Happy Lunar New Year!";
+            currentTranslations["ui.version.newYear"] = "Happy Chinese New Year!";
             currentTranslations["ui.sharedHome.displayHostOnly"] = "In shared mode, the host edits display contents and guests see the synchronized display. All players can use the common warehouse.";
             currentTranslations["ui.sharedHome.consoleHostOnly"] = "In shared mode, the host installs console equipment. All players can play the installed games.";
             currentTranslations["net.sharedHome.entryFailed"] = "Could not load the shared room. Disconnected and restored your personal save. Please check the log.";
@@ -255,11 +255,11 @@ namespace EscapeFromDuckovCoopMod
             currentTranslations["ui.settings.friendlyFirePlayers"] = "Friendly Fire (Players)";
             currentTranslations["ui.settings.friendlyFirePlayers.desc"] = "Host only. When enabled, new and existing player proxies are set to the neutral team so friendly fire is possible; disabling restores everyone to the Player team.";
             currentTranslations["ui.settings.themeMode"] = "UI Theme";
-            currentTranslations["ui.settings.themeAfterFestival"] = "Theme after Lunar New Year";
+            currentTranslations["ui.settings.themeAfterFestival"] = "Theme after Chinese New Year";
             currentTranslations["ui.settings.themeMode.desc"] = "Switches the co-op panel theme locally.";
             currentTranslations["ui.settings.theme.white"] = "White";
             currentTranslations["ui.settings.theme.black"] = "Black";
-            currentTranslations["ui.settings.theme.spring"] = "Spring";
+            currentTranslations["ui.settings.theme.spring"] = "Chinese New Year";
             currentTranslations["ui.settings.theme.summer"] = "Summer";
             currentTranslations["ui.difficulty.spawnBonus"] = "Enemy Spawn Bonus (additive)";
             currentTranslations["ui.difficulty.spawnBonus.desc"] = "Adds to the base enemy spawn multiplier (e.g., +1 doubles spawns).";

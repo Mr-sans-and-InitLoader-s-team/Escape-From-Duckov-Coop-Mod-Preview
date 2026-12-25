@@ -101,7 +101,7 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
 
     private static Color SettingsPanelColor()
     {
-        if (MModUITheme.UseLunarNewYearTheme)
+        if (MModUITheme.UseChineseNewYearTheme)
             return new Color(0.74f, 0.10f, 0.15f, 0.97f);
         if (MModUITheme.IsSummerTheme)
             return new Color(0.66f, 0.89f, 1f, 0.96f);
@@ -112,7 +112,7 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
 
     private static Color SettingsSurfaceColor(float alpha = 0.90f)
     {
-        if (MModUITheme.UseLunarNewYearTheme)
+        if (MModUITheme.UseChineseNewYearTheme)
             return new Color(0.86f, 0.14f, 0.18f, alpha);
         if (MModUITheme.IsSummerTheme)
             return new Color(1f, 1f, 1f, Mathf.Min(alpha + 0.02f, 0.94f));
@@ -123,7 +123,7 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
 
     private static Color SettingsRowColor()
     {
-        if (MModUITheme.UseLunarNewYearTheme)
+        if (MModUITheme.UseChineseNewYearTheme)
             return new Color(0.66f, 0.08f, 0.12f, 0.18f);
         if (MModUITheme.IsSummerTheme)
             return new Color(0.05f, 0.58f, 0.90f, 0.12f);
@@ -981,7 +981,7 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
         MModUI.StyleToggleBoxImage(image, WithAlpha(MModUI.ModernColors.Error, MModUITheme.IsDarkTheme ? 0.32f : 0.18f));
         image.raycastTarget = false;
 
-        var badgeTextColor = MModUITheme.IsDarkTheme || MModUITheme.UseLunarNewYearTheme
+        var badgeTextColor = MModUITheme.IsDarkTheme || MModUITheme.UseChineseNewYearTheme
             ? Color.white
             : MModUI.ModernColors.Error;
         var t = CreateText("BadgeText", badge.transform, text, 11, badgeTextColor, FontStyles.Bold);
@@ -1430,7 +1430,6 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
         var buttonObj = new GameObject($"Theme_{mode}");
         buttonObj.transform.SetParent(parent, false);
         var layout = buttonObj.AddComponent<LayoutElement>();
-        layout.preferredWidth = 98f;
         layout.preferredHeight = 40f;
 
         var image = buttonObj.AddComponent<Image>();
@@ -1438,6 +1437,7 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
         MModUI.AddControlChrome(buttonObj, MModUI.ModernColors.InputBorder, MModUI.ModernColors.Shadow, new Vector2(0f, -2f));
 
         var text = CreateText("Label", buttonObj.transform, GetThemeModeName(mode), 14, MModUI.ModernColors.TextPrimary, FontStyles.Bold);
+        layout.preferredWidth = Mathf.Max(98f, text.text.Length * 9f + 16f);
         text.enableAutoSizing = true;
         text.fontSizeMin = 10f;
         text.fontSizeMax = 14f;

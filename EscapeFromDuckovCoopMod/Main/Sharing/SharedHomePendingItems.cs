@@ -26,12 +26,12 @@ internal sealed class SharedHomePendingItems
         _counts = _stacks.GroupBy(e => e.Key.TypeID).ToDictionary(g => g.Key, g => g.Sum(e => e.Value));
     }
 
-    internal List<Item> DetachAdded(Item character) => ReferenceEquals(character, _character)
-        ? Detach(character.Inventory.Concat(character.Slots.Select(s => s.Content))) : new();
+    internal List<Item> DetachAdded(Item character, List<(Item Source, Item Copy)> stackCopies) => ReferenceEquals(character, _character)
+        ? Detach(character.Inventory.Concat(character.Slots.Select(s => s.Content)), stackCopies) : new();
 
     internal List<Item> DetachAdded(Inventory inventory) => ReferenceEquals(inventory, _safe) ? Detach(inventory) : new();
 
-    private List<Item> Detach(IEnumerable<Item> roots)
+    private List<Item> Detach(IEnumerable<Item> roots, List<(Item Source, Item Copy)> stackCopies = null)
     {
         if (_gains == null)
         {
@@ -67,6 +67,7 @@ internal sealed class SharedHomePendingItems
                 extra.StackCount = snapshot.Stack;
                 _gains[item.TypeID] -= snapshot.Stack;
                 added.Add(extra);
+                stackCopies?.Add((item, extra));
             }
             foreach (var child in Children(item)) Visit(child);
         }

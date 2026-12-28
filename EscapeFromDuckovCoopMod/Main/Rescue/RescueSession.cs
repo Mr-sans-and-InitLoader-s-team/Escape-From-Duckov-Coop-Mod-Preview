@@ -159,6 +159,7 @@ internal static partial class RescueSession
         if (_finalizing || !Active || !_actor || health != _actor.Health || health.IsDead || health.MaxHealth <= 0 ||
             _actor != CharacterMainControl.Main || !LevelManager.Instance.IsRaidMap) return false;
         _damage = damage;
+        RaidItemRecovery.Discard();
         if (LocalLoss == 3)
         {
             Request(RescueAction.Fall, Self);

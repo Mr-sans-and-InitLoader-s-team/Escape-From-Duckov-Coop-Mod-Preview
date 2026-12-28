@@ -288,6 +288,7 @@ namespace EscapeFromDuckovCoopMod
             currentTranslations["net.connectedTo"] = "Connected to {0}";
             currentTranslations["net.disconnected"] = "Disconnected: {0}, Reason: {1}";
             currentTranslations["net.connectionLost"] = "Connection Lost";
+            currentTranslations["net.raidItemsRecovered"] = "Restored the items saved before your last co-op session was interrupted.";
             currentTranslations["net.networkError"] = "Network error: {0} from {1}";
             currentTranslations["net.hostDiscovered"] = "Host discovered: {0}";
             currentTranslations["net.serverStarted"] = "Server started, listening on port {0}";

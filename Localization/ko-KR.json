@@ -177,6 +177,10 @@
       "value": "연결 끊김"
     },
     {
+      "key": "net.raidItemsRecovered",
+      "value": "지난 협동 플레이가 중단되기 전에 저장된 소지품을 복구했습니다."
+    },
+    {
       "key": "net.networkError",
       "value": "네트워크 오류: {0} 출처: {1}"
     },

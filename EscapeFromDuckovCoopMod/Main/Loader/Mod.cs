@@ -138,6 +138,7 @@ public class ModBehaviourF : MonoBehaviour
         // previous level is gone and the new LevelManager is not initialized yet.
         if (networkStarted) netManager?.PollEvents();
         RescueSession.Tick();
+        RaidItemRecovery.Tick();
         TeleporterTravel.Tick();
         if (networkStarted) SharedHome.Tick();
         HomeVisit.Tick();
@@ -414,6 +415,7 @@ public class ModBehaviourF : MonoBehaviour
     private void LevelManager_OnAfterLevelInitialized()
     {
         SpectatorTravel.RestoreDeath();
+        RaidItemRecovery.LevelReady();
         LocalPlayerManager.Instance?.RequestFullLoadoutSync();
         ColdBuffSync.PublishAllLocal();
         if (IsServer && networkStarted)

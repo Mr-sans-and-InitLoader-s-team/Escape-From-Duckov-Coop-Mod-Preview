@@ -239,6 +239,7 @@ public class NetService : MonoBehaviour, ICoopNetworkListener, IModNetworkServic
         CoopSessionLog.Write("Connection", $"Disconnected peer={peer.EndPoint} reason={disconnectInfo.Reason}");
         var returnToMenu = SharedHome.Guest;
         var disconnectedNetwork = netManager;
+        if (IsServer || connectedPeer == peer) RaidItemRecovery.Disconnected();
         SharedHomeCompatibility.PeerDisconnected(peer);
         SharedHomeTransfer.PeerDisconnected(peer);
         TeleporterTravel.PeerDisconnected(peer);

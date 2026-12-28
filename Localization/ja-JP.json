@@ -177,6 +177,10 @@
       "value": "接続切断"
     },
     {
+      "key": "net.raidItemsRecovered",
+      "value": "前回の協力プレイが中断される前に保存された所持品を復元しました。"
+    },
+    {
       "key": "net.networkError",
       "value": "ネットワークエラー: {0} 送信元: {1}"
     },

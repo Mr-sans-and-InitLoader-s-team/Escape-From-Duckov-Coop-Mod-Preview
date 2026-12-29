@@ -11,6 +11,7 @@ internal static class ConnectionRecovery
     private static bool _performingAttempt;
     private static bool _skipDisconnect;
     internal static bool Pending { get; private set; }
+    internal static bool IsStopping => _stopDepth > 0;
     internal static int Attempt { get; private set; }
     internal static float NextAttemptAt { get; private set; }
 

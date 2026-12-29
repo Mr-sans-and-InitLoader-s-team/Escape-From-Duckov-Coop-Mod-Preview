@@ -34,12 +34,12 @@ internal static class SharedHomeSave
         key.StartsWith("ConstructionSite_") || key.StartsWith("NoteIndex") || SharedHomeWorld.ValueKey(key);
 
     internal static void ResetPublished() => PublishedValues.Clear();
-    internal static byte[] Capture(bool full = false)
+    internal static byte[] Capture(bool full = false, bool collect = true)
     {
         Capturing = true;
         try
         {
-            SavesSystem.CollectSaveData();
+            if (collect) SavesSystem.CollectSaveData();
             if (!ES3File.cachedFiles.TryGetValue(SavesSystem.CurrentFilePath, out var source))
                 throw new InvalidOperationException("Shared home save cache is unavailable");
             var selected = new ES3File(false);

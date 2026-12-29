@@ -59,7 +59,15 @@ internal static class SharedHomeLoadouts
         return data.LoadRawBytes();
     }
     internal static byte[] Report() => Serialize(CharacterMainControl.Main.CharacterItem);
-    private static void Changed(Item _) { if (_ready && !SharedHome.Applying) _changed = true; }
+    private static void Changed(Item _)
+    {
+        if (NetService.Instance?.IsServer == true) SharedHome.MarkPlayerDirty();
+        else if (_ready && !SharedHome.Applying)
+        {
+            _changed = true;
+            _nextReport = Mathf.Min(_nextReport, Time.unscaledTime + .25f);
+        }
+    }
     private static void Unwatch()
     {
         if (_watched) _watched.onItemTreeChanged -= Changed;
@@ -67,9 +75,15 @@ internal static class SharedHomeLoadouts
     }
     internal static void Tick()
     {
-        if (!SharedHome.Guest || !SharedHomeSave.OverlayActive || Restoring || SharedHomeCharacterCreation.Creating) return;
         var character = CharacterMainControl.Main;
         if (!character || !character.CharacterItem) return;
+        if (_watched != character.CharacterItem)
+        {
+            Unwatch();
+            _watched = character.CharacterItem;
+            _watched.onItemTreeChanged += Changed;
+        }
+        if (!SharedHome.Guest || !SharedHomeSave.OverlayActive || Restoring || SharedHomeCharacterCreation.Creating) return;
         var context = SaveContext.Read(LevelManager.Instance);
         if (_context != context)
         {
@@ -103,12 +117,6 @@ internal static class SharedHomeLoadouts
             ReloadDeaths();
             RestoreItem(incoming.Load<ItemTreeData>("character"), character.CharacterItem, _generation, false,
                 incoming.Load<bool>("createCharacter"), incoming).Forget();
-        }
-        if (_watched != character.CharacterItem)
-        {
-            Unwatch();
-            _watched = character.CharacterItem;
-            _watched.onItemTreeChanged += Changed;
         }
         if (Time.unscaledTime >= _nextReport) Flush();
     }

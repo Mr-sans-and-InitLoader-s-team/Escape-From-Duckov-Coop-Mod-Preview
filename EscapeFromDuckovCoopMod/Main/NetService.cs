@@ -187,6 +187,7 @@ public class NetService : MonoBehaviour, ICoopNetworkListener, IModNetworkServic
 
     public void OnPeerConnected(NetPeer peer)
     {
+        if (!IsServer) CoopSaveBackup.BeforeSession();
         CoopSessionLog.Write("Connection", $"Connected peer={peer.EndPoint} role={(IsServer ? "host" : "client")} shared={SharedHome.Enabled}");
         Debug.Log(CoopLocalization.Get("net.connectionSuccess", peer.EndPoint.ToString()));
         connectedPeer = peer;
@@ -244,6 +245,12 @@ public class NetService : MonoBehaviour, ICoopNetworkListener, IModNetworkServic
         TeleporterTravel.PeerDisconnected(peer);
         SharedHomeStorage.PeerDisconnected(peer);
         SharedHomeCostTakers.PeerDisconnected(peer);
+        if (!ConnectionRecovery.IsStopping)
+        {
+            if (IsServer && SharedHome.Active) SharedHome.SaveAfterDisconnect();
+            else if (!SharedHome.Enabled && (IsServer || connectedPeer == peer))
+                CoopSessionSave.Commit("peer-disconnected", true);
+        }
         SharedHomeLoadouts.PeerDisconnected(peer);
         var sceneVote = SceneNet.Instance;
         if (IsServer && sceneVote != null && sceneVote.sceneVoteActive && sceneVote.sceneParticipantIds.Contains(GetPlayerId(peer)))
@@ -441,6 +448,7 @@ public class NetService : MonoBehaviour, ICoopNetworkListener, IModNetworkServic
             IsServer = false;
             return;
         }
+        if (isServer) CoopSaveBackup.BeforeSession();
         CoopTool.HideAllTargetObjects(isServer);
         if (SceneNet.Instance != null) SceneNet.Instance._sceneReadySidSent = null;
 
@@ -515,6 +523,11 @@ public class NetService : MonoBehaviour, ICoopNetworkListener, IModNetworkServic
         }
     }
 
+    private void OnApplicationQuit()
+    {
+        if (networkStarted && (IsServer || !SharedHome.Enabled)) StopNetwork();
+    }
+
     public void StopNetwork(bool leaveSteamLobby = true)
     {
         if (networkStarted) CoopSessionLog.Write("Connection", $"Stopping role={(IsServer ? "host" : "client")}");
@@ -526,6 +539,8 @@ public class NetService : MonoBehaviour, ICoopNetworkListener, IModNetworkServic
         LocalAppearanceTravel.Reset();
         HomeVisit.Reset();
         BunkerVisibility.Reset();
+        if (networkStarted && !SharedHome.Enabled && (IsServer || connectedPeer != null))
+            CoopSessionSave.Commit("independent-stop", true);
         SharedHome.Reset();
         CorpseRecovery.StopNetwork();
         TeleporterTravel.Reset();

@@ -805,6 +805,30 @@
       "value": "AI血量倍率（上限2.5倍，额外玩家按难度叠加）"
     },
     {
+      "key": "ui.guide.shortcut",
+      "value": "联机快捷键"
+    },
+    {
+      "key": "ui.guide.skip",
+      "value": "跳过"
+    },
+    {
+      "key": "ui.guide.hide",
+      "value": "隐藏联机面板"
+    },
+    {
+      "key": "ui.guide.try",
+      "value": "按键盘上的 {0} 键收起面板，\n也可以点击下方高亮按钮。"
+    },
+    {
+      "key": "ui.guide.show",
+      "value": "呼出联机面板"
+    },
+    {
+      "key": "ui.guide.again",
+      "value": "再按 {0} 键打开面板。\n进入游戏后也能这样操作。"
+    },
+    {
       "key": "ui.hint.toggleUI",
       "value": "{0} 显示/隐藏"
     },

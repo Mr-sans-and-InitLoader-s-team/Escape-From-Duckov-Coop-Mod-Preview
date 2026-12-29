@@ -39,6 +39,7 @@ public class MModUI : MonoBehaviour
     private Canvas _canvas;
     private Image _menuShade;
     private CoopModeSelectionUI _modeSelection;
+    private PanelShortcutGuide _shortcutGuide;
     private SaveBackupBrowser _backups;
     private float _nextFestivalCheck;
     private MModUIComponents _components;
@@ -242,18 +243,12 @@ public class MModUI : MonoBehaviour
         {
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(toggleUIKey)) _backups.Back();
         }
-        else if (Input.GetKeyDown(toggleUIKey))
-        {
-            showUI = !showUI;
-            if (_components?.MainPanel != null)
-            {
-                StartCoroutine(AnimatePanel(_components.MainPanel, showUI));
-            }
-        }
+        else if (_shortcutGuide && Input.GetKeyDown(KeyCode.Escape)) _shortcutGuide.Skip();
+        else if (Input.GetKeyDown(toggleUIKey)) ToggleConnectionPanel();
 
         // 切换聊天窗口（Enter）
         var enterPressed = Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
-        if (enterPressed && !_backups && !(_modeSelection && _modeSelection.IsOpen))
+        if (enterPressed && !_backups && !_shortcutGuide && !(_modeSelection && _modeSelection.IsOpen))
         {
             if (IsChatTyping())
                 SubmitChatMessage();
@@ -426,7 +421,7 @@ public class MModUI : MonoBehaviour
         if (festival == MModUITheme.IsSpringFestival) return;
 
         // Rebuilding the canvas must not interrupt a choice or input in progress.
-        if (_modeSelection && _modeSelection.IsOpen) return;
+        if (_shortcutGuide || _modeSelection && _modeSelection.IsOpen) return;
         var selected = EventSystem.current?.currentSelectedGameObject;
         if (selected && selected.TryGetComponent<TMP_InputField>(out var input) && input.isFocused) return;
 
@@ -622,6 +617,16 @@ public class MModUI : MonoBehaviour
     {
         showUI = true;
         if (_components?.MainPanel) StartCoroutine(AnimatePanel(_components.MainPanel, true));
+        if (!_shortcutGuide && SharedHomeEntry.MainMenuSceneActive)
+            _shortcutGuide = PanelShortcutGuide.Begin(this, _canvas.transform,
+                TransportMode == NetworkTransportMode.SteamP2P ? _components.SteamShortcut : _components.DirectShortcut);
+    }
+
+    internal void ToggleConnectionPanel()
+    {
+        showUI = !showUI;
+        if (_components?.MainPanel) StartCoroutine(AnimatePanel(_components.MainPanel, showUI));
+        if (_shortcutGuide) _shortcutGuide.OnToggle(showUI);
     }
 
     internal void OnChooseCoopMode() => _modeSelection?.Show();
@@ -3325,7 +3330,7 @@ public class MModUI : MonoBehaviour
         var steamStatusSpacerLayout = steamStatusSpacer.AddComponent<LayoutElement>();
         steamStatusSpacerLayout.flexibleWidth = 1;
 
-        CreateText("Hint", steamStatusBar.transform, CoopLocalization.Get("ui.hint.toggleUI", "="), 12, ModernColors.TextTertiary, TextAlignmentOptions.Right);
+        components.SteamShortcut = PanelShortcutHint.Create(this, steamStatusBar.transform);
     }
 
     // 创建Steam控制面板（右侧）

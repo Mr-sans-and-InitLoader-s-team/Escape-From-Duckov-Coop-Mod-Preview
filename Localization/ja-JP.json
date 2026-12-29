@@ -805,6 +805,30 @@
       "value": "AI体力倍率（最大2.5倍、人数で難易度補正）"
     },
     {
+      "key": "ui.guide.shortcut",
+      "value": "協力プレイのショートカット"
+    },
+    {
+      "key": "ui.guide.skip",
+      "value": "スキップ"
+    },
+    {
+      "key": "ui.guide.hide",
+      "value": "協力パネルを隠す"
+    },
+    {
+      "key": "ui.guide.try",
+      "value": "キーボードの {0} キーを押すか、下のボタンをクリックします。"
+    },
+    {
+      "key": "ui.guide.show",
+      "value": "協力パネルを開く"
+    },
+    {
+      "key": "ui.guide.again",
+      "value": "もう一度 {0} キーを押します。ゲーム中でも使えます。"
+    },
+    {
       "key": "ui.hint.toggleUI",
       "value": "{0} 表示/非表示"
     },

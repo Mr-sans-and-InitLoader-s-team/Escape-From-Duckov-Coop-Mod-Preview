@@ -40,6 +40,7 @@ public class MModUIComponents
     // 文本组件
     public TMP_Text StatusText;
     public TMP_Text SteamStatusText;  // Steam模式专用状态文本
+    internal RectTransform DirectShortcut, SteamShortcut;
     public TMP_Text ServerPortText;
     public TMP_Text ConnectionCountText;
     public TMP_Text LatencyText;

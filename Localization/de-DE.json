@@ -805,6 +805,30 @@
       "value": "KI-Lebensmultiplikator (max. 2,5×; zusätzliche Spieler geben einen Schwierigkeitsbonus)"
     },
     {
+      "key": "ui.guide.shortcut",
+      "value": "Koop-Tastenkürzel"
+    },
+    {
+      "key": "ui.guide.skip",
+      "value": "Überspringen"
+    },
+    {
+      "key": "ui.guide.hide",
+      "value": "Koop-Fenster ausblenden"
+    },
+    {
+      "key": "ui.guide.try",
+      "value": "Drücke {0} oder klicke unten auf die markierte Taste."
+    },
+    {
+      "key": "ui.guide.show",
+      "value": "Koop-Fenster einblenden"
+    },
+    {
+      "key": "ui.guide.again",
+      "value": "Drücke erneut {0}. Das geht auch im Spiel."
+    },
+    {
       "key": "ui.hint.toggleUI",
       "value": "{0} zum Ein-/Ausblenden"
     },

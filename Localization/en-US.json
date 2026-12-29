@@ -177,6 +177,10 @@
       "value": "Connection Lost"
     },
     {
+      "key": "net.raidItemsRecovered",
+      "value": "Restored the items saved before your last co-op session was interrupted."
+    },
+    {
       "key": "net.networkError",
       "value": "Network error: {0} from {1}"
     },

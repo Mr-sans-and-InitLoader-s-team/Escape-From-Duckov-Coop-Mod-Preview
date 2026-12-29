@@ -254,7 +254,7 @@ internal static class SharedHomeLoadouts
     internal static void PeerDisconnected(NetPeer peer)
     {
         Players.Remove(peer);
-        LastReports.Remove(peer);
+        if (LastReports.Remove(peer)) SharedHome.SaveOnNextTick();
         NewPlayers.Remove(peer);
     }
     internal static void ReloadDeaths()

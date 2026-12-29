@@ -177,6 +177,10 @@
       "value": "连接断开"
     },
     {
+      "key": "net.raidItemsRecovered",
+      "value": "已恢复上次联机中断前保存的随身物品。"
+    },
+    {
       "key": "net.networkError",
       "value": "网络错误: {0} 来自 {1}"
     },

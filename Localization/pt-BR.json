@@ -177,6 +177,10 @@
       "value": "Conexão perdida"
     },
     {
+      "key": "net.raidItemsRecovered",
+      "value": "Os itens salvos antes da interrupção da sua última sessão cooperativa foram restaurados."
+    },
+    {
       "key": "net.networkError",
       "value": "Erro de rede: {0} de {1}"
     },

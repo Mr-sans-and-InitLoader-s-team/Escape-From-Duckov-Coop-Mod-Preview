@@ -121,6 +121,11 @@ public static class SharedHome
         _savePending = true;
         _nextSave = _nextUpdate = 0f;
     }
+    internal static void SaveOnNextTick()
+    {
+        // Finish disconnect/escrow callbacks before persisting the last confirmed loadout.
+        if (Active && NetService.Instance.IsServer) _nextSave = 0;
+    }
     public static void Tick()
     {
         SharedHomeCompatibility.Tick();

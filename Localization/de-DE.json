@@ -177,6 +177,10 @@
       "value": "Verbindung verloren"
     },
     {
+      "key": "net.raidItemsRecovered",
+      "value": "Die Gegenstände, die vor dem Abbruch deiner letzten Koop-Partie gespeichert wurden, sind wiederhergestellt."
+    },
+    {
       "key": "net.networkError",
       "value": "Netzwerkfehler: {0} ({1})"
     },

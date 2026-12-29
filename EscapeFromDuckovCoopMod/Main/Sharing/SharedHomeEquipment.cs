@@ -12,11 +12,11 @@ internal static class SharedHomeEquipment
         if (root == null || !target) throw new InvalidOperationException("Shared character equipment is unavailable");
         var entries = data.entries.ToDictionary(e => e.instanceID);
         var incoming = new List<(Item Item, string Slot, int Position)>();
+        var visited = new HashSet<int> { root.instanceID };
         var attached = false;
         ItemTreeData Subtree(int id)
         {
             var tree = new ItemTreeData { rootInstanceID = id };
-            var visited = new HashSet<int>();
             void Add(int next)
             {
                 if (!visited.Add(next)) throw new InvalidOperationException("Shared item tree contains a cycle or duplicate");
@@ -32,6 +32,7 @@ internal static class SharedHomeEquipment
         {
             foreach (var slot in root.slotContents)
             {
+                if (string.IsNullOrEmpty(slot.slot)) throw new InvalidOperationException("Missing shared equipment slot key");
                 var item = await ItemTreeData.InstantiateAsync(Subtree(slot.instanceID));
                 if (!item) throw new InvalidOperationException("Unable to restore shared equipment");
                 incoming.Add((item, slot.slot, -1));
@@ -46,46 +47,81 @@ internal static class SharedHomeEquipment
             if (!target || !current()) return;
             SharedHome.Apply(() =>
             {
-                foreach (var entry in incoming.Where(e => e.Slot != null))
-                {
-                    var slot = target.Slots?.GetSlot(entry.Slot);
-                    if (slot == null)
-                    {
-                        if (!target.Slots) target.CreateSlotsComponent();
-                        slot = new Slot(entry.Slot);
-                        target.Slots.Add(slot);
-                    }
-                    if (!slot.CanPlug(entry.Item)) throw new InvalidOperationException("Shared equipment slot is incompatible: " + entry.Slot);
-                }
                 var inv = target.Inventory;
-                var added = pendingItems?.DetachAdded(target);
+                var main = CharacterMainControl.Main;
+                var held = main?.CurrentHoldItemAgent?.Item;
+                if (!target.Slots) target.CreateSlotsComponent();
+                var stackCopies = pendingItems == null ? null : new List<(Item Source, Item Copy)>();
+                var added = pendingItems?.DetachAdded(target, stackCopies);
+                var oldSlots = target.Slots.Where(s => s.Content).Select(s => (Slot: s, Item: s.Content)).ToList();
+                var oldBag = inv.Content.ToArray();
+                var capacity = inv.Capacity;
+                var wasLoading = inv.Loading;
+                var newSlots = new List<Slot>();
+                var unequipped = new List<(Item Item, string Slot)>();
                 inv.Loading = true;
                 try
                 {
-                    CharacterMainControl.Main?.ChangeHoldItem(null);
-                    // Keep the live character root and its native stat providers.
-                    // Only the owned equipment and inventory are replaced.
-                    foreach (var slot in target.Slots)
-                    {
-                        var old = slot.Unplug();
-                        if (old) old.DestroyTree();
-                    }
-                    inv.DestroyAllContent();
-                    var required = incoming.Where(e => e.Slot == null).Select(e => e.Position + 1).DefaultIfEmpty(0).Max();
-                    inv.SetCapacity(Math.Max(inv.Capacity, required));
+                    main?.ChangeHoldItem(null);
+                    // Native unique-slot checks must see the incoming loadout, never the outgoing totems.
+                    foreach (var old in oldSlots) old.Slot.Unplug();
+                    foreach (var old in oldBag) if (old) old.Detach();
+
+                    var required = root.inventory.Select(e => e.position + 1).DefaultIfEmpty(0).Max();
+                    inv.SetCapacity(Math.Max(capacity, required));
                     foreach (var entry in incoming)
                     {
-                        var success = entry.Slot == null ? inv.AddAt(entry.Item, entry.Position) : target.Slots.GetSlot(entry.Slot).Plug(entry.Item, out _);
-                        if (!success) throw new InvalidOperationException("Failed to attach shared equipment");
+                        if (entry.Slot == null)
+                        {
+                            if (inv.GetItemAt(entry.Position) || !inv.AddAt(entry.Item, entry.Position))
+                                throw new InvalidOperationException("Failed to restore shared inventory position " + entry.Position);
+                            continue;
+                        }
+                        var slot = target.Slots.GetSlot(entry.Slot);
+                        if (slot == null)
+                        {
+                            slot = new Slot(entry.Slot);
+                            target.Slots.Add(slot);
+                            newSlots.Add(slot);
+                        }
+                        if (slot.Content || !slot.CanPlug(entry.Item) || !slot.Plug(entry.Item, out _))
+                            unequipped.Add((entry.Item, entry.Slot));
+                    }
+                    // Reserve saved bag positions first. A backpack change can affect the next capacity update.
+                    foreach (var entry in unequipped)
+                    {
+                        var limit = main && main.CharacterItem == target ? Mathf.RoundToInt(main.InventoryCapacity) : inv.Capacity;
+                        if (limit > inv.Capacity) inv.SetCapacity(limit);
+                        var position = inv.GetFirstEmptyPosition();
+                        if (position < 0 || position >= limit || !inv.AddAt(entry.Item, position))
+                            throw new InvalidOperationException($"No free inventory space for incompatible slot {entry.Slot} (item {entry.Item.TypeID})");
+                        CoopSessionLog.Write("SharedHome", $"Unequipped {entry.Slot}, item {entry.Item.TypeID} placed at inventory {position}");
                     }
                     inv.lockedIndexes.Clear();
                     if (root.inventorySortLocks != null) inv.lockedIndexes.AddRange(root.inventorySortLocks);
                     attached = true;
+                    foreach (var old in oldSlots) old.Item.DestroyTree();
+                    foreach (var old in oldBag) if (old) old.DestroyTree();
+                }
+                catch when (!attached)
+                {
+                    // Restoring the original stack also restores the units gained while waiting.
+                    if (stackCopies != null)
+                        foreach (var (source, copy) in stackCopies)
+                            if (source && !source.IsBeingDestroyed && added.Remove(copy)) copy.DestroyTree();
+                    foreach (var entry in incoming) if (entry.Item) entry.Item.Detach();
+                    foreach (var slot in newSlots) target.Slots.Remove(slot);
+                    inv.SetCapacity(capacity);
+                    foreach (var old in oldSlots) if (!old.Slot.Content) old.Slot.Plug(old.Item, out _);
+                    for (var i = 0; i < oldBag.Length; i++)
+                        if (oldBag[i] && !oldBag[i].InInventory) inv.AddAt(oldBag[i], i);
+                    if (held) main.ChangeHoldItem(held);
+                    throw;
                 }
                 finally
                 {
                     try { if (added != null) SharedHomePendingItems.Restore(added, inv); }
-                    finally { inv.Loading = false; }
+                    finally { inv.Loading = wasLoading; }
                 }
             });
         }

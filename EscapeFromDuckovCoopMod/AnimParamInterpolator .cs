@@ -54,6 +54,8 @@ public class AnimParamInterpolator : MonoBehaviour
     private float vSpeed, vDirX, vDirY;
     private int lastVehicleType;
     private double tVehicle;
+    private bool _distantIdle;
+    private double _fullRateUntil, _nextIdleUpdate;
 
     //sans这个类你就不用看你了，你不会的
     private void Awake()
@@ -92,6 +94,12 @@ public class AnimParamInterpolator : MonoBehaviour
     private void LateUpdate()
     {
         if (!anim || _buf.Count == 0) return;
+        var now = Time.unscaledTimeAsDouble;
+        if (_distantIdle && AdaptiveDetail.Radius > 0f && now >= _fullRateUntil)
+        {
+            if (now < _nextIdleUpdate) return;
+            _nextIdleUpdate = now + .1;
+        }
         if(LevelManager.Instance == null || MultiSceneCore.Instance == null) return;
         var serverLoading = NetService.Instance.IsServer && SceneNet.Instance.IsServerLoadInProgress();
         if (serverLoading)
@@ -144,8 +152,6 @@ public class AnimParamInterpolator : MonoBehaviour
         TrySetFloat(hMoveSpeed, curSpeed);
         TrySetFloat(hDirX, curDirX);
         TrySetFloat(hDirY, curDirY);
-
-        var now = Time.unscaledTimeAsDouble;
 
         var desiredHand = t01 < 0.5f ? a.hand : b.hand;
         if (desiredHand != lastHand && now - tHand >= minHoldTime)
@@ -223,6 +229,17 @@ public class AnimParamInterpolator : MonoBehaviour
                 pendingStateHash = -1;
             }
         }
+    }
+
+    internal void PushAI(AnimSample s, bool distant)
+    {
+        // Keep every sample and wake immediately for transitions. Position interpolation runs independently.
+        var last = _buf.Count > 0 ? _buf[_buf.Count - 1] : default;
+        _distantIdle = distant && _buf.Count > 0 && !s.dashing && !s.attack && s.vehicleType == 0 &&
+            s.speed == 0f && s.dirX == last.dirX && s.dirY == last.dirY && s.gunReady == last.gunReady &&
+            s.stateHash == last.stateHash && s.hand == last.hand && s.rightHandOut == last.rightHandOut;
+        if (!_distantIdle) _fullRateUntil = Time.unscaledTimeAsDouble + .5;
+        Push(s);
     }
 
     public void Push(AnimSample s, double when = -1)

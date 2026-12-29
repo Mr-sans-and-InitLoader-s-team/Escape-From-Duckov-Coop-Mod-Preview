@@ -906,7 +906,7 @@
     },
     {
       "key": "ui.settings.projectileSyncMaxDistance.desc",
-      "value": "発射地点がこの距離を超える場合、リモート弾丸を生成しません。上限500m、0で制限を無効化。"
+      "value": "通常弾は弾道との最短距離で表示を制限します。近くを通る弾は表示されます。上限は500 m、0で既定の120 mに戻ります。"
     },
     {
       "key": "ui.settings.teleporterSpawnTogether.desc",

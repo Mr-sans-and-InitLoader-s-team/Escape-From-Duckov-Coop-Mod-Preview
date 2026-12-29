@@ -906,7 +906,7 @@
     },
     {
       "key": "ui.settings.projectileSyncMaxDistance.desc",
-      "value": "발사 지점이 이 값보다 멀면 원격 탄환을 생성하지 않습니다. 최대 500m, 0으로 제한 해제."
+      "value": "일반 탄환은 탄도와의 최단 거리를 기준으로 표시합니다. 가까이 날아오는 탄환은 계속 표시합니다. 최대 500m이며 0을 입력하면 기본값인 120m로 돌아갑니다."
     },
     {
       "key": "ui.settings.teleporterSpawnTogether.desc",

@@ -231,7 +231,7 @@ namespace EscapeFromDuckovCoopMod
             currentTranslations["ui.status.connected"] = "Connected";
             currentTranslations["ui.server.listenPort"] = "Server Listening Port:";
             currentTranslations["ui.server.connections"] = "Current Connections:";
-            currentTranslations["ui.playerStatus.toggle"] = "Show Player Status Window (Toggle key: {0})";
+            currentTranslations["ui.playerStatus.toggle"] = "Player List";
             currentTranslations["ui.playerStatus.id"] = "ID:";
             currentTranslations["ui.playerStatus.name"] = "Name:";
             currentTranslations["ui.playerStatus.latency"] = "Latency:";

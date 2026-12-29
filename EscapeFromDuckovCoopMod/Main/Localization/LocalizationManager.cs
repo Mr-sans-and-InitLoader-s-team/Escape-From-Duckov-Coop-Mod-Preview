@@ -231,6 +231,13 @@ namespace EscapeFromDuckovCoopMod
             currentTranslations["ui.status.connected"] = "Connected";
             currentTranslations["ui.server.listenPort"] = "Server Listening Port:";
             currentTranslations["ui.server.connections"] = "Current Connections:";
+            currentTranslations["ui.hint.toggleUI"] = "{0} Show/Hide";
+            currentTranslations["ui.guide.shortcut"] = "Co-op shortcut";
+            currentTranslations["ui.guide.skip"] = "Skip";
+            currentTranslations["ui.guide.hide"] = "Hide the co-op panel";
+            currentTranslations["ui.guide.try"] = "Press {0} on your keyboard or click the highlighted button below.";
+            currentTranslations["ui.guide.show"] = "Reopen the co-op panel";
+            currentTranslations["ui.guide.again"] = "Press {0} again. This shortcut also works in game.";
             currentTranslations["ui.backups.title"] = "Save backups";
             currentTranslations["ui.backups.slot"] = "Slot {0}";
             currentTranslations["ui.backups.current"] = "Current slot {0}";

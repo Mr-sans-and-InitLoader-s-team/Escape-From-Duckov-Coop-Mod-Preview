@@ -805,6 +805,30 @@
       "value": "AI health multiplier (cap 2.5x; extra players add per-difficulty bonus)"
     },
     {
+      "key": "ui.guide.shortcut",
+      "value": "Co-op shortcut"
+    },
+    {
+      "key": "ui.guide.skip",
+      "value": "Skip"
+    },
+    {
+      "key": "ui.guide.hide",
+      "value": "Hide the co-op panel"
+    },
+    {
+      "key": "ui.guide.try",
+      "value": "Press {0} on your keyboard or click the highlighted button below."
+    },
+    {
+      "key": "ui.guide.show",
+      "value": "Reopen the co-op panel"
+    },
+    {
+      "key": "ui.guide.again",
+      "value": "Press {0} again. This shortcut also works in game."
+    },
+    {
       "key": "ui.hint.toggleUI",
       "value": "{0} Show/Hide"
     },

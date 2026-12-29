@@ -805,6 +805,30 @@
       "value": "Multiplicador de vida do AI (máx. 2,5x; jogadores extras somam bônus por dificuldade)"
     },
     {
+      "key": "ui.guide.shortcut",
+      "value": "Atalho do modo cooperativo"
+    },
+    {
+      "key": "ui.guide.skip",
+      "value": "Pular"
+    },
+    {
+      "key": "ui.guide.hide",
+      "value": "Ocultar o painel"
+    },
+    {
+      "key": "ui.guide.try",
+      "value": "Pressione {0} ou clique no botão em destaque abaixo."
+    },
+    {
+      "key": "ui.guide.show",
+      "value": "Reabrir o painel"
+    },
+    {
+      "key": "ui.guide.again",
+      "value": "Pressione {0} de novo. O atalho também funciona no jogo."
+    },
+    {
       "key": "ui.hint.toggleUI",
       "value": "{0} Mostrar/Ocultar"
     },

@@ -199,7 +199,7 @@ public class MModUILayoutBuilder
         var lanStatusSpacerLayout = lanStatusSpacer.AddComponent<LayoutElement>();
         lanStatusSpacerLayout.flexibleWidth = 1;
 
-        _ui.CreateText("Hint", lanStatusBar.transform, CoopLocalization.Get("ui.hint.toggleUI", "="), 12, MModUI.ModernColors.TextTertiary, TextAlignmentOptions.Right);
+        _components.DirectShortcut = PanelShortcutHint.Create(_ui, lanStatusBar.transform);
     }
 
     /// <summary>

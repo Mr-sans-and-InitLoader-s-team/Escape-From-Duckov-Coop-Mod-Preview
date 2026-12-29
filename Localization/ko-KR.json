@@ -85,6 +85,154 @@
       "value": "현재 연결 수:"
     },
     {
+      "key": "ui.backups.title",
+      "value": "저장 백업"
+    },
+    {
+      "key": "ui.backups.slot",
+      "value": "슬롯 {0}"
+    },
+    {
+      "key": "ui.backups.current",
+      "value": "현재 슬롯 {0}"
+    },
+    {
+      "key": "ui.backups.regular",
+      "value": "협동 백업"
+    },
+    {
+      "key": "ui.backups.raid",
+      "value": "출격 전"
+    },
+    {
+      "key": "ui.backups.restore",
+      "value": "백업 복원"
+    },
+    {
+      "key": "ui.backups.noBackups",
+      "value": "이 슬롯에 해당 유형의 백업이 없습니다."
+    },
+    {
+      "key": "ui.backups.latest",
+      "value": "최신"
+    },
+    {
+      "key": "ui.backups.invalid",
+      "value": "백업을 읽을 수 없습니다. 다른 백업을 선택하세요."
+    },
+    {
+      "key": "ui.backups.offline",
+      "value": "미리 보기 전용입니다. 연결을 끊고 메인 메뉴로 돌아가면 복원할 수 있습니다."
+    },
+    {
+      "key": "ui.backups.incomplete",
+      "value": "캐릭터 또는 창고 데이터가 없어 미리 보기만 가능합니다."
+    },
+    {
+      "key": "ui.backups.hint",
+      "value": "미리 보기는 저장 내용을 변경하지 않습니다. 복원할 슬롯을 선택할 수 있습니다."
+    },
+    {
+      "key": "ui.backups.error",
+      "value": "작업을 완료하지 못했습니다. 저장 파일이나 협동 로그를 확인하세요."
+    },
+    {
+      "key": "ui.backups.level",
+      "value": "레벨"
+    },
+    {
+      "key": "ui.backups.day",
+      "value": "일수"
+    },
+    {
+      "key": "ui.backups.time",
+      "value": "플레이 시간"
+    },
+    {
+      "key": "ui.backups.quests",
+      "value": "완료한 퀘스트"
+    },
+    {
+      "key": "ui.backups.money",
+      "value": "예금"
+    },
+    {
+      "key": "ui.backups.storage",
+      "value": "창고"
+    },
+    {
+      "key": "ui.backups.gear",
+      "value": "장비"
+    },
+    {
+      "key": "ui.backups.bag",
+      "value": "가방"
+    },
+    {
+      "key": "ui.backups.safe",
+      "value": "금고"
+    },
+    {
+      "key": "ui.backups.search",
+      "value": "아이템 이름 또는 ID 검색"
+    },
+    {
+      "key": "ui.backups.durability",
+      "value": "내구도 {0}"
+    },
+    {
+      "key": "ui.backups.missing",
+      "value": "이 항목의 데이터가 없습니다."
+    },
+    {
+      "key": "ui.backups.empty",
+      "value": "아이템이 없습니다."
+    },
+    {
+      "key": "ui.backups.noMatches",
+      "value": "검색 결과가 없습니다."
+    },
+    {
+      "key": "ui.backups.choose",
+      "value": "복원할 슬롯 선택"
+    },
+    {
+      "key": "ui.backups.source",
+      "value": "원본 슬롯 {0}   ·   {1}"
+    },
+    {
+      "key": "ui.backups.cancel",
+      "value": "취소"
+    },
+    {
+      "key": "ui.backups.confirm",
+      "value": "슬롯 {0}에 복원"
+    },
+    {
+      "key": "ui.backups.vacant",
+      "value": "빈 슬롯"
+    },
+    {
+      "key": "ui.backups.create",
+      "value": "빈 슬롯 {0}에 복원하고 ‘계속하기’에서 이 저장 파일을 불러옵니다."
+    },
+    {
+      "key": "ui.backups.overwrite",
+      "value": "슬롯 {0}을 덮어쓰고 ‘계속하기’의 대상으로 설정합니다. 이전 저장 파일은 해당 슬롯의 협동 백업에 보관되며 최대 5개까지 유지됩니다."
+    },
+    {
+      "key": "ui.backups.changed",
+      "value": "저장 파일, 백업 또는 연결 상태가 변경되었습니다. 다시 선택하고 확인하세요."
+    },
+    {
+      "key": "ui.backups.success",
+      "value": "슬롯 {0}에 복원했습니다. 창을 닫고 ‘계속하기’를 선택하세요."
+    },
+    {
+      "key": "ui.backups.missingItems",
+      "value": "알 수 없는 아이템이 있습니다. 불러오기 전에 기존 아이템 모드를 활성화하세요."
+    },
+    {
       "key": "ui.playerStatus.toggle",
       "value": "플레이어 목록"
     },

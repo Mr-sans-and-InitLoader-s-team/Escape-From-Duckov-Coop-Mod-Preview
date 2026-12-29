@@ -85,6 +85,154 @@
       "value": "Conexões atuais:"
     },
     {
+      "key": "ui.backups.title",
+      "value": "Backups"
+    },
+    {
+      "key": "ui.backups.slot",
+      "value": "Espaço {0}"
+    },
+    {
+      "key": "ui.backups.current",
+      "value": "Espaço atual {0}"
+    },
+    {
+      "key": "ui.backups.regular",
+      "value": "Cooperativo"
+    },
+    {
+      "key": "ui.backups.raid",
+      "value": "Pré-missão"
+    },
+    {
+      "key": "ui.backups.restore",
+      "value": "Restaurar backup"
+    },
+    {
+      "key": "ui.backups.noBackups",
+      "value": "Nenhum backup deste tipo neste espaço."
+    },
+    {
+      "key": "ui.backups.latest",
+      "value": "Mais recente"
+    },
+    {
+      "key": "ui.backups.invalid",
+      "value": "Não foi possível ler este backup. Escolha outro."
+    },
+    {
+      "key": "ui.backups.offline",
+      "value": "Apenas visualização. Desconecte-se e volte ao menu principal para restaurar."
+    },
+    {
+      "key": "ui.backups.incomplete",
+      "value": "Faltam dados do personagem ou do depósito. Apenas visualização."
+    },
+    {
+      "key": "ui.backups.hint",
+      "value": "A prévia preserva seus dados. Escolha o destino ao restaurar."
+    },
+    {
+      "key": "ui.backups.error",
+      "value": "Não foi possível concluir. Verifique os arquivos salvos ou o registro do cooperativo."
+    },
+    {
+      "key": "ui.backups.level",
+      "value": "Nível"
+    },
+    {
+      "key": "ui.backups.day",
+      "value": "Dias"
+    },
+    {
+      "key": "ui.backups.time",
+      "value": "Tempo de jogo"
+    },
+    {
+      "key": "ui.backups.quests",
+      "value": "Missões feitas"
+    },
+    {
+      "key": "ui.backups.money",
+      "value": "Saldo"
+    },
+    {
+      "key": "ui.backups.storage",
+      "value": "Depósito"
+    },
+    {
+      "key": "ui.backups.gear",
+      "value": "Equipamento"
+    },
+    {
+      "key": "ui.backups.bag",
+      "value": "Mochila"
+    },
+    {
+      "key": "ui.backups.safe",
+      "value": "Cofre"
+    },
+    {
+      "key": "ui.backups.search",
+      "value": "Buscar por nome ou ID"
+    },
+    {
+      "key": "ui.backups.durability",
+      "value": "Durabilidade {0}"
+    },
+    {
+      "key": "ui.backups.missing",
+      "value": "Este backup não contém dados desta seção."
+    },
+    {
+      "key": "ui.backups.empty",
+      "value": "Nenhum item aqui."
+    },
+    {
+      "key": "ui.backups.noMatches",
+      "value": "Nenhum item encontrado."
+    },
+    {
+      "key": "ui.backups.choose",
+      "value": "Escolha o destino da restauração"
+    },
+    {
+      "key": "ui.backups.source",
+      "value": "Backup do espaço {0}   ·   {1}"
+    },
+    {
+      "key": "ui.backups.cancel",
+      "value": "Cancelar"
+    },
+    {
+      "key": "ui.backups.confirm",
+      "value": "Restaurar no espaço {0}"
+    },
+    {
+      "key": "ui.backups.vacant",
+      "value": "Espaço vazio"
+    },
+    {
+      "key": "ui.backups.create",
+      "value": "Este backup será salvo no espaço vazio {0} e usado ao selecionar Continuar."
+    },
+    {
+      "key": "ui.backups.overwrite",
+      "value": "O espaço {0} será substituído e usado ao selecionar Continuar. O arquivo anterior ficará entre os backups cooperativos desse espaço. São guardadas até cinco cópias."
+    },
+    {
+      "key": "ui.backups.changed",
+      "value": "O arquivo, o backup ou a sessão mudou. Selecione e confirme novamente."
+    },
+    {
+      "key": "ui.backups.success",
+      "value": "Restaurado no espaço {0}. Feche a janela e selecione Continuar."
+    },
+    {
+      "key": "ui.backups.missingItems",
+      "value": "Há itens desconhecidos. Ative os mods de itens originais antes de carregar."
+    },
+    {
       "key": "ui.playerStatus.toggle",
       "value": "Lista de jogadores"
     },

@@ -85,6 +85,154 @@
       "value": "当前连接数:"
     },
     {
+      "key": "ui.backups.title",
+      "value": "存档备份"
+    },
+    {
+      "key": "ui.backups.slot",
+      "value": "存档 {0}"
+    },
+    {
+      "key": "ui.backups.current",
+      "value": "当前存档 {0}"
+    },
+    {
+      "key": "ui.backups.regular",
+      "value": "联机备份"
+    },
+    {
+      "key": "ui.backups.raid",
+      "value": "出击前"
+    },
+    {
+      "key": "ui.backups.restore",
+      "value": "恢复此备份"
+    },
+    {
+      "key": "ui.backups.noBackups",
+      "value": "此存档下暂无这类备份。"
+    },
+    {
+      "key": "ui.backups.latest",
+      "value": "最新"
+    },
+    {
+      "key": "ui.backups.invalid",
+      "value": "无法读取这份备份，请选择其他备份。"
+    },
+    {
+      "key": "ui.backups.offline",
+      "value": "当前仅可预览。请先断开联机并返回主菜单，再恢复存档。"
+    },
+    {
+      "key": "ui.backups.incomplete",
+      "value": "备份缺少角色或仓库数据，仅供预览。"
+    },
+    {
+      "key": "ui.backups.hint",
+      "value": "预览不会修改存档。恢复时可以选择目标槽位。"
+    },
+    {
+      "key": "ui.backups.error",
+      "value": "操作未完成。请检查存档文件或查看联机日志。"
+    },
+    {
+      "key": "ui.backups.level",
+      "value": "等级"
+    },
+    {
+      "key": "ui.backups.day",
+      "value": "天数"
+    },
+    {
+      "key": "ui.backups.time",
+      "value": "游戏时长"
+    },
+    {
+      "key": "ui.backups.quests",
+      "value": "已完成任务"
+    },
+    {
+      "key": "ui.backups.money",
+      "value": "存款"
+    },
+    {
+      "key": "ui.backups.storage",
+      "value": "仓库"
+    },
+    {
+      "key": "ui.backups.gear",
+      "value": "装备"
+    },
+    {
+      "key": "ui.backups.bag",
+      "value": "背包"
+    },
+    {
+      "key": "ui.backups.safe",
+      "value": "保险箱"
+    },
+    {
+      "key": "ui.backups.search",
+      "value": "搜索物品名或 ID"
+    },
+    {
+      "key": "ui.backups.durability",
+      "value": "耐久 {0}"
+    },
+    {
+      "key": "ui.backups.missing",
+      "value": "此备份没有这部分数据。"
+    },
+    {
+      "key": "ui.backups.empty",
+      "value": "这里没有物品。"
+    },
+    {
+      "key": "ui.backups.noMatches",
+      "value": "没有找到匹配的物品。"
+    },
+    {
+      "key": "ui.backups.choose",
+      "value": "选择恢复到哪个存档"
+    },
+    {
+      "key": "ui.backups.source",
+      "value": "备份来自存档 {0}　·　{1}"
+    },
+    {
+      "key": "ui.backups.cancel",
+      "value": "取消"
+    },
+    {
+      "key": "ui.backups.confirm",
+      "value": "确认恢复到存档 {0}"
+    },
+    {
+      "key": "ui.backups.vacant",
+      "value": "空槽位"
+    },
+    {
+      "key": "ui.backups.create",
+      "value": "将把备份写入空槽位 {0}，并将其设为继续游戏的存档。"
+    },
+    {
+      "key": "ui.backups.overwrite",
+      "value": "将覆盖存档 {0}，并将其设为继续游戏的存档。原存档会先保留在该槽的联机备份中，最多保留 5 份。"
+    },
+    {
+      "key": "ui.backups.changed",
+      "value": "存档、备份或联机状态已变化。请重新选择并确认。"
+    },
+    {
+      "key": "ui.backups.success",
+      "value": "已恢复到存档 {0}。关闭窗口后选择“继续游戏”即可载入。"
+    },
+    {
+      "key": "ui.backups.missingItems",
+      "value": "有物品无法识别。载入前请确认已启用原存档的物品模组。"
+    },
+    {
       "key": "ui.playerStatus.toggle",
       "value": "玩家列表"
     },

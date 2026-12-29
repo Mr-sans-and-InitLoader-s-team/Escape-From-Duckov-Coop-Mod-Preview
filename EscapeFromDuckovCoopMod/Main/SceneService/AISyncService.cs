@@ -228,6 +228,7 @@ public sealed partial class AISyncService
 
     public void Reset()
     {
+        AdaptiveDetail.Reset();
         AiQuestCredit.Reset();
         _serverSnapshotChunks.Clear();
         ResetNativeAreas();
@@ -814,7 +815,9 @@ public sealed partial class AISyncService
 
         _clientActivationOrder.Apply(message.Id, _clientActivationOrder.Receive(), false);
         _clientHealthOrder.TryApply(message.Id, _clientHealthOrder.Receive());
-        CoopSyncDatabase.AI.GetOrCreate(message.Id);
+        // Distant peers get the despawn without the observers' health update.
+        var entry = CoopSyncDatabase.AI.GetOrCreate(message.Id);
+        if (message.Status == AIStatus.Dead) entry.CurrentHealth = 0f;
         Client_DestroyReplica(message.Id, message.Status);
     }
 
@@ -4054,7 +4057,13 @@ public sealed partial class AISyncService
                     if (sample.t <= 0d)
                         sample.t = Time.unscaledTimeAsDouble;
                     if (hasNewState)
-                        _animInterp.Push(sample);
+                    {
+                        var radius = AdaptiveDetail.Radius;
+                        var distant = radius > 0f && !_isVehicle && entry.Team != Teams.player &&
+                            entry.LastKnownVelocity.sqrMagnitude < .0001f && Character.characterPreset &&
+                            !Character.characterPreset.isBoss && !_service.IsClientEntryInRange(entry, radius);
+                        _animInterp.PushAI(sample, distant);
+                    }
                 }
             }
 

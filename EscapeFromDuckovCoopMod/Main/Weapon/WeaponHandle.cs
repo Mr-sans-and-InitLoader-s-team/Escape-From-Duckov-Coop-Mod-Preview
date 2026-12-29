@@ -56,21 +56,18 @@ public class WeaponHandle
         if (!IsServer || !networkStarted)
             return;
 
-        if (!ShouldBroadcastFireEvent(in evt))
-            return;
-
         var maxDistance = CoopAISettings.ActiveGeneral.ProjectileSyncMaxDistance;
         var svc = Service;
         var manager = svc?.netManager;
         var statuses = playerStatuses;
 
-        if (maxDistance <= 0f || svc == null || manager == null || statuses == null)
+        if (manager == null || statuses == null)
         {
             CoopTool.SendRpc(in evt, excludePeer);
             return;
         }
 
-        var sqrLimit = maxDistance * maxDistance;
+        bool? ordinaryAllowed = null;
         var peers = manager.ConnectedPeerList;
 
         for (var i = 0; i < peers.Count; i++)
@@ -81,8 +78,9 @@ public class WeaponHandle
             var status = statuses.GetValueOrDefault(peer);
             if (status != null && status.IsInGame)
             {
-                var sqrDistance = (status.Position - evt.MuzzlePosition).sqrMagnitude;
-                if (sqrDistance > sqrLimit)
+                var observer = AIObservationAnchor.PeerPosition(peer, status);
+                var detail = ProjectileVisibility.ForObserver(in evt, observer, maxDistance);
+                if (detail == ShotDetail.Hidden || detail == ShotDetail.Normal && !(ordinaryAllowed ??= ShouldBroadcastFireEvent()))
                     continue;
             }
 
@@ -90,14 +88,16 @@ public class WeaponHandle
         }
     }
 
-    private bool ShouldBroadcastFireEvent(in WeaponFireEventRpc evt)
+    private ShotDetail LocalDetail(in WeaponFireEventRpc shot)
     {
-        if (!evt.IsFake)
-            return true;
+        var main = CharacterMainControl.Main;
+        if (!main) return ShotDetail.Priority;
+        var observer = AIObservationAnchor.LocalPosition(main.transform.position);
+        return ProjectileVisibility.ForObserver(in shot, observer, CoopAISettings.ActiveGeneral.ProjectileSyncMaxDistance, true);
+    }
 
-        if (evt.HasPayload && (evt.Payload.explosionRange > 0f || evt.Payload.explosionDamage > 0f))
-            return true;
-
+    private bool ShouldBroadcastFireEvent()
+    {
         var frame = Time.frameCount;
         if (_fireBroadcastFrame != frame)
         {
@@ -294,8 +294,8 @@ public class WeaponHandle
     }
 
     private void SpawnVisualProjectile(string shooterId, int weaponType, Vector3 spawnPos, Vector3 dir, float speed,
-     float distance, bool isFake, ProjectileContext ctx, CharacterMainControl shooterCMC, ItemAgent_Gun overrideGun = null,
-     int aiId = 0, bool playFx = true)
+     float distance, bool isFake, ProjectileContext ctx, CharacterMainControl shooterCMC, ItemAgent_Gun overrideGun,
+        int aiId, bool playFx, ShotDetail detail)
     {
         var cacheKey = GetShooterCacheKey(shooterId, aiId);
 
@@ -373,7 +373,7 @@ public class WeaponHandle
         if (cacheKey != null && gun && localPlayer != null)
             localPlayer._gunCacheByShooter[cacheKey] = (gun, muzzleTf);
 
-        if (isFake && !ShouldSpawnFakeProjectile(ctx))
+        if (isFake && detail != ShotDetail.Priority && (detail == ShotDetail.Hidden || !ShouldSpawnFakeProjectile(ctx)))
         {
             if (playFx)
                 FxManager.PlayMuzzleFxAndShell(shooterId, weaponType, muzzleTf ? muzzleTf.position : spawnPos, dir, gun, muzzleTf, aiId);
@@ -473,14 +473,8 @@ public class WeaponHandle
         if (!networkStarted) return;
         if (NetService.Instance.IsSelfId(message.ShooterId)) return;
 
-        var maxSyncDistance = CoopAISettings.ActiveGeneral.ProjectileSyncMaxDistance;
-        if (maxSyncDistance > 0f && localPlayerStatus != null && localPlayerStatus.IsInGame)
-        {
-            var sqrLimit = maxSyncDistance * maxSyncDistance;
-            var sqrDistance = (message.MuzzlePosition - localPlayerStatus.Position).sqrMagnitude;
-            if (sqrDistance > sqrLimit)
-                return;
-        }
+        var detail = LocalDetail(in message);
+        if (detail == ShotDetail.Hidden && !message.PlayFx) return;
 
         var ctx = message.HasPayload ? message.Payload : new ProjectileContext();
         ctx = FillPayloadFallbacks(message.WeaponTypeId, ctx);
@@ -510,7 +504,7 @@ public class WeaponHandle
         EmitGunshotSound(controller, gun, message.MuzzlePosition, ctx.team);
 
         SpawnVisualProjectile(message.ShooterId, message.WeaponTypeId, message.MuzzlePosition, message.Direction.normalized,
-            message.Speed, message.Distance, message.IsFake, ctx, controller, gun, message.AiId, message.PlayFx);
+            message.Speed, message.Distance, message.IsFake, ctx, controller, gun, message.AiId, message.PlayFx, detail);
     }
 
     public void Server_HandleFireRequest(NetPeer sender, in WeaponFireRequestRpc message)
@@ -539,12 +533,12 @@ public class WeaponHandle
         else if (message.Team != 0)
             ctx.team = (Teams)message.Team;
 
+        var evt = message.ToEvent(true, ctx, (int)ctx.team);
         SpawnVisualProjectile(shooterId, message.WeaponTypeId, message.MuzzlePosition, message.Direction.normalized,
-            message.Speed, message.Distance, true, ctx, controller, gun, message.AiId, message.PlayFx);
+            message.Speed, message.Distance, true, ctx, controller, gun, message.AiId, message.PlayFx, LocalDetail(in evt));
 
         EmitGunshotSound(controller, gun, message.MuzzlePosition, ctx.team);
 
-        var evt = message.ToEvent(true, ctx, (int)ctx.team);
         BroadcastProjectileEvent(in evt, sender);
     }
 

@@ -906,7 +906,7 @@
     },
     {
       "key": "ui.settings.projectileSyncMaxDistance.desc",
-      "value": "当子弹发射点距离你超过此值时不再生成远程子弹。上限500米，填0可关闭限制。"
+      "value": "按弹道与你的最近距离筛选普通子弹，保留飞向你或擦身而过的子弹。上限 500 米，填 0 恢复默认的 120 米。"
     },
     {
       "key": "ui.settings.teleporterSpawnTogether.desc",

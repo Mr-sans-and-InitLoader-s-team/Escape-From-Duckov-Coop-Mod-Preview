@@ -906,7 +906,7 @@
     },
     {
       "key": "ui.settings.projectileSyncMaxDistance.desc",
-      "value": "Stop spawning remote projectiles when the firing point is farther than this. Max 500m; set 0 to disable."
+      "value": "Filters ordinary shots by the closest point on their path. Incoming shots stay visible. Max 500 m. Enter 0 to restore 120 m."
     },
     {
       "key": "ui.settings.teleporterSpawnTogether.desc",

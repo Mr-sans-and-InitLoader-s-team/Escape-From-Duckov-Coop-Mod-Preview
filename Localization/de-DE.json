@@ -906,7 +906,7 @@
     },
     {
       "key": "ui.settings.projectileSyncMaxDistance.desc",
-      "value": "Remote-Projektile nicht spawnen, wenn der Abschusspunkt weiter entfernt ist. Max. 500 m; 0 zum Deaktivieren."
+      "value": "Bei normalen Geschossen zählt der kürzeste Abstand zur Flugbahn. Geschosse, die dir nahe kommen, bleiben sichtbar. Max. 500 m. Mit 0 gelten wieder 120 m."
     },
     {
       "key": "ui.settings.teleporterSpawnTogether.desc",

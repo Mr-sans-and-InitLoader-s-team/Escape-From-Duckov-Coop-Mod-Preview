@@ -906,7 +906,7 @@
     },
     {
       "key": "ui.settings.projectileSyncMaxDistance.desc",
-      "value": "Não gerar projéteis remotos quando o ponto de disparo estiver além desse valor. Limite de 500 m; use 0 para desativar."
+      "value": "Filtra tiros comuns pela distância até o ponto mais próximo da trajetória. Tiros que passam perto continuam visíveis. Máximo de 500 m. Use 0 para voltar a 120 m."
     },
     {
       "key": "ui.settings.teleporterSpawnTogether.desc",

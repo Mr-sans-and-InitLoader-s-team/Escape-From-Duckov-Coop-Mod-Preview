@@ -195,6 +195,10 @@ public class ModBehaviourF : MonoBehaviour
 
         if (networkStarted)
         {
+            if (LevelManager.LevelInited && !SceneLoader.IsSceneLoading)
+                AdaptiveDetail.Sample(Time.unscaledDeltaTime);
+            else
+                AdaptiveDetail.Reset();
 
             SceneNet.Instance.TrySendSceneReadyOnce();
             if (!isinit2)

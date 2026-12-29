@@ -1,7 +1,6 @@
 using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using Saves;
 
 namespace EscapeFromDuckovCoopMod;
 
@@ -13,7 +12,7 @@ public static class SharedHome
     private static bool _remoteEnabled;
     private static bool _initialized;
     private static bool _dirty;
-    private static bool _playerDirty;
+    private static bool _savePending;
     private static float _nextUpdate;
     private static float _nextSave;
     private static readonly Dictionary<NetPeer, long> Requests = new();
@@ -63,7 +62,8 @@ public static class SharedHome
         _requestSerial = 0;
         _remoteEnabled = false;
         _hostEnabled = Enabled;
-        _playerDirty = false;
+        _savePending = false;
+        _nextSave = _nextUpdate = 0f;
         Requests.Clear();
         NeedsFull.Clear();
         SharedHomeTransfer.Reset();
@@ -97,15 +97,11 @@ public static class SharedHome
         SharedHomePerkClock.Reset();
         _remoteEnabled = false;
         SharedHomeStorage.Reset();
-        if (host)
-        {
-            SavesSystem.CollectSaveData();
-            SavesSystem.SaveFile(false);
-        }
+        if (host) CoopSessionSave.Commit("shared-stop", true);
         SharedHomeSave.Restore();
         _session = null;
         _dirty = false;
-        _playerDirty = false;
+        _savePending = false;
         Requests.Clear();
         NeedsFull.Clear();
         SharedHomeCompatibility.Reset();
@@ -114,11 +110,16 @@ public static class SharedHome
     }
     public static void MarkDirty()
     {
-        if (Active && NetService.Instance.IsServer) _dirty = true;
+        if (Active && NetService.Instance.IsServer) _dirty = _savePending = true;
     }
     internal static void MarkPlayerDirty()
     {
-        if (Active && NetService.Instance.IsServer) _playerDirty = true;
+        if (Active && NetService.Instance.IsServer) _savePending = true;
+    }
+    internal static void SaveAfterDisconnect()
+    {
+        _savePending = true;
+        _nextSave = _nextUpdate = 0f;
     }
     public static void Tick()
     {
@@ -144,28 +145,32 @@ public static class SharedHome
         SharedHomeStorage.Ensure();
         if (!NetService.Instance.IsServer || Time.unscaledTime < _nextUpdate) return;
         _nextUpdate = Time.unscaledTime + .25f;
-        // Personal reports update the host cache immediately and share the existing disk-save cadence.
-        if (!_dirty && (!_playerDirty || Time.unscaledTime < _nextSave)) return;
+        // Publishing a delta must not clear the pending disk write.
+        var due = _savePending && Time.unscaledTime >= _nextSave;
+        if ((!_dirty && !due) || !CoopSessionSave.CanCollect) return;
+        var collected = false;
+        if (due)
+        {
+            _nextSave = Time.unscaledTime + 5f;
+            collected = CoopSessionSave.Commit("checkpoint");
+            _savePending = !collected;
+        }
+        if (!_dirty) return;
         _dirty = false;
         if (NeedsFull.Count > 0)
         {
-            var full = new SharedHomeRpc { Kind = 1, Session = _session, Revision = ++_revision, Data = SharedHomeSave.Capture(true) };
+            var full = new SharedHomeRpc { Kind = 1, Session = _session, Revision = ++_revision, Data = SharedHomeSave.Capture(true, !collected) };
+            collected = true;
             foreach (var peer in NeedsFull)
                 if (peer.ConnectionState == ConnectionState.Connected) SharedHomeTransfer.Send(full, peer);
             NeedsFull.Clear();
         }
-        var data = SharedHomeSave.Capture();
+        var data = SharedHomeSave.Capture(collect: !collected);
         if (data != null)
         {
             var message = new SharedHomeRpc { Kind = 1, Session = _session, Revision = ++_revision, Data = data };
             foreach (var peer in NetService.Instance.netManager.ConnectedPeerList)
                 if (SharedHomeCompatibility.Allows(peer)) SharedHomeTransfer.Send(message, peer);
-        }
-        if (Time.unscaledTime >= _nextSave)
-        {
-            _nextSave = Time.unscaledTime + 5f;
-            SavesSystem.SaveFile(false);
-            _playerDirty = false;
         }
     }
     internal static void Apply(Action action)

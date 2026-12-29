@@ -40,7 +40,7 @@ internal static class SharedHomeStorage
     }
     internal static void Ensure()
     {
-        if (!SharedHome.Active || !PlayerStorage.Instance || PlayerStorage.Loading || !LootManager.Instance) return;
+        if (!SharedHome.Active || !PlayerStorage.Instance || !CoopSessionSave.StorageReady || !LootManager.Instance) return;
         if (SharedHome.Guest && !SharedHomeSave.OverlayActive) return;
         if (NetService.Instance.IsServer && !_recovered)
         {

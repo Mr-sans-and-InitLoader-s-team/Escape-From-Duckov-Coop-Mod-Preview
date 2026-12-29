@@ -86,7 +86,7 @@
     },
     {
       "key": "ui.playerStatus.toggle",
-      "value": "Показать окно статуса игроков (клавиша переключения: {0})"
+      "value": "Список игроков"
     },
     {
       "key": "ui.playerStatus.id",

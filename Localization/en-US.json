@@ -86,7 +86,7 @@
     },
     {
       "key": "ui.playerStatus.toggle",
-      "value": "Show Player Status Window (Toggle key: {0})"
+      "value": "Player List"
     },
     {
       "key": "ui.playerStatus.id",

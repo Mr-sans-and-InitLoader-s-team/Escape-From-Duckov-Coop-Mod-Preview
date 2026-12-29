@@ -86,7 +86,7 @@
     },
     {
       "key": "ui.playerStatus.toggle",
-      "value": "Mostrar janela de status do jogador (Tecla: {0})"
+      "value": "Lista de jogadores"
     },
     {
       "key": "ui.playerStatus.id",

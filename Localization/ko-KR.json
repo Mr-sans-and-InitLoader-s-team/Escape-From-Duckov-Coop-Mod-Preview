@@ -86,7 +86,7 @@
     },
     {
       "key": "ui.playerStatus.toggle",
-      "value": "플레이어 상태 창 표시 (토글 키: {0})"
+      "value": "플레이어 목록"
     },
     {
       "key": "ui.playerStatus.id",

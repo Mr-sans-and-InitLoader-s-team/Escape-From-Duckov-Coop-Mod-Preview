@@ -414,7 +414,7 @@ public class MModUILayoutBuilder
         _ui.CreateSectionHeader(actionsCard.transform, CoopLocalization.Get("ui.actions.quickActions"));
         var actions = _ui.CreateHorizontalGroup(actionsCard.transform, "Actions");
 
-        _ui.CreateModernButton("PlayerStatus", actions.transform, CoopLocalization.Get("ui.playerStatus.toggle", _ui.togglePlayerStatusKey), () =>
+        _ui.CreateModernButton("PlayerStatus", actions.transform, CoopLocalization.Get("ui.playerStatus.toggle"), () =>
         {
             _ui.showPlayerStatusWindow = !_ui.showPlayerStatusWindow;
             _ui.StartCoroutine(_ui.AnimatePanel(_components.PlayerStatusPanel, _ui.showPlayerStatusWindow));

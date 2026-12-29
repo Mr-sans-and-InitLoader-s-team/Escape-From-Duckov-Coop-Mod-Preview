@@ -26,7 +26,6 @@ public class ModUI : MonoBehaviour
 
     public bool showUI = true;
     public bool showPlayerStatusWindow;
-    public KeyCode toggleWindowKey = KeyCode.P;
 
     private readonly List<string> _hostList = new();
     private readonly HashSet<string> _hostSet = new();
@@ -588,7 +587,7 @@ public class ModUI : MonoBehaviour
         GUILayout.Label($"{CoopLocalization.Get("ui.status.label")} {displayStatus}");
 
         GUILayout.Space(10);
-        showPlayerStatusWindow = GUILayout.Toggle(showPlayerStatusWindow, CoopLocalization.Get("ui.playerStatus.toggle", toggleWindowKey));
+        showPlayerStatusWindow = GUILayout.Toggle(showPlayerStatusWindow, CoopLocalization.Get("ui.playerStatus.toggle"));
 
         if (GUILayout.Button(CoopLocalization.Get("ui.debug.printLootBoxes")))
         {

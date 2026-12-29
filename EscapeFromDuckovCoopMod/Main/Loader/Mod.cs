@@ -286,8 +286,6 @@ public class ModBehaviourF : MonoBehaviour
         LocalPlayerManager.Instance.UpdatePlayerStatuses();
         LocalPlayerManager.Instance.UpdateRemoteCharacters();
 
-        //if (Input.GetKeyDown(ModUI.Instance.toggleWindowKey)) ModUI.Instance.showPlayerStatusWindow = !ModUI.Instance.showPlayerStatusWindow;
-
         COOPManager.GrenadeM.ProcessPendingGrenades();
 
         // 投票期间按 J 切换准备

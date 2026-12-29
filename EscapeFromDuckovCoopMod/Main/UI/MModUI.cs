@@ -49,7 +49,6 @@ public class MModUI : MonoBehaviour
     public bool showUI = true;
     public bool showPlayerStatusWindow;
     public KeyCode toggleUIKey = KeyCode.Equals;  // = 键
-    public KeyCode togglePlayerStatusKey = KeyCode.P;
     public readonly KeyCode readyKey = KeyCode.J;
 
     private readonly List<(string sender, string content)> _chatHistory = new();
@@ -244,16 +243,6 @@ public class MModUI : MonoBehaviour
             if (_components?.MainPanel != null)
             {
                 StartCoroutine(AnimatePanel(_components.MainPanel, showUI));
-            }
-        }
-
-        // 切换玩家状态窗口
-        if (Input.GetKeyDown(togglePlayerStatusKey))
-        {
-            showPlayerStatusWindow = !showPlayerStatusWindow;
-            if (_components?.PlayerStatusPanel != null)
-            {
-                StartCoroutine(AnimatePanel(_components.PlayerStatusPanel, showPlayerStatusWindow));
             }
         }
 

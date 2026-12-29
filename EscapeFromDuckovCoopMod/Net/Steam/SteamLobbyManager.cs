@@ -243,6 +243,7 @@ namespace EscapeFromDuckovCoopMod
             {
                 Debug.Log($"[SteamLobby] 离开Lobby: {_currentLobbyId}");
                 SteamMatchmaking.LeaveLobby(_currentLobbyId);
+                if (_isHost && _lobbyMetadata.Remove(_currentLobbyId)) RefreshLobbyListCache();
                 _currentLobbyId = CSteamID.Nil;
                 _isHost = false;
                 _lobbyMembersCache.Clear();  // 清空成员缓存
@@ -324,6 +325,12 @@ namespace EscapeFromDuckovCoopMod
             if (bIOFailure || callback.m_eResult != EResult.k_EResultOK)
             {
                 Debug.LogError($"[SteamLobby] 创建Lobby失败: {callback.m_eResult}");
+                var service = NetService.Instance;
+                if (!IsInLobby && service && service.IsServer && service.TransportMode == NetworkTransportMode.SteamP2P)
+                {
+                    service.StopNetwork();
+                    service.status = CoopLocalization.Get("net.startFailed");
+                }
                 return;
             }
 
@@ -436,6 +443,7 @@ namespace EscapeFromDuckovCoopMod
                         return;
                     }
 
+                    if (!_lobbyMetadata.ContainsKey(_currentLobbyId)) CacheLobbySnapshot(_currentLobbyId);
                     Debug.Log("[SteamLobby] Lobby加入成功，自动连接到主机");
                     SteamLobbyHelper.TriggerMultiplayerConnect(hostId);
                 }
@@ -463,10 +471,16 @@ namespace EscapeFromDuckovCoopMod
                 EChatMemberStateChange.k_EChatMemberStateChangeKicked |
                 EChatMemberStateChange.k_EChatMemberStateChangeBanned)) != 0)
             {
-                var peers = NetService.Instance?.netManager?.ConnectedPeerList;
-                if (peers != null)
-                    foreach (var peer in peers)
-                        if (peer.SteamId == userId.m_SteamID) peer.Disconnect();
+                var network = NetService.Instance?.netManager;
+                if (network != null)
+                    foreach (var peer in network.ConnectedPeerList)
+                    {
+                        if (peer.SteamId != userId.m_SteamID) continue;
+                        // The lobby event may arrive before the socket close notification.
+                        if (!_isHost && stateChange == EChatMemberStateChange.k_EChatMemberStateChangeLeft)
+                            network.RoomClosedBy = peer;
+                        peer.Disconnect();
+                    }
             }
 
             switch (stateChange)

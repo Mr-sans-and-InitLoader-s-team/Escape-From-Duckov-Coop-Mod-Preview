@@ -240,6 +240,7 @@ public class NetService : MonoBehaviour, ICoopNetworkListener, IModNetworkServic
         CoopSessionLog.Write("Connection", $"Disconnected peer={peer.EndPoint} reason={disconnectInfo.Reason}");
         var returnToMenu = SharedHome.Guest;
         var disconnectedNetwork = netManager;
+        var roomClosed = !IsServer && peer == connectedPeer && disconnectedNetwork?.RoomClosedBy == peer;
         if (IsServer || connectedPeer == peer) RaidItemRecovery.Disconnected();
         SharedHomeCompatibility.PeerDisconnected(peer);
         SharedHomeTransfer.PeerDisconnected(peer);
@@ -264,10 +265,11 @@ public class NetService : MonoBehaviour, ICoopNetworkListener, IModNetworkServic
         if (!IsServer)
         {
             TeleporterSpawnEntry.Reset();
-            if (disconnectInfo.Reason == DisconnectReason.ConnectionRejected) ConnectionRecovery.Cancel();
+            if (roomClosed || disconnectInfo.Reason == DisconnectReason.ConnectionRejected) ConnectionRecovery.Cancel();
             else ConnectionRecovery.Begin(returnToMenu);
-            if (!returnToMenu) MModUI.Instance?.ShowDisconnectNotice(false);
-            status = CoopLocalization.Get("net.connectionLost");
+            status = CoopLocalization.Get(roomClosed ? "ui.room.closed" : "net.connectionLost");
+            if (roomClosed) TravelNotice.Show(returnToMenu ? CoopLocalization.Get("ui.room.returning") : status);
+            else if (!returnToMenu && !ConnectionRecovery.IsStopping) MModUI.Instance?.ShowDisconnectNotice(false);
             HomeVisit.Reset();
             BunkerVisibility.Reset();
             SharedHome.Reset();
@@ -319,10 +321,16 @@ public class NetService : MonoBehaviour, ICoopNetworkListener, IModNetworkServic
 
         ModNetworkApi.NotifyPeerDisconnected(peer);
 
-        if (returnToMenu) SharedHomeDisconnect.ReturnToMenu(this, disconnectedNetwork);
+        if (returnToMenu) SharedHomeDisconnect.ReturnToMenu(this, disconnectedNetwork, roomClosed);
+        else if (roomClosed) FinishRoomClose(disconnectedNetwork).Forget();
+    }
 
-
-
+    private async UniTaskVoid FinishRoomClose(NetManager disconnectedNetwork)
+    {
+        // Stop only after the transport has finished dispatching the disconnect callback.
+        await UniTask.NextFrame();
+        if (this && netManager == disconnectedNetwork && !IsServer && !isConnecting && connectedPeer == null)
+            StopNetwork();
     }
 
     public void OnNetworkError(IPEndPoint endPoint, SocketError socketError)
@@ -529,7 +537,11 @@ public class NetService : MonoBehaviour, ICoopNetworkListener, IModNetworkServic
         if (networkStarted && (IsServer || !SharedHome.Enabled)) StopNetwork();
     }
 
-    public void StopNetwork(bool leaveSteamLobby = true)
+    public void StopNetwork(bool leaveSteamLobby = true) => StopNetworkCore(leaveSteamLobby, false);
+
+    internal void LeaveRoom() => StopNetworkCore(true, true);
+
+    private void StopNetworkCore(bool leaveSteamLobby, bool intentional)
     {
         if (networkStarted) CoopSessionLog.Write("Connection", $"Stopping role={(IsServer ? "host" : "client")}");
         using var stopping = ConnectionRecovery.Stopping();
@@ -554,6 +566,7 @@ public class NetService : MonoBehaviour, ICoopNetworkListener, IModNetworkServic
         KazooSync.Reset();
         if (netManager != null && netManager.IsRunning)
         {
+            netManager.ClosingRoom = intentional && IsServer;
             netManager.Stop();
             Debug.Log(CoopLocalization.Get("net.networkStopped"));
         }
@@ -593,7 +606,7 @@ public class NetService : MonoBehaviour, ICoopNetworkListener, IModNetworkServic
         PerformanceDiagnostics.Instance.Reset();
 
         ItemAgent_Gun.OnMainCharacterShootEvent -= COOPManager.WeaponHandle.Host_OnMainCharacterShoot;
-        if (returnToMenu) SharedHomeDisconnect.ReturnToMenu(this, disconnectedNetwork);
+        if (returnToMenu) SharedHomeDisconnect.ReturnToMenu(this, disconnectedNetwork, intentional);
     }
 
     public void ConnectToHost(string ip, int port)

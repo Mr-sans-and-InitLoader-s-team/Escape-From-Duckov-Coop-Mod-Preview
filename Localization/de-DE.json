@@ -77,6 +77,94 @@
       "value": "Verbunden"
     },
     {
+      "key": "ui.room.members",
+      "value": "Spieler im Raum"
+    },
+    {
+      "key": "ui.room.hideHint",
+      "value": "Beim Ausblenden bleibst du verbunden."
+    },
+    {
+      "key": "ui.room.details",
+      "value": "Raumdetails"
+    },
+    {
+      "key": "ui.room.progress",
+      "value": "Spielstand"
+    },
+    {
+      "key": "ui.room.member",
+      "value": "Spieler"
+    },
+    {
+      "key": "ui.room.host",
+      "value": "Host"
+    },
+    {
+      "key": "ui.room.hostSave",
+      "value": "Gemeinsamer Spielstand des Hosts"
+    },
+    {
+      "key": "ui.room.closeHint",
+      "value": "Wenn du den Raum schließt, wird die Verbindung aller Gäste getrennt."
+    },
+    {
+      "key": "ui.room.sharedHint",
+      "value": "Beim Verlassen kehrst du mit deinem eigenen Spielstand zum Hauptmenü zurück."
+    },
+    {
+      "key": "ui.room.independentHint",
+      "value": "Du kannst mit diesem Spielstand alleine weiterspielen."
+    },
+    {
+      "key": "ui.room.close",
+      "value": "Raum schließen"
+    },
+    {
+      "key": "ui.room.cancelJoin",
+      "value": "Verbindung abbrechen"
+    },
+    {
+      "key": "ui.room.switchTitle",
+      "value": "Zu {0} wechseln?"
+    },
+    {
+      "key": "ui.room.closeWarning",
+      "value": "Der Raum wird geschlossen und alle Gäste werden getrennt. Du kannst alleine weiterspielen."
+    },
+    {
+      "key": "ui.room.cancelWarning",
+      "value": "Der Verbindungsversuch wird abgebrochen. Es erfolgt keine automatische Neuverbindung."
+    },
+    {
+      "key": "ui.room.sharedWarning",
+      "value": "Du verlässt den Raum und kehrst mit deinem eigenen Spielstand zum Hauptmenü zurück. Die anderen können weiterspielen."
+    },
+    {
+      "key": "ui.room.leaveWarning",
+      "value": "Du verlässt den Raum und spielst mit diesem Spielstand alleine weiter. Die anderen bleiben verbunden."
+    },
+    {
+      "key": "ui.room.switchWarning",
+      "value": "Der Wechsel trennt die aktuelle Verbindung."
+    },
+    {
+      "key": "ui.room.confirmSwitch",
+      "value": "Wechsel bestätigen"
+    },
+    {
+      "key": "ui.room.closed",
+      "value": "Raum geschlossen"
+    },
+    {
+      "key": "ui.room.cancelled",
+      "value": "Verbindung abgebrochen"
+    },
+    {
+      "key": "ui.room.returning",
+      "value": "Raum verlassen. Dein Spielstand wird wiederhergestellt und das Hauptmenü geladen."
+    },
+    {
       "key": "ui.server.listenPort",
       "value": "Server-Port:"
     },

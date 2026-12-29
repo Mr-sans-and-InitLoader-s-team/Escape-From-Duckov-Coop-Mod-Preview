@@ -25,6 +25,9 @@ public abstract class CoopNetworkManager
     public abstract NetStatistics Statistics { get; }
     public abstract bool Start(int port = 0);
     public abstract void Stop();
+    internal bool ClosingRoom { get; set; }
+    internal CoopPeer RoomClosedBy { get; set; }
+    internal const string RoomClosedReason = "Coop room closed";
     public abstract void PollEvents();
     public virtual int GetReliableQueueLength(CoopPeer peer) => -1;
     public virtual void TriggerUpdate() { }

@@ -77,6 +77,94 @@
       "value": "연결됨"
     },
     {
+      "key": "ui.room.members",
+      "value": "방 참가자"
+    },
+    {
+      "key": "ui.room.hideHint",
+      "value": "패널을 숨겨도 연결은 유지됩니다."
+    },
+    {
+      "key": "ui.room.details",
+      "value": "방 정보"
+    },
+    {
+      "key": "ui.room.progress",
+      "value": "저장 데이터"
+    },
+    {
+      "key": "ui.room.member",
+      "value": "플레이어"
+    },
+    {
+      "key": "ui.room.host",
+      "value": "방장"
+    },
+    {
+      "key": "ui.room.hostSave",
+      "value": "방장의 공유 저장 데이터"
+    },
+    {
+      "key": "ui.room.closeHint",
+      "value": "방을 닫으면 모든 게스트의 연결이 끊어집니다."
+    },
+    {
+      "key": "ui.room.sharedHint",
+      "value": "방을 나가면 개인 저장 데이터가 복원되고 메인 메뉴로 돌아갑니다."
+    },
+    {
+      "key": "ui.room.independentHint",
+      "value": "나간 후에도 현재 저장 데이터로 혼자 플레이할 수 있습니다."
+    },
+    {
+      "key": "ui.room.close",
+      "value": "방 닫기"
+    },
+    {
+      "key": "ui.room.cancelJoin",
+      "value": "연결 취소"
+    },
+    {
+      "key": "ui.room.switchTitle",
+      "value": "{0}(으)로 전환할까요?"
+    },
+    {
+      "key": "ui.room.closeWarning",
+      "value": "방이 닫히고 모든 게스트의 연결이 끊어집니다. 방장은 혼자 계속 플레이할 수 있습니다."
+    },
+    {
+      "key": "ui.room.cancelWarning",
+      "value": "현재 연결 시도를 취소합니다. 자동으로 다시 연결되지 않습니다."
+    },
+    {
+      "key": "ui.room.sharedWarning",
+      "value": "공유 방을 나가면 개인 저장 데이터가 복원되고 메인 메뉴로 돌아갑니다. 다른 플레이어는 계속 플레이할 수 있습니다."
+    },
+    {
+      "key": "ui.room.leaveWarning",
+      "value": "방을 나가고 현재 저장 데이터로 혼자 플레이합니다. 다른 플레이어에게는 영향이 없습니다."
+    },
+    {
+      "key": "ui.room.switchWarning",
+      "value": "통신 방식을 전환하면 현재 연결이 끊어집니다."
+    },
+    {
+      "key": "ui.room.confirmSwitch",
+      "value": "전환 확인"
+    },
+    {
+      "key": "ui.room.closed",
+      "value": "방을 닫았습니다"
+    },
+    {
+      "key": "ui.room.cancelled",
+      "value": "연결을 취소했습니다"
+    },
+    {
+      "key": "ui.room.returning",
+      "value": "공유 방을 나갔습니다. 개인 저장 데이터를 복원하고 메인 메뉴로 돌아갑니다."
+    },
+    {
       "key": "ui.server.listenPort",
       "value": "서버 수신 포트:"
     },

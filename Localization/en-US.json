@@ -77,6 +77,94 @@
       "value": "Connected"
     },
     {
+      "key": "ui.room.members",
+      "value": "Players in room"
+    },
+    {
+      "key": "ui.room.hideHint",
+      "value": "Hiding this panel keeps you connected."
+    },
+    {
+      "key": "ui.room.details",
+      "value": "Room details"
+    },
+    {
+      "key": "ui.room.progress",
+      "value": "Save"
+    },
+    {
+      "key": "ui.room.member",
+      "value": "Player"
+    },
+    {
+      "key": "ui.room.host",
+      "value": "Host"
+    },
+    {
+      "key": "ui.room.hostSave",
+      "value": "Host’s shared save"
+    },
+    {
+      "key": "ui.room.closeHint",
+      "value": "Closing the room disconnects all guests."
+    },
+    {
+      "key": "ui.room.sharedHint",
+      "value": "Leaving restores your personal save and returns you to the main menu."
+    },
+    {
+      "key": "ui.room.independentHint",
+      "value": "After leaving, you can keep playing solo on your current save."
+    },
+    {
+      "key": "ui.room.close",
+      "value": "Close room"
+    },
+    {
+      "key": "ui.room.cancelJoin",
+      "value": "Cancel connection"
+    },
+    {
+      "key": "ui.room.switchTitle",
+      "value": "Switch to {0}?"
+    },
+    {
+      "key": "ui.room.closeWarning",
+      "value": "The room will close and all guests will disconnect. You can keep playing solo."
+    },
+    {
+      "key": "ui.room.cancelWarning",
+      "value": "The current connection attempt will stop. You will not reconnect automatically."
+    },
+    {
+      "key": "ui.room.sharedWarning",
+      "value": "You’ll leave the shared room and return to the main menu with your personal save restored. Other players can keep playing."
+    },
+    {
+      "key": "ui.room.leaveWarning",
+      "value": "You’ll leave the room and keep playing solo on this save. Other players can keep playing together."
+    },
+    {
+      "key": "ui.room.switchWarning",
+      "value": "Switching transport will end your current connection."
+    },
+    {
+      "key": "ui.room.confirmSwitch",
+      "value": "Confirm switch"
+    },
+    {
+      "key": "ui.room.closed",
+      "value": "Room closed"
+    },
+    {
+      "key": "ui.room.cancelled",
+      "value": "Connection cancelled"
+    },
+    {
+      "key": "ui.room.returning",
+      "value": "You left the shared room. Restoring your personal save and returning to the main menu."
+    },
+    {
       "key": "ui.server.listenPort",
       "value": "Server Listening Port:"
     },

@@ -4,16 +4,17 @@ internal static class SharedHomeDisconnect
 {
     private static bool _returning;
 
-    internal static void ReturnToMenu(NetService service, NetManager disconnectedNetwork)
+    internal static void ReturnToMenu(NetService service, NetManager disconnectedNetwork, bool intentional = false)
     {
         if (_returning) return;
-        Return(service, disconnectedNetwork).Forget();
+        Return(service, disconnectedNetwork, intentional).Forget();
     }
 
-    private static async UniTaskVoid Return(NetService service, NetManager disconnectedNetwork)
+    private static async UniTaskVoid Return(NetService service, NetManager disconnectedNetwork, bool intentional)
     {
         _returning = true;
-        MModUI.Instance?.ShowDisconnectNotice(true);
+        if (intentional) MModUI.Instance?.HideConnectionPanel();
+        else MModUI.Instance?.ShowDisconnectNotice(true);
         try
         {
             // Finish transport callbacks before stopping the transport or unloading its scene.
@@ -21,7 +22,7 @@ internal static class SharedHomeDisconnect
             if (!service || service.IsServer || service.isConnecting ||
                 service.connectedPeer?.ConnectionState == ConnectionState.Connected ||
                 service.networkStarted && service.netManager != disconnectedNetwork) return;
-            ConnectionRecovery.Cleanup(() => service.StopNetwork());
+            if (service.networkStarted) ConnectionRecovery.Cleanup(() => service.StopNetwork());
             await UniTask.WaitUntil(() => !SceneLoader.IsSceneLoading && !SharedHome.Reloading && !SharedHomeLoadouts.Restoring);
             if (!service || service.networkStarted || SharedHomeEntry.AtMainMenu) return;
             SceneLoader.LoadMainMenu();

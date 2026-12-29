@@ -41,6 +41,8 @@ public class MModUI : MonoBehaviour
     private CoopModeSelectionUI _modeSelection;
     private PanelShortcutGuide _shortcutGuide;
     private SaveBackupBrowser _backups;
+    private RoomPanel _room;
+    private RoomExitDialog _roomExit;
     private float _nextFestivalCheck;
     private MModUIComponents _components;
     private MModUILayoutBuilder _layoutBuilder;
@@ -239,7 +241,11 @@ public class MModUI : MonoBehaviour
         }
 
         // 切换主界面显示
-        if (_backups)
+        if (_roomExit)
+        {
+            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(toggleUIKey)) _roomExit.Cancel();
+        }
+        else if (_backups)
         {
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(toggleUIKey)) _backups.Back();
         }
@@ -248,7 +254,7 @@ public class MModUI : MonoBehaviour
 
         // 切换聊天窗口（Enter）
         var enterPressed = Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
-        if (enterPressed && !_backups && !_shortcutGuide && !(_modeSelection && _modeSelection.IsOpen))
+        if (enterPressed && !_roomExit && !_backups && !_shortcutGuide && !(_modeSelection && _modeSelection.IsOpen))
         {
             if (IsChatTyping())
                 SubmitChatMessage();
@@ -264,7 +270,7 @@ public class MModUI : MonoBehaviour
 
         if (showUI && _components?.MainPanel != null && _components.MainPanel.activeInHierarchy)
         {
-            if (Time.unscaledTime >= _nextMainRefresh)
+            if (Time.unscaledTime >= _nextMainRefresh || _room.ShowingRoom != RoomPanel.InSession)
             {
                 _nextMainRefresh = Time.unscaledTime + .25f;
                 if (!_panelAnimations.ContainsKey(_components.MainPanel)) UpdateMenuShade(1f);
@@ -272,11 +278,11 @@ public class MModUI : MonoBehaviour
                 UpdateConnectionStatus();
                 UpdateHostList();
             }
-            if (_steamListDirty) UpdateSteamLobbyList();
+            if (_steamListDirty && !_room.Visible) UpdateSteamLobbyList();
         }
         else _nextMainRefresh = 0;
 
-        if (showPlayerStatusWindow && _components?.PlayerStatusPanel != null && _components.PlayerStatusPanel.activeInHierarchy)
+        if ((showPlayerStatusWindow || _room?.Visible == true) && _components.PlayerListContent.gameObject.activeInHierarchy)
         {
             if (Time.unscaledTime >= _nextPlayerRefresh)
             {
@@ -421,7 +427,7 @@ public class MModUI : MonoBehaviour
         if (festival == MModUITheme.IsSpringFestival) return;
 
         // Rebuilding the canvas must not interrupt a choice or input in progress.
-        if (_shortcutGuide || _modeSelection && _modeSelection.IsOpen) return;
+        if (_roomExit || _shortcutGuide || _modeSelection && _modeSelection.IsOpen) return;
         var selected = EventSystem.current?.currentSelectedGameObject;
         if (selected && selected.TryGetComponent<TMP_InputField>(out var input) && input.isFocused) return;
 
@@ -616,6 +622,7 @@ public class MModUI : MonoBehaviour
     internal void ShowConnectionPanel()
     {
         showUI = true;
+        _room?.Refresh(true);
         if (_components?.MainPanel) StartCoroutine(AnimatePanel(_components.MainPanel, true));
         if (!_shortcutGuide && SharedHomeEntry.MainMenuSceneActive)
             _shortcutGuide = PanelShortcutGuide.Begin(this, _canvas.transform,
@@ -625,6 +632,7 @@ public class MModUI : MonoBehaviour
     internal void ToggleConnectionPanel()
     {
         showUI = !showUI;
+        if (showUI) _room?.Refresh(true);
         if (_components?.MainPanel) StartCoroutine(AnimatePanel(_components.MainPanel, showUI));
         if (_shortcutGuide) _shortcutGuide.OnToggle(showUI);
     }
@@ -949,6 +957,8 @@ public class MModUI : MonoBehaviour
         // 玩家列表滚动视图
         var scrollView = CreateModernScrollView("PlayerListScroll", contentArea.transform, 450);
         _components.PlayerListContent = scrollView.transform.Find("Viewport/Content");
+        _room = new RoomPanel(this, _components, scrollView);
+        _room.Refresh(true);
     }
 
     private void CreateVotePanel()
@@ -1103,176 +1113,20 @@ public class MModUI : MonoBehaviour
     {
         if (_components?.CoopModeSelectButton != null)
             _components.CoopModeSelectButton.interactable = CoopModeSelectionUI.CanChoose;
-        // 判断是否是活跃的服务器（服务器模式且网络已启动）
-        bool isActiveServer = IsServer && networkStarted;
-        bool isSteamMode = TransportMode == NetworkTransportMode.SteamP2P;
-        bool isInSteamLobby = isSteamMode && LobbyManager != null && LobbyManager.IsInLobby;
-        if (_components?.SteamCoopModeBadge != null)
-        {
-            bool? roomMode = SharedHome.Enabled;
-            if (isInSteamLobby && !LobbyManager.IsHost)
-                roomMode = LobbyManager.TryGetLobbyInfo(LobbyManager.CurrentLobbyId, out var currentRoom) ? currentRoom.SharedMode : null;
-            _components.SteamCoopModeBadge.SetMode(roomMode);
-        }
+        _room.Refresh();
+        if (_room.ShowingRoom) return;
 
-        if (_components?.ModeText != null)
-        {
-            string modeText = CoopLocalization.Get("ui.status.notConnected");
-            if (networkStarted)
-            {
-                if (isSteamMode)
-                {
-                    modeText = isInSteamLobby ? (LobbyManager.IsHost ? CoopLocalization.Get("ui.mode.server") : CoopLocalization.Get("ui.mode.client")) : CoopLocalization.Get("ui.transport.mode.steam");
-                }
-                else
-                {
-                    modeText = IsServer ? CoopLocalization.Get("ui.mode.server") : CoopLocalization.Get("ui.mode.client");
-                }
-            }
-            else if (isSteamMode)
-            {
-                modeText = CoopLocalization.Get("ui.transport.mode.steam");
-            }
-            _components.ModeText.text = modeText;
-
-            if (_components.ModeIndicator != null)
-                _components.ModeIndicator.color = (isActiveServer || isInSteamLobby) ? ModernColors.Success : ModernColors.Info;
-        }
-
-        // 更新模式信息文本
-        if (_components?.ModeInfoText != null)
-        {
-            if (isSteamMode)
-            {
-                if (isInSteamLobby)
-                {
-                    if (LobbyManager.IsHost)
-                    {
-                        var lobbyInfo = LobbyManager.TryGetLobbyInfo(LobbyManager.CurrentLobbyId, out var info) ? (SteamLobbyManager.LobbyInfo?)info : null;
-                        if (lobbyInfo != null)
-                        {
-                            _components.ModeInfoText.text = CoopLocalization.Get("ui.steam.currentLobby", lobbyInfo.Value.LobbyName, lobbyInfo.Value.MemberCount, lobbyInfo.Value.MaxMembers);
-                        }
-                        else
-                        {
-                            _components.ModeInfoText.text = CoopLocalization.Get("ui.steam.server.waiting");
-                        }
-                    }
-                    else
-                    {
-                        _components.ModeInfoText.text = CoopLocalization.Get("ui.steam.client.connected");
-                    }
-                    _components.ModeInfoText.color = ModernColors.Success;
-                }
-                else
-                {
-                    _components.ModeInfoText.text = CoopLocalization.Get("ui.steam.hint.createOrJoin");
-                    _components.ModeInfoText.color = ModernColors.TextSecondary;
-                }
-            }
-            else
-            {
-                if (isActiveServer)
-                {
-                    int currentPort = NetService.Instance?.port ?? 9050;
-                    _components.ModeInfoText.text = CoopLocalization.Get("ui.server.listenPort") + " " + currentPort;
-                    _components.ModeInfoText.color = ModernColors.TextSecondary;
-                }
-                else
-                {
-                    _components.ModeInfoText.text = CoopLocalization.Get("ui.server.hint.willUsePort", manualPort);
-                    _components.ModeInfoText.color = ModernColors.TextSecondary;
-                }
-            }
-        }
-
-        // 更新创建/关闭主机按钮
-        if (_components?.ModeToggleButton != null && _components?.ModeToggleButtonText != null)
-        {
-            if (isSteamMode)
-            {
-                // Steam模式下隐藏此按钮，因为有独立的控制按钮
-                _components.ModeToggleButton.gameObject.SetActive(false);
-            }
-            else
-            {
-                _components.ModeToggleButton.gameObject.SetActive(true);
-                _components.ModeToggleButtonText.text = isActiveServer ? CoopLocalization.Get("ui.server.close") : CoopLocalization.Get("ui.server.create");
-
-                // 更新按钮颜色
-                var image = _components.ModeToggleButton.GetComponent<Image>();
-                if (image != null)
-                {
-                    var baseColor = isActiveServer ? ModernColors.Error : ModernColors.Success;
-                    ApplyButtonColors(_components.ModeToggleButton, baseColor);
-                }
-            }
-        }
-
-        // 更新服务器端口显示
-        if (_components?.ServerPortText != null)
-        {
-            if (isSteamMode)
-            {
-                _components.ServerPortText.text = "Steam P2P";
-                _components.ServerPortText.color = isInSteamLobby ? ModernColors.Success : ModernColors.TextSecondary;
-            }
-            else if (isActiveServer)
-            {
-                int currentPort = NetService.Instance?.port ?? 9050;
-                _components.ServerPortText.text = $"{currentPort}";
-                _components.ServerPortText.color = ModernColors.Success;
-            }
-            else
-            {
-                _components.ServerPortText.text = manualPort;
-                _components.ServerPortText.color = ModernColors.TextSecondary;
-            }
-        }
-
-        if (_components?.ConnectionCountText != null)
-        {
-            if (isSteamMode && isInSteamLobby)
-            {
-                var lobbyInfo = LobbyManager.TryGetLobbyInfo(LobbyManager.CurrentLobbyId, out var info) ? (SteamLobbyManager.LobbyInfo?)info : null;
-                var count = lobbyInfo != null ? lobbyInfo.Value.MemberCount - 1 : 0; // 减1因为包含自己
-                _components.ConnectionCountText.text = $"{count}";
-                _components.ConnectionCountText.color = count > 0 ? ModernColors.Success : ModernColors.TextSecondary;
-            }
-            else if (isActiveServer)
-            {
-                var count = netManager?.ConnectedPeerList.Count ?? 0;
-                _components.ConnectionCountText.text = $"{count}";
-                _components.ConnectionCountText.color = count > 0 ? ModernColors.Success : ModernColors.TextSecondary;
-            }
-            else
-            {
-                _components.ConnectionCountText.text = "0";
-                _components.ConnectionCountText.color = ModernColors.TextSecondary;
-            }
-        }
-
-        if (_components?.LatencyText != null)
-            _components.LatencyText.text = !IsServer && networkStarted && connectedPeer != null &&
-                connectedPeer.ConnectionState == ConnectionState.Connected ? $"{connectedPeer.Ping} ms" : "—";
-
-        // 更新 Steam 创建/离开按钮
-        if (isSteamMode && _components?.SteamCreateLeaveButton != null && _components?.SteamCreateLeaveButtonText != null)
-        {
-            bool lobbyActive = LobbyManager != null && LobbyManager.IsInLobby;
-
-            // 更新按钮文本
-            _components.SteamCreateLeaveButtonText.text = lobbyActive
-                ? CoopLocalization.Get("ui.steam.leaveLobby")
-                : CoopLocalization.Get("ui.steam.createHost");
-
-            // 更新按钮颜色
-            var buttonImage = _components.SteamCreateLeaveButton.GetComponent<Image>();
-            if (buttonImage != null)
-            {
-                ApplyButtonColors(_components.SteamCreateLeaveButton, lobbyActive ? ModernColors.Error : ModernColors.Success);
-            }
-        }
+        var steam = TransportMode == NetworkTransportMode.SteamP2P;
+        _components.SteamCoopModeBadge?.SetMode(SharedHome.Enabled);
+        _components.ModeIndicator.color = ModernColors.Info;
+        _components.ModeText.text = CoopLocalization.Get("ui.status.notConnected");
+        _components.ModeInfoText.text = steam ? CoopLocalization.Get("ui.steam.hint.createOrJoin")
+            : CoopLocalization.Get("ui.server.hint.willUsePort", manualPort);
+        _components.ModeInfoText.color = ModernColors.TextSecondary;
+        _components.ModeToggleButton.gameObject.SetActive(!steam);
+        _components.ServerPortText.text = steam ? "Steam P2P" : manualPort;
+        _components.ConnectionCountText.text = "0";
+        _components.LatencyText.text = "—";
     }
 
     /// <summary>
@@ -1499,7 +1353,7 @@ public class MModUI : MonoBehaviour
         ApplyIpInputMask();
         _lastVoteActive = false;
         RefreshHostListForStreamerMode();
-        RefreshPlayerListForStreamerMode();
+        RebuildPlayerList();
 
         // 强制刷新状态文本以应用遮罩
         _status = null;
@@ -1538,7 +1392,7 @@ public class MModUI : MonoBehaviour
         UpdateHostList();
     }
 
-    private void RefreshPlayerListForStreamerMode()
+    internal void RebuildPlayerList()
     {
         if (_components?.PlayerListContent == null)
             return;
@@ -1585,7 +1439,7 @@ public class MModUI : MonoBehaviour
 
     private void UpdatePlayerList()
     {
-        if (!showPlayerStatusWindow || _components?.PlayerListContent == null ||
+        if (!showPlayerStatusWindow && !_room.Visible || _components?.PlayerListContent == null ||
             !_components.PlayerListContent.gameObject.activeInHierarchy) return;
 
         var local = localPlayerStatus;
@@ -1614,7 +1468,7 @@ public class MModUI : MonoBehaviour
                 rebuild = true;
                 break;
             }
-            var name = string.IsNullOrEmpty(player.PlayerName) ? GetMaskedEndpoint(player.EndPoint) : player.PlayerName;
+            var name = PlayerDisplayName(player);
             if (row.Name.text != name) row.Name.text = name;
             if (row.Latency != player.Latency)
             {
@@ -1647,14 +1501,37 @@ public class MModUI : MonoBehaviour
 
 
 
+    private string PlayerDisplayName(PlayerStatus player)
+    {
+        if (!string.IsNullOrEmpty(player.PlayerName) && (!_room.Visible || player.PlayerName != player.EndPoint))
+            return player.PlayerName;
+        return _room.Visible ? CoopLocalization.Get("ui.room.member") : GetMaskedEndpoint(player.EndPoint);
+    }
+
     private void CreatePlayerEntry(PlayerStatus status, bool isLocal)
     {
         var entry = CreateModernCard(_components.PlayerListContent, $"Player_{status.EndPoint}");
 
         if (isLocal)
             entry.GetComponent<Image>().color = Color.Lerp(GlassTheme.CardBg, ModernColors.Primary, .12f);
+        else if (_room.Visible && MModUITheme.IsDarkTheme)
+            entry.GetComponent<Image>().color = GlassTheme.ButtonBg;
 
-        var headerRow = CreateHorizontalGroup(entry.transform, "Header");
+        var content = entry.transform;
+        var actions = entry.transform;
+        if (_room.Visible)
+        {
+            actions = CreateHorizontalGroup(entry.transform, "MemberRow").transform;
+            content = new GameObject("Identity", typeof(RectTransform)).transform;
+            content.SetParent(actions, false);
+            var identity = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            identity.spacing = 4;
+            identity.childForceExpandHeight = false;
+            var size = content.gameObject.AddComponent<LayoutElement>();
+            size.preferredWidth = 0;
+            size.flexibleWidth = 1;
+        }
+        var headerRow = CreateHorizontalGroup(content, "Header");
 
         // 状态指示器
         var statusDot = new GameObject("StatusDot");
@@ -1665,14 +1542,25 @@ public class MModUI : MonoBehaviour
         var dotImage = statusDot.AddComponent<Image>();
         dotImage.color = status.IsInGame ? ModernColors.Success : ModernColors.Warning;
 
-        string displayId = GetMaskedEndpoint(status.EndPoint);
-        string displayName = !string.IsNullOrEmpty(status.PlayerName) ? status.PlayerName : displayId;
+        string displayName = PlayerDisplayName(status);
 
         var nameText = CreateText("Name", headerRow.transform, displayName, 16, ModernColors.TextPrimary, TextAlignmentOptions.Left, FontStyles.Bold);
-        if (isLocal)
+        nameText.richText = false;
+        nameText.enableWordWrapping = false;
+        nameText.overflowMode = TextOverflowModes.Ellipsis;
+        if (_room.Visible)
         {
-            var localBadge = CreateBadge(headerRow.transform, CoopLocalization.Get("ui.playerStatus.local"), ModernColors.Primary);
+            StylePillImage(dotImage, dotImage.color);
+            dotLayout.minWidth = 10;
+            nameText.GetComponent<LayoutElement>().flexibleWidth = 0;
         }
+        if (isLocal)
+            CreateBadge(headerRow.transform, CoopLocalization.Get("ui.playerStatus.local"), ModernColors.Primary)
+                .GetComponent<LayoutElement>().minWidth = 50;
+        if (_room.Visible && (IsServer ? isLocal : !isLocal && (status.EndPoint.StartsWith("Host:", StringComparison.Ordinal) ||
+            connectedPeer?.SteamId > 0 && status.EndPoint == connectedPeer.EndPoint.ToString())))
+            CreateBadge(headerRow.transform, CoopLocalization.Get("ui.room.host"), ModernColors.Success)
+                .GetComponent<LayoutElement>().minWidth = 68;
 
         if (isLocal && HomeVisit.Active)
         {
@@ -1693,10 +1581,11 @@ public class MModUI : MonoBehaviour
             }, 110, ModernColors.Warning, 36, 14);
         }
 
-        CreateDivider(entry.transform);
+        if (!_room.Visible) CreateDivider(entry.transform);
 
-        var infoRow = CreateHorizontalGroup(entry.transform, "Info");
-        CreateText("ID", infoRow.transform, CoopLocalization.Get("ui.playerStatus.id") + ": " + displayId, 13, ModernColors.TextSecondary);
+        var infoRow = CreateHorizontalGroup(content, "Info");
+        if (!_room.Visible)
+            CreateText("ID", infoRow.transform, CoopLocalization.Get("ui.playerStatus.id") + ": " + GetMaskedEndpoint(status.EndPoint), 13, ModernColors.TextSecondary);
 
         var pingText = CreateText("Ping", infoRow.transform, $"{status.Latency}ms", 13,
             status.Latency < 50 ? ModernColors.Success :
@@ -1705,12 +1594,22 @@ public class MModUI : MonoBehaviour
         var stateText = CreateText("State", infoRow.transform, status.IsInGame ? CoopLocalization.Get("ui.playerStatus.inGameStatus") : CoopLocalization.Get("ui.playerStatus.idle"), 13,
             status.IsInGame ? ModernColors.Success : ModernColors.TextSecondary);
 
+        if (_room.Visible)
+        {
+            var details = infoRow.GetComponent<HorizontalLayoutGroup>();
+            details.padding.left = 20;
+            details.spacing = 18;
+            stateText.transform.SetAsFirstSibling();
+            stateText.GetComponent<LayoutElement>().flexibleWidth = 0;
+        }
+
         _playerEntries[status.EndPoint] = (nameText, pingText, stateText, dotImage, status.Latency, status.IsInGame);
 
         var canVisit = _displayedVisitAvailable && !_displayedVisitActive;
         if (!isLocal && (IsServer || canVisit))
         {
-            var actionRow = CreateHorizontalGroup(entry.transform, "Actions");
+            var actionRow = CreateHorizontalGroup(actions, "Actions");
+            if (_room.Visible) actionRow.GetComponent<LayoutElement>().flexibleWidth = 0;
             var layout = actionRow.GetComponent<HorizontalLayoutGroup>();
             if (layout != null)
             {
@@ -3426,11 +3325,8 @@ public class MModUI : MonoBehaviour
 
         CreateDivider(controlCard.transform);
 
-        // 创建/离开按钮 - 保存引用以便动态更新
-        var isInLobby = LobbyManager != null && LobbyManager.IsInLobby;
         _components.SteamCreateLeaveButton = CreateModernButton("CreateLobby", controlCard.transform,
-            isInLobby ? CoopLocalization.Get("ui.steam.leaveLobby") : CoopLocalization.Get("ui.steam.createHost"),
-            OnSteamCreateOrLeave, -1, isInLobby ? ModernColors.Error : ModernColors.Success, 45, 16);
+            CoopLocalization.Get("ui.steam.createHost"), OnSteamCreate, -1, ModernColors.Success, 45, 16);
 
         // 保存按钮文本引用
         _components.SteamCreateLeaveButtonText = _components.SteamCreateLeaveButton.GetComponentInChildren<TextMeshProUGUI>();
@@ -3438,6 +3334,8 @@ public class MModUI : MonoBehaviour
 
     private void UpdateTransportModePanels()
     {
+        ApplyButtonColors(_components.DirectMode, TransportMode == NetworkTransportMode.Direct ? ModernColors.Primary : GlassTheme.ButtonBg);
+        ApplyButtonColors(_components.SteamMode, TransportMode == NetworkTransportMode.SteamP2P ? ModernColors.Primary : GlassTheme.ButtonBg);
         // 更新右侧面板
         if (_components?.DirectModePanel != null && _components?.SteamModePanel != null)
         {
@@ -3480,43 +3378,16 @@ public class MModUI : MonoBehaviour
 
     internal void OnToggleServerMode()
     {
-        // 判断当前是否是活跃的服务器
-        bool isActiveServer = IsServer && networkStarted;
-
-        if (isActiveServer)
+        if (RoomPanel.InSession) return;
+        if (!int.TryParse(manualPort, out var serverPort))
         {
-            // 关闭主机 - 完全停止网络
-            NetService.Instance.StopNetwork();
-
-            SetStatusText("[OK] " + CoopLocalization.Get("ui.server.closed"), ModernColors.Info);
-
-            Debug.Log("主机已关闭，网络已完全停止");
+            SetStatusText("[" + CoopLocalization.Get("ui.error") + "] " + CoopLocalization.Get("ui.manualConnect.portError"), ModernColors.Error);
+            return;
         }
-        else
-        {
-            // 创建主机 - 使用下方连接区域的端口
-            if (int.TryParse(manualPort, out int serverPort))
-            {
-                if (!IndependentSessionEntry.Check(CoopAISettings.ActiveGeneral.PrivateSharedHome)) return;
-                // 设置服务器端口
-                NetService.Instance.port = serverPort;
-                NetService.Instance.StartNetwork(true);
-
-                SetStatusText("[OK] " + CoopLocalization.Get("ui.server.created", serverPort), ModernColors.Success);
-
-                Debug.Log($"主机创建成功，使用端口: {serverPort}");
-            }
-            else
-            {
-                // 端口格式错误
-                SetStatusText("[" + CoopLocalization.Get("ui.error") + "] " + CoopLocalization.Get("ui.manualConnect.portError"), ModernColors.Error);
-
-                Debug.LogError($"端口格式错误: {manualPort}");
-                return;
-            }
-        }
-
-        // 延迟更新UI显示，确保状态已切换
+        if (!IndependentSessionEntry.Check(CoopAISettings.ActiveGeneral.PrivateSharedHome)) return;
+        Service.port = serverPort;
+        Service.StartNetwork(true);
+        if (Service.networkStarted && IsServer) Service.status = CoopLocalization.Get("ui.server.created", serverPort);
         StartCoroutine(DelayedUpdateModeDisplay());
     }
 
@@ -3529,6 +3400,7 @@ public class MModUI : MonoBehaviour
 
     private bool CheckCanConnect()
     {
+        if (RoomPanel.InSession) return false;
         if (!IndependentSessionEntry.Check(CoopAISettings.ActiveGeneral.PrivateSharedHome)) return false;
         // 检查客户端是否在关卡内
         if (LocalPlayerManager.Instance == null)
@@ -3601,8 +3473,32 @@ public class MModUI : MonoBehaviour
 
     internal void OnTransportModeChanged(NetworkTransportMode newMode)
     {
-        if (Service == null) return;
+        if (!Service || TransportMode == newMode) return;
+        if (RoomPanel.InSession) RequestRoomExit(newMode);
+        else ApplyTransportMode(newMode);
+    }
 
+    internal void RequestRoomExit(NetworkTransportMode? switchTo = null)
+    {
+        if (!_roomExit && !_backups && showUI && Service && RoomPanel.InSession)
+            _roomExit = RoomExitDialog.Open(this, _components.MainPanel, switchTo);
+    }
+
+    internal void ConfirmRoomExit(NetworkTransportMode? switchTo)
+    {
+        var message = CoopLocalization.Get(RoomPanel.Hosting ? "ui.room.closed" : RoomPanel.Joined
+            ? "ui.steam.lobby.left" : "ui.room.cancelled");
+        var returning = SharedHome.Guest;
+        Service.LeaveRoom();
+        if (switchTo.HasValue) ApplyTransportMode(switchTo.Value);
+        Service.status = message;
+        UpdateModeDisplay();
+        UpdateConnectionStatus();
+        if (returning) TravelNotice.Show(CoopLocalization.Get("ui.room.returning"));
+    }
+
+    private void ApplyTransportMode(NetworkTransportMode newMode)
+    {
         Service.SetTransportMode(newMode);
         UpdateTransportModePanels();
 
@@ -3614,8 +3510,9 @@ public class MModUI : MonoBehaviour
         }
     }
 
-    private void OnSteamCreateOrLeave()
+    private void OnSteamCreate()
     {
+        if (RoomPanel.InSession) return;
         var manager = LobbyManager;
         if (manager == null)
         {
@@ -3623,22 +3520,10 @@ public class MModUI : MonoBehaviour
             return;
         }
 
-        if (manager.IsInLobby)
-        {
-            // 离开房间 - 先停止网络再离开Lobby
-            NetService.Instance?.StopNetwork();
-            manager.LeaveLobby();  // 显式离开/销毁Steam房间
-
-            SetStatusText("[OK] " + CoopLocalization.Get("ui.steam.lobby.left"), ModernColors.Info);
-        }
-        else
-        {
-            // 创建房间
-            if (!IndependentSessionEntry.Check(CoopAISettings.ActiveGeneral.PrivateSharedHome)) return;
-            UpdateLobbyOptionsFromUI();
-            NetService.Instance?.StartNetwork(true);
-            SetStatusText("[*] " + CoopLocalization.Get("ui.steam.lobby.creating"), ModernColors.Info);
-        }
+        if (!IndependentSessionEntry.Check(CoopAISettings.ActiveGeneral.PrivateSharedHome)) return;
+        UpdateLobbyOptionsFromUI();
+        Service.StartNetwork(true);
+        if (Service.networkStarted && IsServer) Service.status = CoopLocalization.Get("ui.steam.lobby.creating");
     }
 
     private void UpdateSteamLobbyList()

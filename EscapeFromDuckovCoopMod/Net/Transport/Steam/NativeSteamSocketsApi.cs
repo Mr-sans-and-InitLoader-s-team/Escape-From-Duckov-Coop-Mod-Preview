@@ -36,6 +36,10 @@ internal sealed class NativeSteamSocketsApi : ISteamSocketsApi
     }
     public EResult Accept(uint connection) => SteamNetworkingSockets.AcceptConnection(new HSteamNetConnection(connection));
     public bool Attach(uint connection) => SteamNetworkingSockets.SetConnectionPollGroup(new HSteamNetConnection(connection), _group);
+    public bool WasRoomClosed(uint connection) =>
+        SteamNetworkingSockets.GetConnectionInfo(new HSteamNetConnection(connection), out var info) &&
+        info.m_eState == ESteamNetworkingConnectionState.k_ESteamNetworkingConnectionState_ClosedByPeer &&
+        info.m_szEndDebug == CoopNetworkManager.RoomClosedReason;
     public void Close(uint connection, string reason) => SteamNetworkingSockets.CloseConnection(new HSteamNetConnection(connection), 1000, reason, false);
 
     public EResult Send(uint connection, byte[] data, int length, int flags)

@@ -296,6 +296,8 @@ internal sealed class SteamSocketsTransport : CoopNetworkManager
         foreach (var request in requests)
         {
             var peer = request.Key;
+            // A failed send can queue a disconnect before Steam dispatches the close callback.
+            if (!_isServer && _api.WasRoomClosed(peer.Handle)) RoomClosedBy = peer;
             _api.Close(peer.Handle, request.Value);
             _peers.Remove(peer.Handle);
             _connected.Remove(peer);
@@ -318,7 +320,7 @@ internal sealed class SteamSocketsTransport : CoopNetworkManager
         {
             peer.Closed = true;
             peer.PendingReliable.Clear();
-            _api.Close(peer.Handle, "Network stopped");
+            _api.Close(peer.Handle, ClosingRoom ? RoomClosedReason : "Network stopped");
         }
         _peers.Clear();
         _connected.Clear();

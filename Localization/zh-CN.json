@@ -77,6 +77,94 @@
       "value": "已连接"
     },
     {
+      "key": "ui.room.members",
+      "value": "房间成员"
+    },
+    {
+      "key": "ui.room.hideHint",
+      "value": "收起面板不会断开连接"
+    },
+    {
+      "key": "ui.room.details",
+      "value": "房间信息"
+    },
+    {
+      "key": "ui.room.progress",
+      "value": "当前存档"
+    },
+    {
+      "key": "ui.room.member",
+      "value": "玩家"
+    },
+    {
+      "key": "ui.room.host",
+      "value": "房主"
+    },
+    {
+      "key": "ui.room.hostSave",
+      "value": "房主的共享存档"
+    },
+    {
+      "key": "ui.room.closeHint",
+      "value": "关闭房间后，所有客机都会断开连接。"
+    },
+    {
+      "key": "ui.room.sharedHint",
+      "value": "离开后将恢复个人存档并返回主菜单。"
+    },
+    {
+      "key": "ui.room.independentHint",
+      "value": "离开后可继续使用当前存档单人游玩。"
+    },
+    {
+      "key": "ui.room.close",
+      "value": "关闭房间"
+    },
+    {
+      "key": "ui.room.cancelJoin",
+      "value": "取消连接"
+    },
+    {
+      "key": "ui.room.switchTitle",
+      "value": "切换到{0}？"
+    },
+    {
+      "key": "ui.room.closeWarning",
+      "value": "房间将关闭，所有客机都会断开连接。你可以继续单人游玩。"
+    },
+    {
+      "key": "ui.room.cancelWarning",
+      "value": "当前连接请求将被取消，不会自动重连。"
+    },
+    {
+      "key": "ui.room.sharedWarning",
+      "value": "你将离开共享房间，恢复个人存档并返回主菜单。其他玩家可继续游戏。"
+    },
+    {
+      "key": "ui.room.leaveWarning",
+      "value": "你将离开房间，继续使用当前存档单人游玩。其他玩家不受影响。"
+    },
+    {
+      "key": "ui.room.switchWarning",
+      "value": "切换传输方式会先断开当前连接。"
+    },
+    {
+      "key": "ui.room.confirmSwitch",
+      "value": "确认切换"
+    },
+    {
+      "key": "ui.room.closed",
+      "value": "房间已关闭"
+    },
+    {
+      "key": "ui.room.cancelled",
+      "value": "已取消连接"
+    },
+    {
+      "key": "ui.room.returning",
+      "value": "已离开共享房间，正在恢复个人存档并返回主菜单。"
+    },
+    {
       "key": "ui.server.listenPort",
       "value": "服务器监听端口:"
     },

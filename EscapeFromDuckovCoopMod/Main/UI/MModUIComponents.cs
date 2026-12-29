@@ -28,6 +28,8 @@ public class MModUIComponents
 {
     // 主面板
     public GameObject MainPanel;
+    internal GameObject ConnectionPage;
+    internal Button DirectMode, SteamMode;
     public GameObject PlayerStatusPanel;
     public GameObject VotePanel;
     public GameObject SpectatorPanel;

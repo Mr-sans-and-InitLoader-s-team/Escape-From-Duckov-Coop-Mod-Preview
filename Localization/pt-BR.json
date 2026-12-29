@@ -77,6 +77,94 @@
       "value": "Conectado"
     },
     {
+      "key": "ui.room.members",
+      "value": "Jogadores na sala"
+    },
+    {
+      "key": "ui.room.hideHint",
+      "value": "Ocultar o painel mantém a conexão."
+    },
+    {
+      "key": "ui.room.details",
+      "value": "Detalhes da sala"
+    },
+    {
+      "key": "ui.room.progress",
+      "value": "Partida salva"
+    },
+    {
+      "key": "ui.room.member",
+      "value": "Jogador"
+    },
+    {
+      "key": "ui.room.host",
+      "value": "Anfitrião"
+    },
+    {
+      "key": "ui.room.hostSave",
+      "value": "Partida compartilhada do anfitrião"
+    },
+    {
+      "key": "ui.room.closeHint",
+      "value": "Ao fechar a sala, todos os convidados serão desconectados."
+    },
+    {
+      "key": "ui.room.sharedHint",
+      "value": "Ao sair, sua partida pessoal será restaurada e você voltará ao menu principal."
+    },
+    {
+      "key": "ui.room.independentHint",
+      "value": "Ao sair, você pode continuar jogando solo com o save atual."
+    },
+    {
+      "key": "ui.room.close",
+      "value": "Fechar sala"
+    },
+    {
+      "key": "ui.room.cancelJoin",
+      "value": "Cancelar conexão"
+    },
+    {
+      "key": "ui.room.switchTitle",
+      "value": "Mudar para {0}?"
+    },
+    {
+      "key": "ui.room.closeWarning",
+      "value": "A sala será fechada e todos os convidados serão desconectados. Você pode continuar jogando solo."
+    },
+    {
+      "key": "ui.room.cancelWarning",
+      "value": "A tentativa de conexão será cancelada sem reconexão automática."
+    },
+    {
+      "key": "ui.room.sharedWarning",
+      "value": "Você sairá da sala e voltará ao menu principal com sua partida pessoal restaurada. Os demais poderão continuar jogando."
+    },
+    {
+      "key": "ui.room.leaveWarning",
+      "value": "Você sairá da sala e continuará jogando solo nesta partida. Os outros jogadores permanecerão conectados."
+    },
+    {
+      "key": "ui.room.switchWarning",
+      "value": "A mudança encerrará a conexão atual."
+    },
+    {
+      "key": "ui.room.confirmSwitch",
+      "value": "Confirmar troca"
+    },
+    {
+      "key": "ui.room.closed",
+      "value": "Sala fechada"
+    },
+    {
+      "key": "ui.room.cancelled",
+      "value": "Conexão cancelada"
+    },
+    {
+      "key": "ui.room.returning",
+      "value": "Você saiu da sala. Restaurando sua partida pessoal e voltando ao menu principal."
+    },
+    {
       "key": "ui.server.listenPort",
       "value": "Porta de conexão do servidor:"
     },

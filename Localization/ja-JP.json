@@ -77,6 +77,94 @@
       "value": "接続済み"
     },
     {
+      "key": "ui.room.members",
+      "value": "ルームメンバー"
+    },
+    {
+      "key": "ui.room.hideHint",
+      "value": "パネルを閉じても接続は維持されます。"
+    },
+    {
+      "key": "ui.room.details",
+      "value": "ルーム情報"
+    },
+    {
+      "key": "ui.room.progress",
+      "value": "セーブデータ"
+    },
+    {
+      "key": "ui.room.member",
+      "value": "プレイヤー"
+    },
+    {
+      "key": "ui.room.host",
+      "value": "ホスト"
+    },
+    {
+      "key": "ui.room.hostSave",
+      "value": "ホストの共有データ"
+    },
+    {
+      "key": "ui.room.closeHint",
+      "value": "ルームを閉じると、ゲスト全員の接続が切れます。"
+    },
+    {
+      "key": "ui.room.sharedHint",
+      "value": "退出すると個人のセーブデータに戻り、メインメニューに移動します。"
+    },
+    {
+      "key": "ui.room.independentHint",
+      "value": "退出後も現在のセーブデータでソロプレイを続けられます。"
+    },
+    {
+      "key": "ui.room.close",
+      "value": "ルームを閉じる"
+    },
+    {
+      "key": "ui.room.cancelJoin",
+      "value": "接続をキャンセル"
+    },
+    {
+      "key": "ui.room.switchTitle",
+      "value": "{0}に切り替えますか？"
+    },
+    {
+      "key": "ui.room.closeWarning",
+      "value": "ルームを閉じるとゲスト全員の接続が切れます。ホストはソロで続行できます。"
+    },
+    {
+      "key": "ui.room.cancelWarning",
+      "value": "現在の接続をキャンセルします。自動再接続は行われません。"
+    },
+    {
+      "key": "ui.room.sharedWarning",
+      "value": "共有ルームを退出し、個人のセーブデータに戻ってメインメニューに移動します。他のプレイヤーは続行できます。"
+    },
+    {
+      "key": "ui.room.leaveWarning",
+      "value": "ルームを退出し、現在のセーブデータでソロプレイを続けます。他のプレイヤーには影響しません。"
+    },
+    {
+      "key": "ui.room.switchWarning",
+      "value": "通信方式を切り替えると現在の接続が切れます。"
+    },
+    {
+      "key": "ui.room.confirmSwitch",
+      "value": "切り替える"
+    },
+    {
+      "key": "ui.room.closed",
+      "value": "ルームを閉じました"
+    },
+    {
+      "key": "ui.room.cancelled",
+      "value": "接続をキャンセルしました"
+    },
+    {
+      "key": "ui.room.returning",
+      "value": "共有ルームを退出しました。個人のセーブデータを復元してメインメニューに戻ります。"
+    },
+    {
       "key": "ui.server.listenPort",
       "value": "サーバーリスニングポート:"
     },

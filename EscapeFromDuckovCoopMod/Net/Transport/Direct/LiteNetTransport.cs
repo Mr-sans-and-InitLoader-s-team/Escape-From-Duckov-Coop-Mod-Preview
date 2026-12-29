@@ -5,6 +5,7 @@ namespace EscapeFromDuckovCoopMod;
 
 internal sealed class LiteNetTransport : CoopNetworkManager, INetEventListener
 {
+    private static readonly byte[] RoomClosedData = System.Text.Encoding.ASCII.GetBytes(RoomClosedReason);
     private readonly LiteNetLib.NetManager _manager;
     private readonly Dictionary<LiteNetLib.NetPeer, LiteNetPeer> _peers = new();
     private readonly List<CoopPeer> _connected = new();
@@ -26,6 +27,7 @@ internal sealed class LiteNetTransport : CoopNetworkManager, INetEventListener
     public override bool Start(int port = 0) => _manager.Start(port);
     public override void Stop()
     {
+        if (ClosingRoom) _manager.DisconnectAll(RoomClosedData, 0, RoomClosedData.Length);
         _manager.Stop();
         _peers.Clear();
         _connected.Clear();
@@ -50,6 +52,10 @@ internal sealed class LiteNetTransport : CoopNetworkManager, INetEventListener
             wrapper = new LiteNetPeer(peer); // Failed outgoing connection still clears the UI's connecting state.
         _peers.Remove(peer);
         _connected.Remove(wrapper);
+        var data = info.AdditionalData;
+        if (info.Reason == DisconnectReason.RemoteConnectionClose && data?.AvailableBytes == RoomClosedData.Length &&
+            data.RawData.AsSpan(data.Position, data.AvailableBytes).SequenceEqual(RoomClosedData))
+            RoomClosedBy = wrapper;
         Listener.OnPeerDisconnected(wrapper, info);
     }
     public void OnNetworkReceive(LiteNetLib.NetPeer peer, LiteNetLib.NetPacketReader reader, byte channel, DeliveryMethod delivery)

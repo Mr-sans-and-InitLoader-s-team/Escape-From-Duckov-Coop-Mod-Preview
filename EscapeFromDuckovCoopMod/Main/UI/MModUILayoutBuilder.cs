@@ -58,6 +58,7 @@ public class MModUILayoutBuilder
 
         // 创建主内容区域（横向分栏）
         var contentArea = BuildContentArea(_components.MainPanel.transform);
+        _components.ConnectionPage = contentArea;
 
         // 创建左侧服务器列表区域
         BuildLeftListContainer(contentArea.transform);
@@ -286,21 +287,13 @@ public class MModUILayoutBuilder
         var label = _ui.CreateText("TransportLabel", transportButtonsRow.transform, CoopLocalization.Get("ui.transport.label"), 14, MModUI.ModernColors.TextSecondary);
         label.GetComponent<LayoutElement>().flexibleWidth = 0;
 
-        var directBtn = _ui.CreateModernButton("DirectMode", transportButtonsRow.transform, CoopLocalization.Get("ui.transport.mode.direct"),
+        _components.DirectMode = _ui.CreateModernButton("DirectMode", transportButtonsRow.transform, CoopLocalization.Get("ui.transport.mode.direct"),
             () => _ui.OnTransportModeChanged(NetworkTransportMode.Direct),
             124, _ui.TransportMode == NetworkTransportMode.Direct ? MModUI.ModernColors.Primary : MModUI.GlassTheme.ButtonBg, 36, 15);
 
-        var steamBtn = _ui.CreateModernButton("SteamMode", transportButtonsRow.transform, CoopLocalization.Get("ui.transport.mode.steam"),
+        _components.SteamMode = _ui.CreateModernButton("SteamMode", transportButtonsRow.transform, CoopLocalization.Get("ui.transport.mode.steam"),
             () => _ui.OnTransportModeChanged(NetworkTransportMode.SteamP2P),
             124, _ui.TransportMode == NetworkTransportMode.SteamP2P ? MModUI.ModernColors.Primary : MModUI.GlassTheme.ButtonBg, 36, 15);
-
-        void RefreshSelection()
-        {
-            MModUI.ApplyButtonColors(directBtn, _ui.TransportMode == NetworkTransportMode.Direct ? MModUI.ModernColors.Primary : MModUI.GlassTheme.ButtonBg);
-            MModUI.ApplyButtonColors(steamBtn, _ui.TransportMode == NetworkTransportMode.SteamP2P ? MModUI.ModernColors.Primary : MModUI.GlassTheme.ButtonBg);
-        }
-        directBtn.onClick.AddListener(RefreshSelection);
-        steamBtn.onClick.AddListener(RefreshSelection);
     }
 
     /// <summary>
@@ -320,8 +313,7 @@ public class MModUILayoutBuilder
         CoopLocalizedText.Bind(_components.CoopModeSelectButton.GetComponentInChildren<TMP_Text>(), "ui.coopMode.switch");
 
         _components.ModeToggleButton = _ui.CreateModernButton("ToggleMode", modeCard.transform,
-            _ui.IsServer ? CoopLocalization.Get("ui.server.close") : CoopLocalization.Get("ui.server.create"),
-            _ui.OnToggleServerMode, -1, _ui.IsServer ? MModUI.ModernColors.Error : MModUI.ModernColors.Success, 45, 17);
+            CoopLocalization.Get("ui.server.create"), _ui.OnToggleServerMode, -1, MModUI.ModernColors.Success, 45, 17);
 
         // 保存按钮文本引用
         _components.ModeToggleButtonText = _components.ModeToggleButton.GetComponentInChildren<TextMeshProUGUI>();

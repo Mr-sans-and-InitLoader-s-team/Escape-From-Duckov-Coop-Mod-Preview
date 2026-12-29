@@ -10,6 +10,7 @@ internal interface ISteamSocketsApi : IDisposable
     uint Connect(ulong steamId);
     EResult Accept(uint connection);
     bool Attach(uint connection);
+    bool WasRoomClosed(uint connection);
     void Close(uint connection, string reason);
     EResult Send(uint connection, byte[] data, int length, int flags);
     bool Receive(Action<uint, byte[], int> dispatch);

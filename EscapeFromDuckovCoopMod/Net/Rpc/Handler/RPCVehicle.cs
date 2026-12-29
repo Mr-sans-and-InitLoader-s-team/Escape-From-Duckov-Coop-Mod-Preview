@@ -92,6 +92,12 @@ public static class RPCVehicle
 
         if (service.IsSelfId(message.PlayerId)) return;
 
+        // A late pose from the previous driver must not undo a confirmed handoff.
+        var localStatus = SendLocalVehicleStatus.Instance;
+        if (localStatus && localStatus.IsLocalAuthorityForVehicle(message.VehicleId) &&
+            localStatus.TryGetLocalVehicleInfo(out var currentId, out _) && currentId == message.VehicleId)
+            return;
+
         RecordVehicleTransform(message.VehicleId);
 
         AISyncEntry clientEntry = null;
@@ -372,7 +378,14 @@ public static class RPCVehicle
             return;
 
         if (!vehicleStatus.IsAuthorityPlayer(vehicleId, playerId))
+        {
+            if (vehicleStatus.GetPendingAuthorityRequester(vehicleId) == playerId)
+            {
+                vehicleStatus.SetPendingAuthorityRequest(vehicleId, string.Empty);
+                BroadcastVehicleAuthorityState(vehicleId);
+            }
             return;
+        }
 
         if (RPCPlayer.TryGetFirstRiderOnVehicle(vehicleId, playerId, out var nextRider))
         {
@@ -402,7 +415,8 @@ public static class RPCVehicle
         if (!CoopSyncDatabase.AI.TryGet(vehicleId, out var entry) || entry == null || !entry.IsVehicle)
             return;
 
-        RPCPlayer.TryEnsurePrimaryVehicleRider(requesterId, vehicleId);
+        if (!service.IsSelfId(requesterId))
+            RPCPlayer.TryEnsurePrimaryVehicleRider(requesterId, vehicleId);
 
         var authorityId = vehicleStatus.GetVehicleAuthority(vehicleId);
         if (string.IsNullOrEmpty(authorityId))
@@ -458,7 +472,13 @@ public static class RPCVehicle
         if (!IsKnownPlayerInGame(authorityId))
             return true;
 
-        if (!RPCPlayer.IsPrimaryVehicleRider(authorityId, vehicleId))
+        if (NetService.Instance.IsSelfId(authorityId))
+        {
+            var status = SendLocalVehicleStatus.Instance;
+            if (!status || !status.TryGetLocalVehicleInfo(out var mountedId, out _) || mountedId != vehicleId)
+                return true;
+        }
+        else if (!RPCPlayer.IsPrimaryVehicleRider(authorityId, vehicleId))
             return true;
 
         return !TryResolvePlayerCharacter(authorityId, out var character) || IsCharacterDead(character);
@@ -568,7 +588,7 @@ public static class RPCVehicle
         if (!string.Equals(pending, requesterId, StringComparison.Ordinal))
             return;
 
-        if (approved)
+        if (approved && !IsVehicleAuthorityUnavailable(vehicleId, requesterId))
             ServerAssignVehicleAuthority(vehicleId, requesterId);
         else
         {

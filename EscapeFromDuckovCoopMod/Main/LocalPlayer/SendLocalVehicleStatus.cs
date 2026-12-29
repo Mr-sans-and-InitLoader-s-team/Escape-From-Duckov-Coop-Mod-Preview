@@ -7,7 +7,6 @@ public class SendLocalVehicleStatus : MonoBehaviour
 {
     public static SendLocalVehicleStatus Instance;
 
-    private const float MaxVehicleFindDistance = 8f;
     private const float MinPositionDeltaSqr = 0.0025f;
     private const float MinRotationDelta = 1.5f;
     private const float MinSendInterval = 0.045f;
@@ -45,13 +44,32 @@ public class SendLocalVehicleStatus : MonoBehaviour
         Instance = this;
     }
 
+    internal void ResetDrivingState()
+    {
+        VehicleAuthorities.Clear();
+        VehiclePendingRequesters.Clear();
+        _lastVehicleId = 0;
+        _lastClaimRequestVehicleId = 0;
+        _hasLastSent = false;
+        _forceNextVehicleSend = false;
+    }
+
     public void SendVehicleTransformUpdate()
     {
         if (localPlayerStatus == null || !networkStarted) return;
 
         TrySendNearbyVehicleItemState();
 
-        if (!TryGetLocalVehicle(out var vehicleId, out var vehicle))
+        var mounted = TryGetLocalVehicle(out var vehicleId, out var vehicle);
+        if (_lastVehicleId != vehicleId)
+        {
+            if (IsServer && _lastVehicleId != 0)
+                RPCVehicle.ServerHandleVehicleAuthorityDismounted(_lastVehicleId, localPlayerStatus.EndPoint);
+            _lastVehicleId = vehicleId;
+            _hasLastSent = false;
+        }
+
+        if (!mounted)
             return;
 
         if (!CanLocalSendForVehicle(vehicleId))
@@ -70,9 +88,6 @@ public class SendLocalVehicleStatus : MonoBehaviour
 
         TrySendVehicleItemState(vehicleId, vehicle, true);
 
-        if (_hasLastSent && _lastVehicleId != vehicleId)
-            _hasLastSent = false;
-
         UpdateSendBudget();
         var forceSend = _forceNextVehicleSend;
 
@@ -85,7 +100,7 @@ public class SendLocalVehicleStatus : MonoBehaviour
 
         var now = Time.unscaledTimeAsDouble;
         var velocity = Vector3.zero;
-        if (_lastSentTime > 0d)
+        if (_hasLastSent && _lastSentTime > 0d)
         {
             var dt = now - _lastSentTime;
             if (dt > 1e-6)
@@ -117,7 +132,6 @@ public class SendLocalVehicleStatus : MonoBehaviour
         _lastSentRotation = rotation;
         _lastSentTime = now;
         _hasLastSent = true;
-        _lastVehicleId = vehicleId;
         _forceNextVehicleSend = false;
 
         if (IsServer && CoopSyncDatabase.AI.TryGet(vehicleId, out var entry) && entry != null && entry.IsVehicle)
@@ -379,51 +393,41 @@ public class SendLocalVehicleStatus : MonoBehaviour
         RPCVehicle.SendVehicleItemState(vehicleId, snapshot);
     }
 
+    internal static bool IsLocalDriver(CharacterMainControl vehicle)
+    {
+        return vehicle && vehicle.isVehicle && LevelManager.Instance &&
+               LevelManager.Instance.ControllingCharacter == vehicle && LocalDriverId() != 0;
+    }
+
+    internal static int LocalDriverId()
+    {
+        if (!Instance || !Instance.networkStarted || !Instance.TryGetLocalVehicle(out var id, out _))
+            return 0;
+
+        // The native action starts before the first authority reply. A known passenger must still interpolate.
+        return !Instance.HasVehicleAuthority(id) || Instance.IsLocalAuthorityForVehicle(id) ? id : 0;
+    }
+
     private bool TryGetLocalVehicle(out int vehicleId, out CharacterMainControl vehicle)
     {
-        vehicleId = 0;
-        vehicle = null;
-
         var level = LevelManager.Instance;
-        var controlling = level != null ? level.ControllingCharacter : null;
-        if (controlling != null && controlling.isVehicle)
-        {
-            var resolvedId = ResolveVehicleId(controlling);
-            if (resolvedId != 0)
-            {
-                vehicleId = resolvedId;
-                vehicle = controlling;
-                return true;
-            }
-        }
+        vehicle = level ? level.ControllingCharacter : null;
+        vehicleId = vehicle && vehicle.isVehicle ? ResolveVehicleId(vehicle) : 0;
+        if (vehicleId != 0)
+            return true;
 
-        var mainControl = CharacterMainControl.Main;
-        if (mainControl == null || mainControl.modelRoot == null)
-            return false;
-
-        var model = mainControl.modelRoot.Find("0_CharacterModel_Custom_Template(Clone)");
-        if (model == null)
-            return false;
-
-        var animCtrl = model.GetComponent<CharacterAnimationControl_MagicBlend>();
-        if (animCtrl == null || animCtrl.animator == null)
-            return false;
-
-        if (animCtrl.animator.GetInteger("VehicleType") <= 0)
-            return false;
-
-        vehicleId = FindNearestVehicleId(mainControl.transform.position, MaxVehicleFindDistance);
-        if (vehicleId == 0)
-            return false;
-
-        vehicle = COOPManager.AI?.TryGetCharacter(vehicleId);
-        return vehicle != null;
+        vehicle = null;
+        return false;
     }
 
     public static int ResolveVehicleId(CharacterMainControl vehicle)
     {
         if (vehicle == null)
             return 0;
+
+        var replica = vehicle.GetComponent<RemoteAIReplicaTag>();
+        if (replica && replica.Id != 0)
+            return replica.Id;
 
         foreach (var entry in CoopSyncDatabase.AI.Entries)
         {

@@ -1863,101 +1863,10 @@ public sealed partial class AISyncService
         if (_localAuthoritativeVehicleFrame != frame)
         {
             _localAuthoritativeVehicleFrame = frame;
-            _localAuthoritativeVehicleId = ResolveLocalAuthoritativeVehicleId();
+            _localAuthoritativeVehicleId = SendLocalVehicleStatus.LocalDriverId();
         }
 
         return _localAuthoritativeVehicleId != 0 && _localAuthoritativeVehicleId == entry.Id;
-    }
-
-    private int ResolveLocalAuthoritativeVehicleId()
-    {
-        if (IsServer)
-            return 0;
-
-        var level = LevelManager.Instance;
-        var controlling = level != null ? level.ControllingCharacter : null;
-        if (controlling != null && controlling.isVehicle)
-        {
-            var controllingId = ResolveVehicleId(controlling);
-            if (controllingId != 0 &&
-                (SendLocalVehicleStatus.Instance == null ||
-                 SendLocalVehicleStatus.Instance.IsLocalAuthorityForVehicle(controllingId)))
-            {
-                return controllingId;
-            }
-        }
-
-        var service = Service;
-        var localStatus = service?.localPlayerStatus;
-        if (localStatus == null || !localStatus.IsInGame)
-            return 0;
-
-        var mainControl = CharacterMainControl.Main;
-        if (mainControl == null)
-            return 0;
-
-        var model = mainControl.modelRoot
-            ? mainControl.modelRoot.Find("0_CharacterModel_Custom_Template(Clone)")
-            : null;
-        if (model == null)
-            return 0;
-
-        var animCtrl = model.GetComponent<CharacterAnimationControl_MagicBlend>();
-        if (animCtrl == null || animCtrl.animator == null)
-            return 0;
-
-        if (animCtrl.animator.GetInteger("VehicleType") <= 0)
-            return 0;
-
-        var nearestId = FindNearestVehicleId(localStatus.Position, 6f);
-        if (nearestId == 0)
-            return 0;
-
-        return SendLocalVehicleStatus.Instance == null ||
-               SendLocalVehicleStatus.Instance.IsLocalAuthorityForVehicle(nearestId)
-            ? nearestId
-            : 0;
-    }
-
-    private static int ResolveVehicleId(CharacterMainControl vehicle)
-    {
-        if (vehicle == null)
-            return 0;
-
-        foreach (var entry in CoopSyncDatabase.AI.Entries)
-        {
-            if (entry == null || !entry.IsVehicle || entry.Status == AIStatus.Dead)
-                continue;
-
-            var cmc = COOPManager.AI?.TryGetCharacter(entry.Id);
-            if (cmc == vehicle)
-                return entry.Id;
-        }
-
-        return 0;
-    }
-
-    private static int FindNearestVehicleId(Vector3 position, float maxDistance)
-    {
-        var maxSqr = maxDistance * maxDistance;
-        var bestId = 0;
-        var bestSqr = float.MaxValue;
-
-        foreach (var entry in CoopSyncDatabase.AI.Entries)
-        {
-            if (entry == null || !entry.IsVehicle || entry.Status == AIStatus.Dead)
-                continue;
-
-            var anchor = GetEntryAnchor(entry);
-            var distSqr = (anchor - position).sqrMagnitude;
-            if (distSqr > maxSqr || distSqr >= bestSqr)
-                continue;
-
-            bestSqr = distSqr;
-            bestId = entry.Id;
-        }
-
-        return bestId;
     }
 
     private bool IsPeerWithinRange(NetPeer peer, Vector3 anchor, float range)
@@ -2796,6 +2705,7 @@ public sealed partial class AISyncService
            // MultiplyCharacterStat(characterItemInstance,"RunSpeed", cmc.characterPreset.moveSpeedFactor);
             
             ApplyVehicleState(cmc, entry);
+            ApplyVehicleMovementPreset(cmc);
             RPCVehicle.TryApplyCachedVehicleItemState(entry.Id, cmc);
             ApplySpecialAttachments(cmc,entry);
             cmc.SetTeam(entry.Team);
@@ -2897,6 +2807,37 @@ public sealed partial class AISyncService
     {
         return generation == _clientReplicaSpawnGeneration && Service != null && Service.networkStarted && !IsServer &&
                ShouldHaveClientReplica(entry) && CoopSyncDatabase.AI.TryGet(entry.Id, out var current) && ReferenceEquals(entry, current);
+    }
+
+    private static void ApplyVehicleMovementPreset(CharacterMainControl vehicle)
+    {
+        var preset = vehicle.characterPreset;
+        if (!vehicle.isVehicle || !preset || !preset.isVehicle || !vehicle.movementControl)
+            return;
+
+        // Replica creation bypasses CharacterRandomPreset.CreateCharacterAsync.
+        vehicle.movementControl.onlyMoveForward = preset.onlyMoveForward;
+        vehicle.onlyAimForward = preset.onlyAimForward;
+        vehicle.movementControl.SetPushCharacter(preset.pushCharacter);
+
+        // Speeds come from the host. Only copy fixed acceleration values, never re-roll a stat.
+        var item = vehicle.CharacterItem;
+        if (!item || AccessTools.Field(typeof(CharacterRandomPreset), "setStats")?.GetValue(preset)
+            is not System.Collections.IEnumerable stats)
+            return;
+
+        foreach (var stat in stats)
+        {
+            var record = Traverse.Create(stat);
+            var key = record.Field<string>("statName").Value;
+            if (key != "WalkAcc" && key != "RunAcc")
+                continue;
+
+            var range = record.Field<Vector2>("statBaseValue").Value;
+            var target = item.GetStat(key.GetHashCode());
+            if (target != null && range.x == range.y)
+                target.BaseValue = range.x;
+        }
     }
 
     private void TryApplyVehicleSpeedStats(Item characterItemInstance, AISyncEntry entry)
@@ -4010,13 +3951,6 @@ public sealed partial class AISyncService
         private Quaternion _lastPushedRotation;
         private Vector3 _targetPosition;
         private Quaternion _targetRotation;
-        private Animator _localVehicleAnimator;
-        private bool _hasLastLocalPosition;
-        private Vector3 _lastLocalPosition;
-        private static readonly int MoveSpeedHash = Animator.StringToHash("MoveSpeed");
-        private static readonly int MoveDirXHash = Animator.StringToHash("MoveDirX");
-        private static readonly int MoveDirYHash = Animator.StringToHash("MoveDirY");
-        private static readonly int VehicleTypeHash = Animator.StringToHash("VehicleType");
 
         public RemoteAIReplica(int id, GameObject instance, CharacterMainControl character, AISyncEntry entry, AISyncService service)
         {
@@ -4291,14 +4225,12 @@ public sealed partial class AISyncService
         {
             if (!Instance || !Character) return;
 
-            var localAuthVehicle = false;
-            if (_isVehicle && _service != null && CoopSyncDatabase.AI.TryGet(Id, out var entry) && entry != null)
-                localAuthVehicle = _service.IsLocalAuthoritativeVehicle(entry);
-
-            if (localAuthVehicle)
-                ApplyLocalVehicleAnimation(deltaTime);
-            else
-                _hasLastLocalPosition = false;
+            if (_isVehicle && SendLocalVehicleStatus.IsLocalDriver(Character))
+            {
+                if (_netInterp && _netInterp.enabled) _netInterp.enabled = false;
+                if (_animInterp && _animInterp.enabled) _animInterp.enabled = false;
+                return;
+            }
 
             if (_netInterp != null)
                 return;
@@ -4309,91 +4241,6 @@ public sealed partial class AISyncService
 
             if (Character.characterModel)
                 Character.characterModel.transform.rotation = nextRotation;
-        }
-
-        private void ApplyLocalVehicleAnimation(float deltaTime)
-        {
-            var animator = ResolveLocalVehicleAnimator();
-            if (!animator)
-                return;
-
-            var position = Character.transform.position;
-            if (!_hasLastLocalPosition)
-            {
-                _lastLocalPosition = position;
-                _hasLastLocalPosition = true;
-                TrySetFloat(animator, MoveSpeedHash, 0f);
-                TrySetFloat(animator, MoveDirXHash, 0f);
-                TrySetFloat(animator, MoveDirYHash, 0f);
-                return;
-            }
-
-            var dt = Mathf.Max(0.0001f, deltaTime);
-            var speed = (position - _lastLocalPosition).magnitude / dt;
-            _lastLocalPosition = position;
-
-            var moving = speed > 0.08f;
-            TrySetFloat(animator, MoveSpeedHash, moving ? Mathf.Clamp(speed, 0f, 6f) : 0f);
-            TrySetFloat(animator, MoveDirXHash, 0f);
-            TrySetFloat(animator, MoveDirYHash, moving ? 1f : 0f);
-
-            var vehicleType = Character.ridingVehicleType > 0 ? Character.ridingVehicleType : Character.vehicleAnimationType;
-            if (vehicleType > 0)
-                TrySetInt(animator, VehicleTypeHash, vehicleType);
-        }
-
-        private Animator ResolveLocalVehicleAnimator()
-        {
-            if (_localVehicleAnimator)
-                return _localVehicleAnimator;
-
-            var model = Character ? Character.characterModel : null;
-            if (!model)
-                return null;
-
-            var basic = model.GetComponent<CharacterAnimationControl>();
-            if (basic != null && basic.animator != null)
-                _localVehicleAnimator = basic.animator;
-
-            if (!_localVehicleAnimator)
-            {
-                var magic = model.GetComponent<CharacterAnimationControl_MagicBlend>();
-                if (magic != null && magic.animator != null)
-                    _localVehicleAnimator = magic.animator;
-            }
-
-            if (!_localVehicleAnimator)
-                _localVehicleAnimator = model.GetComponentInChildren<Animator>(true);
-
-            return _localVehicleAnimator;
-        }
-
-        private static void TrySetFloat(Animator animator, int hash, float value)
-        {
-            if (!animator) return;
-            var parameters = animator.parameters;
-            for (var i = 0; i < parameters.Length; i++)
-            {
-                if (parameters[i].nameHash == hash && parameters[i].type == AnimatorControllerParameterType.Float)
-                {
-                    animator.SetFloat(hash, value);
-                    return;
-                }
-            }
-        }
-
-        private static void TrySetInt(Animator animator, int hash, int value)
-        {
-            if (!animator) return;
-            var parameters = animator.parameters;
-            for (var i = 0; i < parameters.Length; i++)
-            {
-                if (parameters[i].nameHash == hash && parameters[i].type == AnimatorControllerParameterType.Int)
-                {
-                    animator.SetInteger(hash, value);
-                    return;
-                }
-            }
         }
 
         public void ApplyHealth(float max, float current, float bodyArmor, float headArmor)

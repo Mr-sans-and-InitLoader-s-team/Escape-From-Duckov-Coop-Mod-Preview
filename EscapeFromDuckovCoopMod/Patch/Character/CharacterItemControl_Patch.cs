@@ -38,7 +38,7 @@ internal static class Patch_MagicBlend_Update_ForRemote
     {
         // 远端实体：禁用本地“写Animator参数”的逻辑，避免覆盖网络同步
         if (__instance && __instance.GetComponentInParent<RemoteReplicaTag>() != null)
-            return false;
+            return SendLocalVehicleStatus.IsLocalDriver(__instance.characterMainControl);
         return true;
     }
 }
@@ -50,7 +50,7 @@ internal static class Patch_CharacterAnimationControl_Update_ForRemote
     {
         // 远端实体：禁用本地“写Animator参数”的逻辑，避免覆盖网络同步
         if (__instance && __instance.GetComponentInParent<RemoteReplicaTag>() != null)
-            return false;
+            return SendLocalVehicleStatus.IsLocalDriver(__instance.characterMainControl);
         return true;
     }
 }

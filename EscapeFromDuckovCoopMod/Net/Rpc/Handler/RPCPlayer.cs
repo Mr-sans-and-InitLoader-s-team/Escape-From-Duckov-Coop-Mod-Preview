@@ -531,6 +531,7 @@ namespace EscapeFromDuckovCoopMod
         {
             _playerVehicleBindings.Clear();
             _nextMountedPoseLogTimes.Clear();
+            SendLocalVehicleStatus.Instance?.ResetDrivingState();
         }
 
         private static bool IsActivePlayerId(string playerId)

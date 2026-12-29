@@ -85,6 +85,154 @@
       "value": "現在の接続数:"
     },
     {
+      "key": "ui.backups.title",
+      "value": "バックアップ"
+    },
+    {
+      "key": "ui.backups.slot",
+      "value": "スロット {0}"
+    },
+    {
+      "key": "ui.backups.current",
+      "value": "現在のスロット {0}"
+    },
+    {
+      "key": "ui.backups.regular",
+      "value": "協力プレイ"
+    },
+    {
+      "key": "ui.backups.raid",
+      "value": "出撃前"
+    },
+    {
+      "key": "ui.backups.restore",
+      "value": "復元する"
+    },
+    {
+      "key": "ui.backups.noBackups",
+      "value": "このスロットには該当するバックアップがありません。"
+    },
+    {
+      "key": "ui.backups.latest",
+      "value": "最新"
+    },
+    {
+      "key": "ui.backups.invalid",
+      "value": "読み込めません。別のバックアップを選んでください。"
+    },
+    {
+      "key": "ui.backups.offline",
+      "value": "プレビューのみです。復元するには接続を切り、メインメニューに戻ってください。"
+    },
+    {
+      "key": "ui.backups.incomplete",
+      "value": "キャラクターまたは倉庫のデータがないため、プレビューのみ可能です。"
+    },
+    {
+      "key": "ui.backups.hint",
+      "value": "プレビューではセーブデータは変更されません。復元先のスロットを選べます。"
+    },
+    {
+      "key": "ui.backups.error",
+      "value": "処理できませんでした。セーブデータまたは協力プレイのログを確認してください。"
+    },
+    {
+      "key": "ui.backups.level",
+      "value": "レベル"
+    },
+    {
+      "key": "ui.backups.day",
+      "value": "日数"
+    },
+    {
+      "key": "ui.backups.time",
+      "value": "プレイ時間"
+    },
+    {
+      "key": "ui.backups.quests",
+      "value": "完了クエスト"
+    },
+    {
+      "key": "ui.backups.money",
+      "value": "預金"
+    },
+    {
+      "key": "ui.backups.storage",
+      "value": "倉庫"
+    },
+    {
+      "key": "ui.backups.gear",
+      "value": "装備"
+    },
+    {
+      "key": "ui.backups.bag",
+      "value": "バッグ"
+    },
+    {
+      "key": "ui.backups.safe",
+      "value": "金庫"
+    },
+    {
+      "key": "ui.backups.search",
+      "value": "アイテム名または ID で検索"
+    },
+    {
+      "key": "ui.backups.durability",
+      "value": "耐久値 {0}"
+    },
+    {
+      "key": "ui.backups.missing",
+      "value": "この項目のデータはありません。"
+    },
+    {
+      "key": "ui.backups.empty",
+      "value": "アイテムはありません。"
+    },
+    {
+      "key": "ui.backups.noMatches",
+      "value": "該当するアイテムがありません。"
+    },
+    {
+      "key": "ui.backups.choose",
+      "value": "復元先のスロットを選択"
+    },
+    {
+      "key": "ui.backups.source",
+      "value": "復元元のスロット {0}　·　{1}"
+    },
+    {
+      "key": "ui.backups.cancel",
+      "value": "キャンセル"
+    },
+    {
+      "key": "ui.backups.confirm",
+      "value": "スロット {0} に復元"
+    },
+    {
+      "key": "ui.backups.vacant",
+      "value": "空きスロット"
+    },
+    {
+      "key": "ui.backups.create",
+      "value": "空きスロット {0} に復元し、「続きから」でこのセーブデータを開きます。"
+    },
+    {
+      "key": "ui.backups.overwrite",
+      "value": "スロット {0} を上書きし、「続きから」の対象にします。元のデータはそのスロットの協力プレイ用バックアップに保存されます。最大 5 件まで保持します。"
+    },
+    {
+      "key": "ui.backups.changed",
+      "value": "セーブデータ、バックアップまたは接続状態が変わりました。選択し直してください。"
+    },
+    {
+      "key": "ui.backups.success",
+      "value": "スロット {0} に復元しました。画面を閉じて「続きから」を選んでください。"
+    },
+    {
+      "key": "ui.backups.missingItems",
+      "value": "不明なアイテムがあります。ロード前に元のアイテム MOD を有効にしてください。"
+    },
+    {
       "key": "ui.playerStatus.toggle",
       "value": "プレイヤー一覧"
     },

@@ -17,10 +17,12 @@ internal sealed class RaidItemCheckpoint
     private byte[] _last;
     internal readonly string Slot = SavesSystem.CurrentFilePath;
 
+    internal static string Root => Path.Combine(Application.persistentDataPath, "CoopRecovery", SavesSystem.SavesFolder);
+    internal static string DirectoryFor(int slot) => Path.Combine(Root, Path.GetFileNameWithoutExtension(SavesSystem.GetSaveFileName(slot)));
+
     internal RaidItemCheckpoint()
     {
-        _directory = Path.Combine(Application.persistentDataPath, "CoopRecovery", SavesSystem.SavesFolder,
-            Path.GetFileNameWithoutExtension(Slot));
+        _directory = DirectoryFor(SavesSystem.CurrentSlot);
         _save = Path.Combine(Application.persistentDataPath, Slot);
         _path = Path.Combine(_directory, "carried.es3");
     }

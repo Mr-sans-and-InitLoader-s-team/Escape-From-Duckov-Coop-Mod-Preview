@@ -85,6 +85,154 @@
       "value": "Aktuelle Verbindungen:"
     },
     {
+      "key": "ui.backups.title",
+      "value": "Sicherungen"
+    },
+    {
+      "key": "ui.backups.slot",
+      "value": "Spielstand {0}"
+    },
+    {
+      "key": "ui.backups.current",
+      "value": "Aktiver Spielstand {0}"
+    },
+    {
+      "key": "ui.backups.regular",
+      "value": "Koop"
+    },
+    {
+      "key": "ui.backups.raid",
+      "value": "Vor Einsatz"
+    },
+    {
+      "key": "ui.backups.restore",
+      "value": "Wiederherstellen"
+    },
+    {
+      "key": "ui.backups.noBackups",
+      "value": "Keine Sicherungen dieser Art für diesen Spielstand."
+    },
+    {
+      "key": "ui.backups.latest",
+      "value": "Neueste"
+    },
+    {
+      "key": "ui.backups.invalid",
+      "value": "Diese Sicherung ist nicht lesbar. Wähle eine andere."
+    },
+    {
+      "key": "ui.backups.offline",
+      "value": "Nur Vorschau. Trenne die Verbindung und kehre zur Wiederherstellung ins Hauptmenü zurück."
+    },
+    {
+      "key": "ui.backups.incomplete",
+      "value": "Charakter- oder Lagerdaten fehlen. Nur Vorschau."
+    },
+    {
+      "key": "ui.backups.hint",
+      "value": "Die Vorschau ändert keine Spielstände. Beim Wiederherstellen kannst du das Ziel wählen."
+    },
+    {
+      "key": "ui.backups.error",
+      "value": "Vorgang fehlgeschlagen. Prüfe die Spielstände oder das Koop-Protokoll."
+    },
+    {
+      "key": "ui.backups.level",
+      "value": "Stufe"
+    },
+    {
+      "key": "ui.backups.day",
+      "value": "Tage"
+    },
+    {
+      "key": "ui.backups.time",
+      "value": "Spielzeit"
+    },
+    {
+      "key": "ui.backups.quests",
+      "value": "Aufträge erledigt"
+    },
+    {
+      "key": "ui.backups.money",
+      "value": "Guthaben"
+    },
+    {
+      "key": "ui.backups.storage",
+      "value": "Lager"
+    },
+    {
+      "key": "ui.backups.gear",
+      "value": "Ausrüstung"
+    },
+    {
+      "key": "ui.backups.bag",
+      "value": "Rucksack"
+    },
+    {
+      "key": "ui.backups.safe",
+      "value": "Tresor"
+    },
+    {
+      "key": "ui.backups.search",
+      "value": "Nach Name oder ID suchen"
+    },
+    {
+      "key": "ui.backups.durability",
+      "value": "Haltbarkeit {0}"
+    },
+    {
+      "key": "ui.backups.missing",
+      "value": "Diese Sicherung enthält hierfür keine Daten."
+    },
+    {
+      "key": "ui.backups.empty",
+      "value": "Keine Gegenstände."
+    },
+    {
+      "key": "ui.backups.noMatches",
+      "value": "Keine Treffer."
+    },
+    {
+      "key": "ui.backups.choose",
+      "value": "Zielspeicherplatz wählen"
+    },
+    {
+      "key": "ui.backups.source",
+      "value": "Sicherung von Spielstand {0}   ·   {1}"
+    },
+    {
+      "key": "ui.backups.cancel",
+      "value": "Abbrechen"
+    },
+    {
+      "key": "ui.backups.confirm",
+      "value": "Auf Platz {0} wiederherstellen"
+    },
+    {
+      "key": "ui.backups.vacant",
+      "value": "Leer"
+    },
+    {
+      "key": "ui.backups.create",
+      "value": "Die Sicherung wird auf dem leeren Platz {0} gespeichert und für „Fortsetzen“ ausgewählt."
+    },
+    {
+      "key": "ui.backups.overwrite",
+      "value": "Spielstand {0} wird überschrieben und für „Fortsetzen“ ausgewählt. Der bisherige Spielstand bleibt in den Koop-Sicherungen dieses Platzes erhalten. Es werden bis zu fünf aufbewahrt."
+    },
+    {
+      "key": "ui.backups.changed",
+      "value": "Spielstand, Sicherung oder Sitzung geändert. Bitte erneut auswählen und bestätigen."
+    },
+    {
+      "key": "ui.backups.success",
+      "value": "Auf Platz {0} wiederhergestellt. Schließe das Fenster und wähle „Fortsetzen“."
+    },
+    {
+      "key": "ui.backups.missingItems",
+      "value": "Unbekannte Gegenstände. Aktiviere vor dem Laden die ursprünglichen Gegenstands-Mods."
+    },
+    {
       "key": "ui.playerStatus.toggle",
       "value": "Spielerliste"
     },

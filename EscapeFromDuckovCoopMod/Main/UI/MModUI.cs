@@ -39,6 +39,7 @@ public class MModUI : MonoBehaviour
     private Canvas _canvas;
     private Image _menuShade;
     private CoopModeSelectionUI _modeSelection;
+    private SaveBackupBrowser _backups;
     private float _nextFestivalCheck;
     private MModUIComponents _components;
     private MModUILayoutBuilder _layoutBuilder;
@@ -237,7 +238,11 @@ public class MModUI : MonoBehaviour
         }
 
         // 切换主界面显示
-        if (Input.GetKeyDown(toggleUIKey))
+        if (_backups)
+        {
+            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(toggleUIKey)) _backups.Back();
+        }
+        else if (Input.GetKeyDown(toggleUIKey))
         {
             showUI = !showUI;
             if (_components?.MainPanel != null)
@@ -248,7 +253,7 @@ public class MModUI : MonoBehaviour
 
         // 切换聊天窗口（Enter）
         var enterPressed = Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
-        if (enterPressed && !(_modeSelection && _modeSelection.IsOpen))
+        if (enterPressed && !_backups && !(_modeSelection && _modeSelection.IsOpen))
         {
             if (IsChatTyping())
                 SubmitChatMessage();
@@ -620,6 +625,11 @@ public class MModUI : MonoBehaviour
     }
 
     internal void OnChooseCoopMode() => _modeSelection?.Show();
+
+    internal void OpenSaveBackups()
+    {
+        if (!_backups) _backups = SaveBackupBrowser.Open(this, _canvas.transform);
+    }
 
     internal void ShowDisconnectNotice(bool returning)
     {

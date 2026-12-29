@@ -85,6 +85,154 @@
       "value": "Current Connections:"
     },
     {
+      "key": "ui.backups.title",
+      "value": "Save backups"
+    },
+    {
+      "key": "ui.backups.slot",
+      "value": "Slot {0}"
+    },
+    {
+      "key": "ui.backups.current",
+      "value": "Current slot {0}"
+    },
+    {
+      "key": "ui.backups.regular",
+      "value": "Co-op"
+    },
+    {
+      "key": "ui.backups.raid",
+      "value": "Pre-raid"
+    },
+    {
+      "key": "ui.backups.restore",
+      "value": "Restore backup"
+    },
+    {
+      "key": "ui.backups.noBackups",
+      "value": "No backups of this type for this slot."
+    },
+    {
+      "key": "ui.backups.latest",
+      "value": "Latest"
+    },
+    {
+      "key": "ui.backups.invalid",
+      "value": "This backup cannot be read. Choose a different one."
+    },
+    {
+      "key": "ui.backups.offline",
+      "value": "Preview only. Disconnect and return to the main menu to restore a save."
+    },
+    {
+      "key": "ui.backups.incomplete",
+      "value": "Character or storage data is missing. Preview only."
+    },
+    {
+      "key": "ui.backups.hint",
+      "value": "Previewing leaves saves unchanged. You can choose a destination when you restore."
+    },
+    {
+      "key": "ui.backups.error",
+      "value": "Could not complete the operation. Check the save files or co-op log."
+    },
+    {
+      "key": "ui.backups.level",
+      "value": "Level"
+    },
+    {
+      "key": "ui.backups.day",
+      "value": "Days"
+    },
+    {
+      "key": "ui.backups.time",
+      "value": "Play time"
+    },
+    {
+      "key": "ui.backups.quests",
+      "value": "Quests done"
+    },
+    {
+      "key": "ui.backups.money",
+      "value": "Balance"
+    },
+    {
+      "key": "ui.backups.storage",
+      "value": "Storage"
+    },
+    {
+      "key": "ui.backups.gear",
+      "value": "Gear"
+    },
+    {
+      "key": "ui.backups.bag",
+      "value": "Backpack"
+    },
+    {
+      "key": "ui.backups.safe",
+      "value": "Safe"
+    },
+    {
+      "key": "ui.backups.search",
+      "value": "Search by name or ID"
+    },
+    {
+      "key": "ui.backups.durability",
+      "value": "Durability {0}"
+    },
+    {
+      "key": "ui.backups.missing",
+      "value": "This backup has no data for this section."
+    },
+    {
+      "key": "ui.backups.empty",
+      "value": "No items here."
+    },
+    {
+      "key": "ui.backups.noMatches",
+      "value": "No matching items."
+    },
+    {
+      "key": "ui.backups.choose",
+      "value": "Choose a destination slot"
+    },
+    {
+      "key": "ui.backups.source",
+      "value": "Backup from slot {0}   ·   {1}"
+    },
+    {
+      "key": "ui.backups.cancel",
+      "value": "Cancel"
+    },
+    {
+      "key": "ui.backups.confirm",
+      "value": "Restore to slot {0}"
+    },
+    {
+      "key": "ui.backups.vacant",
+      "value": "Empty slot"
+    },
+    {
+      "key": "ui.backups.create",
+      "value": "Write this backup to empty slot {0} and make it the active save for Continue."
+    },
+    {
+      "key": "ui.backups.overwrite",
+      "value": "This will overwrite slot {0} and make it the active save for Continue. The previous save will be kept in that slot’s co-op backups. Up to five are retained."
+    },
+    {
+      "key": "ui.backups.changed",
+      "value": "The save, backup or session changed. Select the backup and confirm again."
+    },
+    {
+      "key": "ui.backups.success",
+      "value": "Restored to slot {0}. Close this window and select Continue to load it."
+    },
+    {
+      "key": "ui.backups.missingItems",
+      "value": "Some items are unknown. Enable the original item mods before loading."
+    },
+    {
       "key": "ui.playerStatus.toggle",
       "value": "Player List"
     },

@@ -420,6 +420,9 @@ public class MModUILayoutBuilder
             _ui.StartCoroutine(_ui.AnimatePanel(_components.PlayerStatusPanel, _ui.showPlayerStatusWindow));
         }, -1, MModUI.GlassTheme.ButtonBg, 40, 15);
 
+        _ui.CreateModernButton("SaveBackups", actions.transform, CoopLocalization.Get("ui.backups.title"),
+            _ui.OpenSaveBackups, -1, MModUI.GlassTheme.ButtonBg, 40, 15);
+
         _ui.CreateModernButton("AISyncSettings", actions.transform, CoopLocalization.Get("ui.actions.settings"), () =>
         {
             _ui.ToggleAISyncSettings();

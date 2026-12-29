@@ -85,6 +85,154 @@
       "value": "Текущие подключения:"
     },
     {
+      "key": "ui.backups.title",
+      "value": "Копии сохранений"
+    },
+    {
+      "key": "ui.backups.slot",
+      "value": "Слот {0}"
+    },
+    {
+      "key": "ui.backups.current",
+      "value": "Текущий слот {0}"
+    },
+    {
+      "key": "ui.backups.regular",
+      "value": "Кооператив"
+    },
+    {
+      "key": "ui.backups.raid",
+      "value": "До вылазки"
+    },
+    {
+      "key": "ui.backups.restore",
+      "value": "Восстановить"
+    },
+    {
+      "key": "ui.backups.noBackups",
+      "value": "В этом слоте пока нет таких копий."
+    },
+    {
+      "key": "ui.backups.latest",
+      "value": "Последняя"
+    },
+    {
+      "key": "ui.backups.invalid",
+      "value": "Копию не удалось прочитать. Выберите другую."
+    },
+    {
+      "key": "ui.backups.offline",
+      "value": "Только просмотр. Чтобы восстановить сохранение, отключитесь и вернитесь в главное меню."
+    },
+    {
+      "key": "ui.backups.incomplete",
+      "value": "Нет данных персонажа или склада. Доступен только просмотр."
+    },
+    {
+      "key": "ui.backups.hint",
+      "value": "Просмотр не меняет сохранения. При восстановлении можно выбрать слот."
+    },
+    {
+      "key": "ui.backups.error",
+      "value": "Не удалось завершить операцию. Проверьте файлы сохранений или журнал кооператива."
+    },
+    {
+      "key": "ui.backups.level",
+      "value": "Уровень"
+    },
+    {
+      "key": "ui.backups.day",
+      "value": "Дни"
+    },
+    {
+      "key": "ui.backups.time",
+      "value": "Время в игре"
+    },
+    {
+      "key": "ui.backups.quests",
+      "value": "Заданий пройдено"
+    },
+    {
+      "key": "ui.backups.money",
+      "value": "Баланс"
+    },
+    {
+      "key": "ui.backups.storage",
+      "value": "Склад"
+    },
+    {
+      "key": "ui.backups.gear",
+      "value": "Снаряжение"
+    },
+    {
+      "key": "ui.backups.bag",
+      "value": "Рюкзак"
+    },
+    {
+      "key": "ui.backups.safe",
+      "value": "Сейф"
+    },
+    {
+      "key": "ui.backups.search",
+      "value": "Поиск по названию или ID"
+    },
+    {
+      "key": "ui.backups.durability",
+      "value": "Прочность {0}"
+    },
+    {
+      "key": "ui.backups.missing",
+      "value": "В копии нет данных для этого раздела."
+    },
+    {
+      "key": "ui.backups.empty",
+      "value": "Нет предметов."
+    },
+    {
+      "key": "ui.backups.noMatches",
+      "value": "Предметы не найдены."
+    },
+    {
+      "key": "ui.backups.choose",
+      "value": "Выберите слот для восстановления"
+    },
+    {
+      "key": "ui.backups.source",
+      "value": "Копия из слота {0}   ·   {1}"
+    },
+    {
+      "key": "ui.backups.cancel",
+      "value": "Отмена"
+    },
+    {
+      "key": "ui.backups.confirm",
+      "value": "Восстановить в слот {0}"
+    },
+    {
+      "key": "ui.backups.vacant",
+      "value": "Пустой слот"
+    },
+    {
+      "key": "ui.backups.create",
+      "value": "Копия будет записана в пустой слот {0} и выбрана для продолжения игры."
+    },
+    {
+      "key": "ui.backups.overwrite",
+      "value": "Слот {0} будет перезаписан и выбран для продолжения игры. Предыдущее сохранение останется в кооперативных копиях этого слота. Хранится до пяти копий."
+    },
+    {
+      "key": "ui.backups.changed",
+      "value": "Сохранение, копия или сеанс изменились. Выберите копию и подтвердите ещё раз."
+    },
+    {
+      "key": "ui.backups.success",
+      "value": "Копия восстановлена в слот {0}. Закройте окно и выберите «Продолжить»."
+    },
+    {
+      "key": "ui.backups.missingItems",
+      "value": "Есть неизвестные предметы. Перед загрузкой включите исходные моды предметов."
+    },
+    {
       "key": "ui.playerStatus.toggle",
       "value": "Список игроков"
     },

@@ -366,8 +366,7 @@ public class NetInterpolator : MonoBehaviour
         if (!own || own != controlling)
             return false;
 
-        var vehicleStatus = SendLocalVehicleStatus.Instance;
-        return vehicleStatus == null || vehicleStatus.IsLocalAuthorityForVehicle(own);
+        return SendLocalVehicleStatus.IsLocalDriver(own);
     }
 
     private struct Snap

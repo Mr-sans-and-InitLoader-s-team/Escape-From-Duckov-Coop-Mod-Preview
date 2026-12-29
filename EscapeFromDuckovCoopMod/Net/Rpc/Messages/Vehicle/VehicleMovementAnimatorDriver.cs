@@ -58,8 +58,10 @@ public sealed class VehicleMovementAnimatorDriver : MonoBehaviour
 
     private void TickAnimator(float deltaTime)
     {
-        if (_vehicle == null)
+        if (_vehicle == null || SendLocalVehicleStatus.IsLocalDriver(_vehicle))
         {
+            _hasLastPosition = false;
+            _movingState = false;
             enabled = false;
             return;
         }

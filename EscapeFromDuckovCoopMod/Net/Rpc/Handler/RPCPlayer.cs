@@ -293,7 +293,8 @@ namespace EscapeFromDuckovCoopMod
                 broadcast.Forward = forward;
                 broadcast.Position = position;
                 broadcast.VehicleId = message.VehicleId;
-                CoopTool.SendRpc(in broadcast, context.Sender);
+                if (st == null || st.PoseRelay.Send(in broadcast))
+                    CoopTool.SendRpc(in broadcast, context.Sender);
                 return;
             }
 
@@ -418,7 +419,9 @@ namespace EscapeFromDuckovCoopMod
                 }
                 var broadcast = message;
                 broadcast.PlayerId = playerId;
-                CoopTool.SendRpc(in broadcast, context.Sender);
+                if (!service.playerStatuses.TryGetValue(context.Sender, out var status) || status == null ||
+                    status.PoseRelay.Send(in broadcast))
+                    CoopTool.SendRpc(in broadcast, context.Sender);
                 return;
             }
 

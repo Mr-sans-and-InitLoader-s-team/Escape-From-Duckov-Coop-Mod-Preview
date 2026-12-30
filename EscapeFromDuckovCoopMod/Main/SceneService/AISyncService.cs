@@ -39,19 +39,15 @@ public sealed partial class AISyncService
     private const float SlowAiSpeedThreshold = 1.2f;
     private const float SlowAiStateIntervalScale = 0.5f;
     private const float SlowAiMinPositionDeltaScale = 0.25f;
-    private const float MovingAiStateInterval = 0.05f;
+    internal const float MovingAiStateInterval = 0.05f;
     private const float SlowAiMinPositionDeltaFloor = 0.01f;
     private const float VehicleStateIntervalFloor = 0.2f;
     private const float VehicleMinPositionDeltaFloor = 0.4f;
     private const float VehicleReplicaKeepAliveDistance = 140f;
     private const float VehicleSnapshotRefreshInterval = 6f;
     private const float VehicleStateSuppressAfterTransformSeconds = 1f;
-    private const float MinSnapshotRefreshIntervalRuntime = 30f;
-    private const float MinServerSnapshotBroadcastIntervalRuntime = 30f;
     private const float PerfLogInterval = 5f;
     private const int MaxReplicaSpawnsPerFrame = 1;
-    private const int ClientEntryCheckBudgetCap = 64;
-    private const int MaxSnapshotChunkEntriesRuntime = 4;
     private const int MaxReliableQueueBeforeSnapshot = 64;
 
     private AISyncTuningSettings Settings => CoopAISettings.Active;
@@ -65,10 +61,10 @@ public sealed partial class AISyncService
     private float MinPositionDelta => Settings.MinPositionDelta;
     private float MinRotationDelta => Settings.MinRotationDelta;
     private float VelocityLerp => Settings.VelocityLerp;
-    private float SnapshotRefreshInterval => Mathf.Max(Settings.SnapshotRefreshInterval, MinSnapshotRefreshIntervalRuntime);
+    private float SnapshotRefreshInterval => Mathf.Max(Settings.SnapshotRefreshInterval, AISyncTuningSettings.MinSnapshotInterval);
     private float SnapshotRequestTimeout => Settings.SnapshotRequestTimeout;
     private float SnapshotRecoveryCooldown => Settings.SnapshotRecoveryCooldown;
-    private int SnapshotChunkSize => Mathf.Min(Settings.SnapshotChunkSize, MaxSnapshotChunkEntriesRuntime);
+    private int SnapshotChunkSize => Mathf.Min(Settings.SnapshotChunkSize, AISyncTuningSettings.MaxSnapshotChunkSize);
     private int MaxStoredBuffs => Settings.MaxStoredBuffs;
     private int MaxSnapshotAppliesPerFrame => Settings.MaxSnapshotAppliesPerFrame;
     private int MaxStateUpdatesPerFrame => Settings.MaxStateUpdatesPerFrame;
@@ -78,7 +74,7 @@ public sealed partial class AISyncService
     private int SnapshotDropResyncThreshold => Settings.SnapshotDropResyncThreshold;
     private int StateDropResyncThreshold => Settings.StateDropResyncThreshold;
     private float ServerControllerRescanInterval => Settings.ServerControllerRescanInterval;
-    private float ServerSnapshotBroadcastInterval => Mathf.Max(Settings.ServerSnapshotBroadcastInterval, MinServerSnapshotBroadcastIntervalRuntime);
+    private float ServerSnapshotBroadcastInterval => Mathf.Max(Settings.ServerSnapshotBroadcastInterval, AISyncTuningSettings.MinSnapshotInterval);
     private float ServerSnapshotRetryInterval => Settings.ServerSnapshotRetryInterval;
 
     public bool IsHostHurt { get; set; }
@@ -230,7 +226,11 @@ public sealed partial class AISyncService
     {
         AdaptiveDetail.Reset();
         AiQuestCredit.Reset();
+        _reliablePriorityUntil = 0f;
         _serverSnapshotChunks.Clear();
+        _nextChunkSend.Clear();
+        _distantStates.Clear();
+        _frameStates.Clear();
         ResetNativeAreas();
         _clientBuffOrder.Clear();
         _clientActivationOrder.Clear();
@@ -312,7 +312,10 @@ public sealed partial class AISyncService
 
     internal void OnSettingsChanged()
     {
-        var now = Time.time;
+        _nextChunkSend.Clear();
+        _distantStates.Clear();
+        _frameStates.Clear();
+        var now = Time.unscaledTime;
         _nextSnapshotRefreshTime = now + SnapshotRefreshInterval;
         _nextServerRescanTime = now + ServerControllerRescanInterval;
         _nextServerSnapshotBroadcastTime = now + ServerSnapshotBroadcastInterval;
@@ -427,12 +430,13 @@ public sealed partial class AISyncService
         if (!IsServer || Service == null || !Service.networkStarted) return;
         if (CheckAndHandleSyncBlock()) return;
         AiQuestCredit.CleanupDeaths();
+        var now = Time.unscaledTime;
+        CheckReliableBacklog(now);
         Server_FlushSnapshotChunks();
 
         if (_serverPendingBuffs.Count > 0)
             ProcessServerBuffQueue();
 
-        var now = Time.unscaledTime;
         var safeDeltaTime = Mathf.Max(deltaTime, 0.0001f);
         foreach (var entry in CoopSyncDatabase.AI.Entries)
         {
@@ -458,7 +462,10 @@ public sealed partial class AISyncService
                 entry.Activated = activatedNow;
                 BroadcastActivationState(entry);
                 if (!activatedNow)
+                {
                     _serverWatchers.Remove(entry.Id);
+                    ForgetDistantState(entry.Id);
+                }
             }
             var watchers = entry.Activated ? GetServerWatchers(entry.Id) : null;
             if (watchers != null)
@@ -539,9 +546,10 @@ public sealed partial class AISyncService
             entry.LastStateSentTime = now;
             entry.LastAnimSample = CaptureAnimSample(entry, controller);
 
-            BroadcastState(entry, watchers, true);
+            BroadcastState(entry, watchers, true, isMoving);
         }
 
+        foreach (var pair in _frameStates) SendFrameStates(pair.Key, pair.Value);
         Server_FlushPendingHealth(now);
 
         if (now >= _nextServerRescanTime)
@@ -563,6 +571,8 @@ public sealed partial class AISyncService
     public void Server_HandleSnapshotRequest(RpcContext context, AISnapshotRequestRpc message)
     {
         if (!IsServer || context.Sender == null) return;
+        if (Service.playerStatuses.TryGetValue(context.Sender, out var player) && player != null)
+            player.SupportsPackedAi = message.SupportsPackedAi;
         if (CheckAndHandleSyncBlock()) return;
         if (_serverSnapshotChunks.ContainsKey(context.Sender)) return;
         if (Service.netManager.GetReliableQueueLength(context.Sender) >= MaxReliableQueueBeforeSnapshot) return;
@@ -590,7 +600,7 @@ public sealed partial class AISyncService
                 {
                     var snapshot = BuildSnapshotEntry(entry);
                     var duplicate = !snapshot.IsVehicle && HasDuplicateSnapshot(entry.Id, in snapshot);
-                    if (!reset && duplicate)
+                    if (!message.ForceFull && duplicate)
                         continue;
                 }
                 else if (string.IsNullOrEmpty(entry.ModelName) && entry.Controller)
@@ -644,16 +654,17 @@ public sealed partial class AISyncService
             _serverWatchers[message.Id] = watchers;
         }
 
-        if (watchers.Add(context.Sender))
-            BroadcastSpawn(entry, watchers);
-        else if (message.Force)
-            BroadcastSpawn(entry, watchers);
+        if (watchers.Add(context.Sender) || message.Force)
+            CoopTool.SendRpcTo(context.Sender, new AISpawnRpc { Entry = BuildSnapshotEntry(entry) });
     }
 
     public void Server_OnPeerDisconnected(NetPeer peer)
     {
         if (!IsServer || peer == null) return;
         _serverSnapshotChunks.Remove(peer);
+        _nextChunkSend.Remove(peer);
+        _distantStates.Remove(peer);
+        _frameStates.Remove(peer);
 
         foreach (var watchers in _serverWatchers.Values)
             watchers?.Remove(peer);
@@ -906,7 +917,7 @@ public sealed partial class AISyncService
 
         UpdateClientFrameBudgetScale(deltaTime);
 
-        var entryBudget = GetDynamicProcessBudget(Mathf.Min(MaxClientEntryChecksPerFrame, ClientEntryCheckBudgetCap), totalEntries);
+        var entryBudget = GetDynamicProcessBudget(Mathf.Min(MaxClientEntryChecksPerFrame, AISyncTuningSettings.MaxClientEntryChecks), totalEntries);
         entryBudget = Mathf.Min(totalEntries, ScaleBudgetForDelta(entryBudget));
         _clientEntryCursor = Mathf.Clamp(_clientEntryCursor, 0, Mathf.Max(0, totalEntries - 1));
 
@@ -1639,6 +1650,7 @@ public sealed partial class AISyncService
         }
 
         _serverWatchers.Remove(entry.Id);
+        ForgetDistantState(entry.Id);
         _serverNextWatcherRefresh.Remove(entry.Id);
         _serverAnimatorCache.Remove(entry.Id);
     }
@@ -1919,7 +1931,11 @@ public sealed partial class AISyncService
         }
 
         for (var i = 0; i < _serverWatcherPruneBuffer.Count; i++)
-            watchers.Remove(_serverWatcherPruneBuffer[i]);
+        {
+            var peer = _serverWatcherPruneBuffer[i];
+            watchers.Remove(peer);
+            if (peer != null && _distantStates.TryGetValue(peer, out var poses)) poses.Remove(entry.Id);
+        }
 
         _serverWatcherPruneBuffer.Clear();
 
@@ -1932,7 +1948,7 @@ public sealed partial class AISyncService
         return watchers;
     }
 
-    private void BroadcastState(AISyncEntry entry, HashSet<NetPeer> watchers = null, bool watchersAlreadyFiltered = false)
+    private void BroadcastState(AISyncEntry entry, HashSet<NetPeer> watchers = null, bool watchersAlreadyFiltered = false, bool moving = false)
     {
         if (!IsServer || entry == null) return;
 
@@ -1974,18 +1990,39 @@ public sealed partial class AISyncService
             return;
         _lastStateSignatures[entry.Id] = signature;
 
-        var writer = RpcWriterPool.Rent();
+        var low = MergeRepeatedUpdates;
+        var reduce = low && watchersAlreadyFiltered && CanReduceDistantState(entry, in message);
+        // With multiple guests, share packet headers within a frame without skipping any updates.
+        var group = Service.playerStatuses.Count > 1;
+        var canPack = (group || low) && message.CanPack;
+        if (!reduce && _distantStates.Count > 0) ForgetDistantState(entry.Id);
+        NetDataWriter standard = null, compact = null;
         try
         {
-            writer.Put((byte)descriptor.Op);
-            message.Serialize(writer);
             var sent = 0;
             foreach (var peer in watchers)
             {
                 if (peer != null && peer.ConnectionState == ConnectionState.Connected &&
                     (watchersAlreadyFiltered || IsPeerWithinRange(peer, anchor, DeactivationRadius) || HasNativeArea(entry.CharacterPresetKey)))
                 {
+                    PlayerStatus player = null;
+                    if (reduce || canPack) Service.playerStatuses.TryGetValue(peer, out player);
+                    if (reduce && player != null && DeferDistantState(peer, player, entry.Controller, in message, moving)) continue;
+                    var packed = canPack && player?.SupportsPackedAi == true;
+                    if (packed && watchersAlreadyFiltered && group)
+                    {
+                        QueueFrameState(peer, in message);
+                        sent++;
+                        continue;
+                    }
+                    var writer = packed ? compact ??= RpcWriterPool.Rent() : standard ??= RpcWriterPool.Rent();
+                    if (writer.Length == 0)
+                    {
+                        writer.Put((byte)descriptor.Op);
+                        message.WriteState(writer, packed);
+                    }
                     peer.Send(writer, descriptor.Delivery);
+                    AITraffic.RecordState(peer, writer.Length);
                     sent++;
                 }
             }
@@ -1993,7 +2030,8 @@ public sealed partial class AISyncService
         }
         finally
         {
-            RpcWriterPool.Return(writer);
+            RpcWriterPool.Return(standard);
+            RpcWriterPool.Return(compact);
         }
     }
 
@@ -2196,7 +2234,14 @@ public sealed partial class AISyncService
         {
             writer.Put((byte)descriptor.Op);
             message.Serialize(writer);
+            var pace = MergeRepeatedUpdates;
+            if ((pace || Service.playerStatuses.Count > 1) && Service.playerStatuses.TryGetValue(peer, out var player) &&
+                player?.SupportsPackedAi == true)
+                AIPacketPacking.CompressSnapshot(writer);
             peer.Send(writer, descriptor.Delivery);
+            AITraffic.RecordSnapshot(peer, writer.Length);
+            if (pace)
+                _nextChunkSend[peer] = Time.unscaledTime + writer.Length * _serverSnapshotChunks.Count / SnapshotBytesPerSecond;
             _perfSnapshotPackets++;
         }
         finally
@@ -3939,6 +3984,7 @@ public sealed partial class AISyncService
         private readonly AISyncService _service;
         private readonly RemoteAIReplicaTag _tag;
         private readonly NetInterpolator _netInterp;
+        private readonly Animator _poseAnimator;
         private readonly bool _isVehicle;
         private bool _deathNotified;
         private bool _suppressHealthReport;
@@ -3975,7 +4021,16 @@ public sealed partial class AISyncService
                 _netInterp.sendInterval = 0.05f;
             }
             if (_tag)
+            {
                 _tag.Id = id;
+                if (!_isVehicle && entry.Team != Teams.player && service.IsOrdinaryEnemy(entry, character))
+                {
+                    _tag.PoseDriver = _netInterp;
+                    var animator = character.characterModel?.GetComponentInChildren<Animator>(true);
+                    if (animator && !animator.applyRootMotion && animator.cullingMode == AnimatorCullingMode.AlwaysAnimate)
+                        _poseAnimator = animator;
+                }
+            }
             if (_health)
             {
                 _health.OnHurtEvent.AddListener(OnHurt);
@@ -4058,6 +4113,13 @@ public sealed partial class AISyncService
                         sample.t = Time.unscaledTimeAsDouble;
                     if (hasNewState)
                     {
+                        if (_poseAnimator)
+                        {
+                            var offscreenOnly = !sample.attack && !sample.dashing && entry.Team != Teams.player &&
+                                                !_service.IsClientEntryInRange(entry, 60f);
+                            var mode = offscreenOnly ? AnimatorCullingMode.CullUpdateTransforms : AnimatorCullingMode.AlwaysAnimate;
+                            if (_poseAnimator.cullingMode != mode) _poseAnimator.cullingMode = mode;
+                        }
                         var radius = AdaptiveDetail.Radius;
                         var distant = radius > 0f && !_isVehicle && entry.Team != Teams.player &&
                             entry.LastKnownVelocity.sqrMagnitude < .0001f && Character.characterPreset &&
@@ -4292,7 +4354,11 @@ public sealed partial class AISyncService
                 _health.OnHurtEvent.RemoveListener(OnHurt);
             }
             if (_tag)
+            {
+                _tag.PoseDriver = null;
                 _tag.SuppressBuffForward = false;
+            }
+            if (_poseAnimator) _poseAnimator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
         }
     }
 }

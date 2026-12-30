@@ -1025,6 +1025,62 @@
       "value": "{0} Ein-/Ausblenden"
     },
     {
+      "key": "ui.aiSettings.traffic.title",
+      "value": "KI-Datenverkehr"
+    },
+    {
+      "key": "ui.aiSettings.traffic.hint",
+      "value": "Für KI-Details den Mauszeiger über den Titel bewegen. Wähle die Angaben neben deiner Versionsnummer."
+    },
+    {
+      "key": "ui.aiSettings.traffic.overlay",
+      "value": "Versionsanzeige"
+    },
+    {
+      "key": "ui.aiSettings.traffic.versionOnly",
+      "value": "Nur Version"
+    },
+    {
+      "key": "ui.aiSettings.traffic.upload",
+      "value": "Upload"
+    },
+    {
+      "key": "ui.aiSettings.traffic.download",
+      "value": "Download"
+    },
+    {
+      "key": "ui.aiSettings.traffic.latency",
+      "value": "Latenz"
+    },
+    {
+      "key": "ui.aiSettings.traffic.states",
+      "value": "KI-Status"
+    },
+    {
+      "key": "ui.aiSettings.traffic.snapshots",
+      "value": "Snapshots"
+    },
+    {
+      "key": "ui.aiSettings.traffic.subtitle",
+      "value": "Pro Sekunde ohne Transport-Overhead. Hosts sehen den Versand pro Gast, Gäste den eigenen Empfang."
+    },
+    {
+      "key": "ui.aiSettings.traffic.empty",
+      "value": "Daten erscheinen, sobald du einem Host beitrittst oder sich ein Gast verbindet."
+    },
+    {
+      "key": "ui.aiSettings.traffic.row",
+      "value": "{0}     Zustände {1}/s · {2} B/s     Snapshot-Blöcke {3}/s · {4} B/s"
+    },
+    {
+      "key": "ui.aiSettings.lowBandwidthMode",
+      "value": "Bandbreite sparen"
+    },
+    {
+      "key": "ui.aiSettings.lowBandwidthMode.desc",
+      "value": "Verteilt Snapshots und bündelt Updates ferner Gegner und Bewegungen.\nBosse, Nahkampf, Treffer und Tode werden wie gewohnt synchronisiert.\nBei Direktverbindungen greift dies kurz auch bei Stau oder stark steigender Latenz."
+    },
+    {
       "key": "ui.aiSettings.section.distance.title",
       "value": "Sync-Distanz"
     },
@@ -1054,15 +1110,15 @@
     },
     {
       "key": "ui.aiSettings.stateBroadcastInterval",
-      "value": "State-Broadcast-Intervall (Sekunden)"
+      "value": "Basisintervall (s)"
     },
     {
       "key": "ui.aiSettings.idleStateRecordInterval",
-      "value": "Idle-Sampling-Intervall (Sekunden)"
+      "value": "Ruheintervall (s)"
     },
     {
       "key": "ui.aiSettings.healthBroadcastInterval",
-      "value": "Health-Broadcast-Intervall (Sekunden)"
+      "value": "Lebenspunkte (s)"
     },
     {
       "key": "ui.aiSettings.section.precision.title",
@@ -1090,11 +1146,11 @@
     },
     {
       "key": "ui.aiSettings.section.snapshot.subtitle",
-      "value": "Host-Cache-Refresh, Queue-Limits und Drop-Recovery"
+      "value": "Gäste fordern Snapshots an und verarbeiten Warteschlangen. Der Host legt die Blockgröße fest."
     },
     {
       "key": "ui.aiSettings.snapshotRefreshInterval",
-      "value": "Snapshot-Refresh-Intervall (Sekunden)"
+      "value": "Anfrage ({0}–{1} s)"
     },
     {
       "key": "ui.aiSettings.snapshotRequestTimeout",
@@ -1106,7 +1162,7 @@
     },
     {
       "key": "ui.aiSettings.snapshotChunkSize",
-      "value": "Snapshot-Chunk-Größe (Einträge)"
+      "value": "Blockgröße ({0}–{1})"
     },
     {
       "key": "ui.aiSettings.maxStoredBuffs",
@@ -1118,7 +1174,7 @@
     },
     {
       "key": "ui.aiSettings.maxClientEntryChecksPerFrame",
-      "value": "Max. Entry-Checks/Frame (Anzahl)"
+      "value": "Basisprüfungen ({0}–{1})"
     },
     {
       "key": "ui.aiSettings.maxStateUpdatesPerFrame",
@@ -1154,7 +1210,7 @@
     },
     {
       "key": "ui.aiSettings.serverSnapshotBroadcastInterval",
-      "value": "Snapshot-Broadcast-Intervall (Sekunden)"
+      "value": "Versand ({0}–{1} s)"
     },
     {
       "key": "ui.aiSettings.serverSnapshotRetryInterval",
@@ -1190,7 +1246,7 @@
     },
     {
       "key": "ui.aiSettings.stateBroadcastInterval.desc",
-      "value": "Basisintervall für das Senden von KI-State-Snapshots (Sekunden)."
+      "value": "Im Standardmodus prüft der Host bewegte normale KI spätestens alle {0} s.\nDrehungen und Waffenwechsel können frühere Updates auslösen. Für Fahrzeuge gelten eigene Zeiten.\nGäste nutzen den Wert zur Bewegungsglättung."
     },
     {
       "key": "ui.aiSettings.idleStateRecordInterval.desc",
@@ -1214,7 +1270,7 @@
     },
     {
       "key": "ui.aiSettings.snapshotRefreshInterval.desc",
-      "value": "Host-Aktualisierungstakt für den KI-Snapshot-Cache (Sekunden)."
+      "value": "Intervall für reguläre KI-Snapshot-Anfragen des Gasts.\nErstsynchronisierung, Fahrzeuge und Wiederherstellung haben eigene Timer."
     },
     {
       "key": "ui.aiSettings.snapshotRequestTimeout.desc",
@@ -1226,7 +1282,7 @@
     },
     {
       "key": "ui.aiSettings.snapshotChunkSize.desc",
-      "value": "Einträge pro Snapshot-Chunk beim Neuaufbau (Anzahl)."
+      "value": "Maximale Anzahl an KI-Einträgen pro Snapshot-Block des Hosts.\nKleinere Blöcke senken Lastspitzen pro Frame, erhöhen aber die Anzahl der Blöcke."
     },
     {
       "key": "ui.aiSettings.maxStoredBuffs.desc",
@@ -1238,7 +1294,7 @@
     },
     {
       "key": "ui.aiSettings.maxClientEntryChecksPerFrame.desc",
-      "value": "Limit der Entry-Checks (Aktiv/Sleep) pro Frame."
+      "value": "Basiswert für KI-Aktivierungs- und Ruheprüfungen pro Frame beim Gast.\nBei Rückstau steigt er bis auf das Dreifache, bei niedriger Bildrate sinkt er."
     },
     {
       "key": "ui.aiSettings.maxStateUpdatesPerFrame.desc",
@@ -1266,7 +1322,7 @@
     },
     {
       "key": "ui.aiSettings.serverSnapshotBroadcastInterval.desc",
-      "value": "Host-Intervall zum Senden autoritativer Snapshots (Sekunden)."
+      "value": "Intervall für die reguläre KI-Snapshot-Verteilung durch den Host.\nOhne neue Blöcke prüft der Host nach dem Wiederholungsintervall erneut."
     },
     {
       "key": "ui.aiSettings.serverSnapshotRetryInterval.desc",

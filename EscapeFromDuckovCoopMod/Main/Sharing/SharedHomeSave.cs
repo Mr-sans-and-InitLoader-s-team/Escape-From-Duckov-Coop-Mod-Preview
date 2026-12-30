@@ -227,7 +227,11 @@ internal static class SharedHomeSave
                 (AccessTools.Field(typeof(EconomyManager), "OnMoneyChanged").GetValue(null) as Action<long, long>)?.Invoke(previous, EconomyManager.Money);
         }
         if (Has("Crafting/UnlockedFormulaIDs")) Load(CraftingManager.Instance);
-        if (Has("BeaconManager")) Load(BeaconManager.Instance);
+        if (Has("BeaconManager"))
+        {
+            Load(BeaconManager.Instance);
+            TeleporterDepartureView.RefreshDestinations();
+        }
         if (Has("NoteIndexData")) Load(NoteIndex.Instance);
         if (Has("MasterKeys")) Load(Duckov.MasterKeys.MasterKeysManager.Instance);
         if (Has("GameRulesManager_RuleIndex") || Has("Rule_Custom"))

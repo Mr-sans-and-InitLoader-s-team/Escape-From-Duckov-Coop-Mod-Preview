@@ -56,6 +56,9 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
     private GameObject _tooltip;
     private RectTransform _tooltipRect;
     private TextMeshProUGUI _tooltipLabel;
+    private GameObject _tooltipOwner;
+    private System.Func<string> _liveTooltip;
+    private int _tooltipSecond;
 
     private TMP_InputField _searchInput;
     private readonly List<SearchEntry> _searchEntries = new();
@@ -209,15 +212,24 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
 
     private void Update()
     {
+        if (_networkMenu && _networkMenu.activeSelf && Input.GetKeyDown(KeyCode.Escape))
+            _networkMenu.SetActive(false);
+
         if (_tooltip != null && _tooltip.activeSelf)
         {
-            UpdateTooltipPosition();
+            if (!_tooltipOwner || !_tooltipOwner.activeInHierarchy) HideTooltip();
+            else
+            {
+                if (_liveTooltip != null && _tooltipSecond != (int)Time.unscaledTime)
+                {
+                    _tooltipSecond = (int)Time.unscaledTime;
+                    _tooltipLabel.text = _liveTooltip();
+                }
+                UpdateTooltipPosition();
+            }
         }
 
-        if (_initialized)
-        {
-            RefreshHostOnlyControls();
-        }
+        if (_initialized) RefreshHostOnlyControls();
     }
 
     public void Toggle()
@@ -281,7 +293,7 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
             : null;
 
         _workingSettings = reloadSettings || _workingSettings == null
-            ? (loaded?.AI ?? CoopAISettings.Active).Clone()
+            ? (loaded?.AI ?? CoopAISettings.Active).CloneWithBounds()
             : _workingSettings.CloneWithBounds();
         _workingGeneral = reloadSettings || _workingGeneral == null
             ? (loaded?.General ?? CoopAISettings.ActiveGeneral).Clone()
@@ -449,6 +461,8 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
         var themeLabel = MModUITheme.IsSpringFestival ? "ui.settings.themeAfterFestival" : "ui.settings.themeMode";
         CreateThemeModeField(network, CoopLocalization.Get(themeLabel), () => _workingGeneral.UiThemeMode, v => _workingGeneral.UiThemeMode = v, _defaultGeneral.UiThemeMode, CoopLocalization.Get("ui.settings.themeMode.desc"));
 
+        BuildTrafficSection(aiSyncContent);
+
         var distances = CreateSection(aiSyncContent,
             CoopLocalization.Get("ui.aiSettings.section.distance.title"),
             CoopLocalization.Get("ui.aiSettings.section.distance.subtitle"),
@@ -463,9 +477,9 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
             false,
             "aiSync");
         CreateFloatField(pacing, CoopLocalization.Get("ui.aiSettings.activationRetryInterval"), () => _workingSettings.ActivationRetryInterval, v => _workingSettings.ActivationRetryInterval = v, 0.1f, 5f, false, _defaultSettings.ActivationRetryInterval, CoopLocalization.Get("ui.aiSettings.activationRetryInterval.desc"));
-        CreateFloatField(pacing, CoopLocalization.Get("ui.aiSettings.stateBroadcastInterval"), () => _workingSettings.StateBroadcastInterval, v => _workingSettings.StateBroadcastInterval = v, 0.02f, 1f, false, _defaultSettings.StateBroadcastInterval, CoopLocalization.Get("ui.aiSettings.stateBroadcastInterval.desc"));
-        CreateFloatField(pacing, CoopLocalization.Get("ui.aiSettings.idleStateRecordInterval"), () => _workingSettings.IdleStateRecordInterval, v => _workingSettings.IdleStateRecordInterval = v, 0.05f, 2f, false, _defaultSettings.IdleStateRecordInterval, CoopLocalization.Get("ui.aiSettings.idleStateRecordInterval.desc"));
-        CreateFloatField(pacing, CoopLocalization.Get("ui.aiSettings.healthBroadcastInterval"), () => _workingSettings.HealthBroadcastInterval, v => _workingSettings.HealthBroadcastInterval = v, 0.02f, 1f, false, _defaultSettings.HealthBroadcastInterval, CoopLocalization.Get("ui.aiSettings.healthBroadcastInterval.desc"));
+        CreateFloatField(pacing, CoopLocalization.Get("ui.aiSettings.stateBroadcastInterval"), () => _workingSettings.StateBroadcastInterval, v => _workingSettings.StateBroadcastInterval = v, 0.02f, 1f, false, _defaultSettings.StateBroadcastInterval, CoopLocalization.Get("ui.aiSettings.stateBroadcastInterval.desc", AISyncService.MovingAiStateInterval));
+        CreateFloatField(pacing, CoopLocalization.Get("ui.aiSettings.idleStateRecordInterval"), () => _workingSettings.IdleStateRecordInterval, v => _workingSettings.IdleStateRecordInterval = v, 0.05f, 2f, true, _defaultSettings.IdleStateRecordInterval, CoopLocalization.Get("ui.aiSettings.idleStateRecordInterval.desc"));
+        CreateFloatField(pacing, CoopLocalization.Get("ui.aiSettings.healthBroadcastInterval"), () => _workingSettings.HealthBroadcastInterval, v => _workingSettings.HealthBroadcastInterval = v, 0.02f, 1f, true, _defaultSettings.HealthBroadcastInterval, CoopLocalization.Get("ui.aiSettings.healthBroadcastInterval.desc"));
 
         var precision = CreateSection(aiSyncContent,
             CoopLocalization.Get("ui.aiSettings.section.precision.title"),
@@ -479,20 +493,29 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
         var snapshot = CreateSection(aiSyncContent,
             CoopLocalization.Get("ui.aiSettings.section.snapshot.title"),
             CoopLocalization.Get("ui.aiSettings.section.snapshot.subtitle"),
-            true,
+            false,
             "aiSync");
-        CreateFloatField(snapshot, CoopLocalization.Get("ui.aiSettings.snapshotRefreshInterval"), () => _workingSettings.SnapshotRefreshInterval, v => _workingSettings.SnapshotRefreshInterval = v, 1f, 60f, true, _defaultSettings.SnapshotRefreshInterval, CoopLocalization.Get("ui.aiSettings.snapshotRefreshInterval.desc"));
-        CreateFloatField(snapshot, CoopLocalization.Get("ui.aiSettings.snapshotRequestTimeout"), () => _workingSettings.SnapshotRequestTimeout, v => _workingSettings.SnapshotRequestTimeout = v, 0.5f, 10f, true, _defaultSettings.SnapshotRequestTimeout, CoopLocalization.Get("ui.aiSettings.snapshotRequestTimeout.desc"));
-        CreateFloatField(snapshot, CoopLocalization.Get("ui.aiSettings.snapshotRecoveryCooldown"), () => _workingSettings.SnapshotRecoveryCooldown, v => _workingSettings.SnapshotRecoveryCooldown = v, 0.25f, 10f, true, _defaultSettings.SnapshotRecoveryCooldown, CoopLocalization.Get("ui.aiSettings.snapshotRecoveryCooldown.desc"));
-        CreateIntField(snapshot, CoopLocalization.Get("ui.aiSettings.snapshotChunkSize"), () => _workingSettings.SnapshotChunkSize, v => _workingSettings.SnapshotChunkSize = v, 12, 256, true, _defaultSettings.SnapshotChunkSize, CoopLocalization.Get("ui.aiSettings.snapshotChunkSize.desc"));
-        CreateIntField(snapshot, CoopLocalization.Get("ui.aiSettings.maxStoredBuffs"), () => _workingSettings.MaxStoredBuffs, v => _workingSettings.MaxStoredBuffs = v, 8, 256, true, _defaultSettings.MaxStoredBuffs, CoopLocalization.Get("ui.aiSettings.maxStoredBuffs.desc"));
-        CreateIntField(snapshot, CoopLocalization.Get("ui.aiSettings.maxSnapshotAppliesPerFrame"), () => _workingSettings.MaxSnapshotAppliesPerFrame, v => _workingSettings.MaxSnapshotAppliesPerFrame = v, 1, 128, true, _defaultSettings.MaxSnapshotAppliesPerFrame, CoopLocalization.Get("ui.aiSettings.maxSnapshotAppliesPerFrame.desc"));
-        CreateIntField(snapshot, CoopLocalization.Get("ui.aiSettings.maxStateUpdatesPerFrame"), () => _workingSettings.MaxStateUpdatesPerFrame, v => _workingSettings.MaxStateUpdatesPerFrame = v, 1, 256, true, _defaultSettings.MaxStateUpdatesPerFrame, CoopLocalization.Get("ui.aiSettings.maxStateUpdatesPerFrame.desc"));
-        CreateIntField(snapshot, CoopLocalization.Get("ui.aiSettings.maxClientEntryChecksPerFrame"), () => _workingSettings.MaxClientEntryChecksPerFrame, v => _workingSettings.MaxClientEntryChecksPerFrame = v, 16, 1024, true, _defaultSettings.MaxClientEntryChecksPerFrame, CoopLocalization.Get("ui.aiSettings.maxClientEntryChecksPerFrame.desc"));
-        CreateIntField(snapshot, CoopLocalization.Get("ui.aiSettings.maxPendingSnapshotQueue"), () => _workingSettings.MaxPendingSnapshotQueue, v => _workingSettings.MaxPendingSnapshotQueue = v, 64, 2048, true, _defaultSettings.MaxPendingSnapshotQueue, CoopLocalization.Get("ui.aiSettings.maxPendingSnapshotQueue.desc"));
-        CreateIntField(snapshot, CoopLocalization.Get("ui.aiSettings.maxPendingStateQueue"), () => _workingSettings.MaxPendingStateQueue, v => _workingSettings.MaxPendingStateQueue = v, 128, 4096, true, _defaultSettings.MaxPendingStateQueue, CoopLocalization.Get("ui.aiSettings.maxPendingStateQueue.desc"));
-        CreateIntField(snapshot, CoopLocalization.Get("ui.aiSettings.snapshotDropResyncThreshold"), () => _workingSettings.SnapshotDropResyncThreshold, v => _workingSettings.SnapshotDropResyncThreshold = v, 8, 256, true, _defaultSettings.SnapshotDropResyncThreshold, CoopLocalization.Get("ui.aiSettings.snapshotDropResyncThreshold.desc"));
-        CreateIntField(snapshot, CoopLocalization.Get("ui.aiSettings.stateDropResyncThreshold"), () => _workingSettings.StateDropResyncThreshold, v => _workingSettings.StateDropResyncThreshold = v, 16, 512, true, _defaultSettings.StateDropResyncThreshold, CoopLocalization.Get("ui.aiSettings.stateDropResyncThreshold.desc"));
+        CreateFloatField(snapshot, CoopLocalization.Get("ui.aiSettings.snapshotRefreshInterval", AISyncTuningSettings.MinSnapshotInterval, AISyncTuningSettings.MaxSnapshotInterval),
+            () => _workingSettings.SnapshotRefreshInterval, v => _workingSettings.SnapshotRefreshInterval = v,
+            AISyncTuningSettings.MinSnapshotInterval, AISyncTuningSettings.MaxSnapshotInterval, false, _defaultSettings.SnapshotRefreshInterval,
+            CoopLocalization.Get("ui.aiSettings.snapshotRefreshInterval.desc"));
+        CreateFloatField(snapshot, CoopLocalization.Get("ui.aiSettings.snapshotRequestTimeout"), () => _workingSettings.SnapshotRequestTimeout, v => _workingSettings.SnapshotRequestTimeout = v, 0.5f, 10f, false, _defaultSettings.SnapshotRequestTimeout, CoopLocalization.Get("ui.aiSettings.snapshotRequestTimeout.desc"));
+        CreateFloatField(snapshot, CoopLocalization.Get("ui.aiSettings.snapshotRecoveryCooldown"), () => _workingSettings.SnapshotRecoveryCooldown, v => _workingSettings.SnapshotRecoveryCooldown = v, 0.25f, 10f, false, _defaultSettings.SnapshotRecoveryCooldown, CoopLocalization.Get("ui.aiSettings.snapshotRecoveryCooldown.desc"));
+        CreateIntField(snapshot, CoopLocalization.Get("ui.aiSettings.snapshotChunkSize", AISyncTuningSettings.MinSnapshotChunkSize, AISyncTuningSettings.MaxSnapshotChunkSize),
+            () => _workingSettings.SnapshotChunkSize, v => _workingSettings.SnapshotChunkSize = v,
+            AISyncTuningSettings.MinSnapshotChunkSize, AISyncTuningSettings.MaxSnapshotChunkSize, true, _defaultSettings.SnapshotChunkSize,
+            CoopLocalization.Get("ui.aiSettings.snapshotChunkSize.desc"));
+        CreateIntField(snapshot, CoopLocalization.Get("ui.aiSettings.maxStoredBuffs"), () => _workingSettings.MaxStoredBuffs, v => _workingSettings.MaxStoredBuffs = v, 8, 256, false, _defaultSettings.MaxStoredBuffs, CoopLocalization.Get("ui.aiSettings.maxStoredBuffs.desc"));
+        CreateIntField(snapshot, CoopLocalization.Get("ui.aiSettings.maxSnapshotAppliesPerFrame"), () => _workingSettings.MaxSnapshotAppliesPerFrame, v => _workingSettings.MaxSnapshotAppliesPerFrame = v, 1, 128, false, _defaultSettings.MaxSnapshotAppliesPerFrame, CoopLocalization.Get("ui.aiSettings.maxSnapshotAppliesPerFrame.desc"));
+        CreateIntField(snapshot, CoopLocalization.Get("ui.aiSettings.maxStateUpdatesPerFrame"), () => _workingSettings.MaxStateUpdatesPerFrame, v => _workingSettings.MaxStateUpdatesPerFrame = v, 1, 256, false, _defaultSettings.MaxStateUpdatesPerFrame, CoopLocalization.Get("ui.aiSettings.maxStateUpdatesPerFrame.desc"));
+        CreateIntField(snapshot, CoopLocalization.Get("ui.aiSettings.maxClientEntryChecksPerFrame", AISyncTuningSettings.MinClientEntryChecks, AISyncTuningSettings.MaxClientEntryChecks),
+            () => _workingSettings.MaxClientEntryChecksPerFrame, v => _workingSettings.MaxClientEntryChecksPerFrame = v,
+            AISyncTuningSettings.MinClientEntryChecks, AISyncTuningSettings.MaxClientEntryChecks, false, _defaultSettings.MaxClientEntryChecksPerFrame,
+            CoopLocalization.Get("ui.aiSettings.maxClientEntryChecksPerFrame.desc"));
+        CreateIntField(snapshot, CoopLocalization.Get("ui.aiSettings.maxPendingSnapshotQueue"), () => _workingSettings.MaxPendingSnapshotQueue, v => _workingSettings.MaxPendingSnapshotQueue = v, 64, 2048, false, _defaultSettings.MaxPendingSnapshotQueue, CoopLocalization.Get("ui.aiSettings.maxPendingSnapshotQueue.desc"));
+        CreateIntField(snapshot, CoopLocalization.Get("ui.aiSettings.maxPendingStateQueue"), () => _workingSettings.MaxPendingStateQueue, v => _workingSettings.MaxPendingStateQueue = v, 128, 4096, false, _defaultSettings.MaxPendingStateQueue, CoopLocalization.Get("ui.aiSettings.maxPendingStateQueue.desc"));
+        CreateIntField(snapshot, CoopLocalization.Get("ui.aiSettings.snapshotDropResyncThreshold"), () => _workingSettings.SnapshotDropResyncThreshold, v => _workingSettings.SnapshotDropResyncThreshold = v, 8, 256, false, _defaultSettings.SnapshotDropResyncThreshold, CoopLocalization.Get("ui.aiSettings.snapshotDropResyncThreshold.desc"));
+        CreateIntField(snapshot, CoopLocalization.Get("ui.aiSettings.stateDropResyncThreshold"), () => _workingSettings.StateDropResyncThreshold, v => _workingSettings.StateDropResyncThreshold = v, 16, 512, false, _defaultSettings.StateDropResyncThreshold, CoopLocalization.Get("ui.aiSettings.stateDropResyncThreshold.desc"));
 
         var serverOnly = CreateSection(aiSyncContent,
             CoopLocalization.Get("ui.aiSettings.section.hostOnly.title"),
@@ -500,7 +523,10 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
             true,
             "aiSync");
         CreateFloatField(serverOnly, CoopLocalization.Get("ui.aiSettings.serverControllerRescanInterval"), () => _workingSettings.ServerControllerRescanInterval, v => _workingSettings.ServerControllerRescanInterval = v, 1f, 60f, true, _defaultSettings.ServerControllerRescanInterval, CoopLocalization.Get("ui.aiSettings.serverControllerRescanInterval.desc"));
-        CreateFloatField(serverOnly, CoopLocalization.Get("ui.aiSettings.serverSnapshotBroadcastInterval"), () => _workingSettings.ServerSnapshotBroadcastInterval, v => _workingSettings.ServerSnapshotBroadcastInterval = v, 1f, 60f, true, _defaultSettings.ServerSnapshotBroadcastInterval, CoopLocalization.Get("ui.aiSettings.serverSnapshotBroadcastInterval.desc"));
+        CreateFloatField(serverOnly, CoopLocalization.Get("ui.aiSettings.serverSnapshotBroadcastInterval", AISyncTuningSettings.MinSnapshotInterval, AISyncTuningSettings.MaxSnapshotInterval),
+            () => _workingSettings.ServerSnapshotBroadcastInterval, v => _workingSettings.ServerSnapshotBroadcastInterval = v,
+            AISyncTuningSettings.MinSnapshotInterval, AISyncTuningSettings.MaxSnapshotInterval, true, _defaultSettings.ServerSnapshotBroadcastInterval,
+            CoopLocalization.Get("ui.aiSettings.serverSnapshotBroadcastInterval.desc"));
         CreateFloatField(serverOnly, CoopLocalization.Get("ui.aiSettings.serverSnapshotRetryInterval"), () => _workingSettings.ServerSnapshotRetryInterval, v => _workingSettings.ServerSnapshotRetryInterval = v, 0.5f, 30f, true, _defaultSettings.ServerSnapshotRetryInterval, CoopLocalization.Get("ui.aiSettings.serverSnapshotRetryInterval.desc"));
 
         var loot = CreateSection(lootContent,
@@ -527,6 +553,7 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
 
         if (!_visible)
         {
+            if (_networkMenu) _networkMenu.SetActive(false);
             HideTooltip();
         }
     }
@@ -910,6 +937,7 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
 
     private void ShowPageInternal(string key)
     {
+        if (_networkMenu) _networkMenu.SetActive(false);
         _activePageKey = key;
         foreach (var kvp in _pageRoots)
         {
@@ -1522,9 +1550,12 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
         });
     }
 
-    private Button CreateResetButton(Transform parent, System.Action onClick)
+    private Button CreateResetButton(Transform parent, System.Action onClick) =>
+        CreateFieldButton(parent, "ResetButton", CoopLocalization.Get("ui.settings.reset"), onClick);
+
+    private Button CreateFieldButton(Transform parent, string name, string caption, System.Action onClick)
     {
-        var button = new GameObject("ResetButton");
+        var button = new GameObject(name);
         button.transform.SetParent(parent, false);
         var layout = button.AddComponent<LayoutElement>();
         layout.preferredWidth = 86f;
@@ -1534,7 +1565,7 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
         MModUI.StyleControlImage(image, MModUI.GlassTheme.InputBg);
         MModUI.AddControlChrome(button, MModUI.ModernColors.InputBorder, MModUI.ModernColors.Shadow, new Vector2(0f, -2f));
 
-        var text = CreateText("ResetLabel", button.transform, CoopLocalization.Get("ui.settings.reset"), 14, MModUI.ModernColors.TextPrimary, FontStyles.Bold);
+        var text = CreateText(name == "ResetButton" ? "ResetLabel" : "Label", button.transform, caption, 14, MModUI.ModernColors.TextPrimary, FontStyles.Bold);
         text.alignment = TextAlignmentOptions.Center;
         var textRect = text.GetComponent<RectTransform>();
         textRect.anchorMin = Vector2.zero;
@@ -1550,7 +1581,7 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
         return btn;
     }
 
-    private Transform CreateFieldRow(Transform parent, string label, bool hostOnly, string tooltip)
+    private Transform CreateFieldRow(Transform parent, string label, bool hostOnly, string tooltip, string searchTerms = null)
     {
         var row = new GameObject(label);
         row.transform.SetParent(parent, false);
@@ -1584,7 +1615,7 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
         spacerEl.flexibleWidth = 1;
 
         AddTooltipHandlers(row, tooltip);
-        RegisterSearchRow(row, label, tooltip, parent);
+        RegisterSearchRow(row, label, searchTerms ?? tooltip, parent);
 
         return row.transform;
     }
@@ -1977,7 +2008,8 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
         _tooltipRect.pivot = new Vector2(0f, 1f);
 
         var bg = _tooltip.AddComponent<Image>();
-        bg.color = MModUITheme.IsDarkTheme ? MModUI.ModernColors.BgMedium : new Color(0f, 0f, 0f, 0.86f);
+        MModUI.StyleControlImage(bg, MModUI.ModernColors.BgMedium);
+        bg.raycastTarget = false;
         var outline = _tooltip.AddComponent<Outline>();
         outline.effectColor = MModUITheme.IsDarkTheme ? MModUI.ModernColors.InputBorder : new Color(1f, 0f, 0f, 0.35f);
         outline.effectDistance = new Vector2(1f, -1f);
@@ -1995,6 +2027,7 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
         var textGO = new GameObject("Text");
         textGO.transform.SetParent(_tooltip.transform, false);
         _tooltipLabel = textGO.AddComponent<TextMeshProUGUI>();
+        _tooltipLabel.raycastTarget = false;
         _tooltipLabel.fontSize = 15;
         _tooltipLabel.color = MModUI.ModernColors.TextPrimary;
         _tooltipLabel.enableWordWrapping = true;
@@ -2256,7 +2289,7 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
         public string Text;
     }
 
-    private void AddTooltipHandlers(GameObject target, string tooltip)
+    private void AddTooltipHandlers(GameObject target, string tooltip, System.Func<string> liveText = null)
     {
         if (string.IsNullOrWhiteSpace(tooltip))
             return;
@@ -2265,11 +2298,18 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
         trigger.triggers = new List<EventTrigger.Entry>();
 
         var enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
-        enter.callback.AddListener(_ => ShowTooltip(tooltip));
+        enter.callback.AddListener(_ =>
+        {
+            _tooltipOwner = target;
+            _liveTooltip = liveText;
+            _tooltipSecond = (int)Time.unscaledTime;
+            _tooltipLabel.richText = _tooltipLabel.parseCtrlCharacters = liveText == null;
+            ShowTooltip(liveText?.Invoke() ?? tooltip);
+        });
         trigger.triggers.Add(enter);
 
         var exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
-        exit.callback.AddListener(_ => HideTooltip());
+        exit.callback.AddListener(_ => { if (_tooltipOwner == target) HideTooltip(); });
         trigger.triggers.Add(exit);
     }
 
@@ -2287,6 +2327,8 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
 
     private void HideTooltip()
     {
+        _liveTooltip = null;
+        _tooltipOwner = null;
         if (_tooltip != null && _tooltip.activeSelf)
         {
             _tooltip.SetActive(false);
@@ -2298,8 +2340,14 @@ public sealed partial class AISyncSettingsUI : MonoBehaviour
         if (_tooltipRect == null)
             return;
 
-        var offset = new Vector2(18f, -18f);
-        _tooltipRect.position = Input.mousePosition + (Vector3)offset;
+        var mouse = Input.mousePosition;
+        if (_liveTooltip != null && _tooltipOwner.transform is RectTransform anchor)
+            mouse = anchor.TransformPoint(new Vector3(anchor.rect.xMax, anchor.rect.yMin));
+        var size = _tooltipRect.rect.size * _canvas.scaleFactor;
+        var x = Mathf.Clamp(mouse.x + 18f, 6f, Mathf.Max(6f, Screen.width - size.x - 6f));
+        var y = mouse.y - 18f;
+        if (y < size.y + 6f) y = mouse.y + size.y + 18f;
+        _tooltipRect.position = new Vector2(x, Mathf.Min(y, Screen.height - 6f));
     }
 
     private TextMeshProUGUI CreateDropdownItemLabel(Transform parent)

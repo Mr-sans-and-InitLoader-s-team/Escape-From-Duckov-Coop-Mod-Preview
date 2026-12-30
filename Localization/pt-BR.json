@@ -1025,6 +1025,62 @@
       "value": "{0} Mostrar/Ocultar"
     },
     {
+      "key": "ui.aiSettings.traffic.title",
+      "value": "Tráfego da IA"
+    },
+    {
+      "key": "ui.aiSettings.traffic.hint",
+      "value": "Passe o mouse sobre o título para ver o tráfego de IA. Escolha o que aparece após a versão na sua tela."
+    },
+    {
+      "key": "ui.aiSettings.traffic.overlay",
+      "value": "Ao lado da versão"
+    },
+    {
+      "key": "ui.aiSettings.traffic.versionOnly",
+      "value": "Somente versão"
+    },
+    {
+      "key": "ui.aiSettings.traffic.upload",
+      "value": "Envio"
+    },
+    {
+      "key": "ui.aiSettings.traffic.download",
+      "value": "Recebimento"
+    },
+    {
+      "key": "ui.aiSettings.traffic.latency",
+      "value": "Latência"
+    },
+    {
+      "key": "ui.aiSettings.traffic.states",
+      "value": "Estados da IA"
+    },
+    {
+      "key": "ui.aiSettings.traffic.snapshots",
+      "value": "Snapshots"
+    },
+    {
+      "key": "ui.aiSettings.traffic.subtitle",
+      "value": "Por segundo, sem a sobrecarga de transporte. O anfitrião vê o envio por jogador e cada convidado vê o que recebeu."
+    },
+    {
+      "key": "ui.aiSettings.traffic.empty",
+      "value": "Os dados aparecem quando você entra em uma sala ou um convidado se conecta."
+    },
+    {
+      "key": "ui.aiSettings.traffic.row",
+      "value": "{0}     Estados {1}/s · {2} B/s     Blocos de snapshot {3}/s · {4} B/s"
+    },
+    {
+      "key": "ui.aiSettings.lowBandwidthMode",
+      "value": "Economia de banda"
+    },
+    {
+      "key": "ui.aiSettings.lowBandwidthMode.desc",
+      "value": "Espaça os snapshots e agrupa IA distante e movimentos repetidos.\nChefes, combate próximo, acertos e mortes mantêm a sincronização.\nMesmo desativado, atua por instantes se a conexão direta congestionar."
+    },
+    {
       "key": "ui.aiSettings.section.distance.title",
       "value": "Distância de Sincronização"
     },
@@ -1054,15 +1110,15 @@
     },
     {
       "key": "ui.aiSettings.stateBroadcastInterval",
-      "value": "Intervalo de Broadcast de Estado (segundos)"
+      "value": "Intervalo de estado (s)"
     },
     {
       "key": "ui.aiSettings.idleStateRecordInterval",
-      "value": "Intervalo de Amostra Ociosa (segundos)"
+      "value": "Amostra em repouso (s)"
     },
     {
       "key": "ui.aiSettings.healthBroadcastInterval",
-      "value": "Intervalo de Broadcast de Vida (segundos)"
+      "value": "Envio de vida (s)"
     },
     {
       "key": "ui.aiSettings.section.precision.title",
@@ -1090,11 +1146,11 @@
     },
     {
       "key": "ui.aiSettings.section.snapshot.subtitle",
-      "value": "Atualização, limites de fila e recuperação de perdas"
+      "value": "Os convidados solicitam snapshots e processam as filas. O anfitrião define o tamanho dos blocos."
     },
     {
       "key": "ui.aiSettings.snapshotRefreshInterval",
-      "value": "Intervalo de Atualização de Snapshot (segundos)"
+      "value": "Solicitação ({0}–{1} s)"
     },
     {
       "key": "ui.aiSettings.snapshotRequestTimeout",
@@ -1106,7 +1162,7 @@
     },
     {
       "key": "ui.aiSettings.snapshotChunkSize",
-      "value": "Tamanho do Bloco de Snapshot (itens)"
+      "value": "Bloco ({0}–{1} itens)"
     },
     {
       "key": "ui.aiSettings.maxStoredBuffs",
@@ -1118,7 +1174,7 @@
     },
     {
       "key": "ui.aiSettings.maxClientEntryChecksPerFrame",
-      "value": "Limite de verificações de entradas por quadro (vezes)"
+      "value": "Verificações base ({0}–{1})"
     },
     {
       "key": "ui.aiSettings.maxStateUpdatesPerFrame",
@@ -1154,7 +1210,7 @@
     },
     {
       "key": "ui.aiSettings.serverSnapshotBroadcastInterval",
-      "value": "Intervalo de Broadcast de Snapshot (segundos)"
+      "value": "Envio ({0}–{1} s)"
     },
     {
       "key": "ui.aiSettings.serverSnapshotRetryInterval",
@@ -1190,7 +1246,7 @@
     },
     {
       "key": "ui.aiSettings.stateBroadcastInterval.desc",
-      "value": "Intervalo base para enviar snapshots de estado das AIs (segundos)."
+      "value": "No modo padrão, o anfitrião verifica a IA comum em movimento em intervalos de até {0} s.\nGiros e trocas de arma podem antecipar o envio. Veículos usam outro intervalo.\nConvidados usam o valor para suavizar o movimento."
     },
     {
       "key": "ui.aiSettings.idleStateRecordInterval.desc",
@@ -1214,7 +1270,7 @@
     },
     {
       "key": "ui.aiSettings.snapshotRefreshInterval.desc",
-      "value": "Cadência de atualização do cache de snapshots pelo host (segundos)."
+      "value": "Intervalo entre pedidos de snapshots da IA pelo convidado.\nA sincronização inicial, os veículos e a recuperação usam intervalos próprios."
     },
     {
       "key": "ui.aiSettings.snapshotRequestTimeout.desc",
@@ -1226,7 +1282,7 @@
     },
     {
       "key": "ui.aiSettings.snapshotChunkSize.desc",
-      "value": "Entradas por bloco de snapshot ao reconstruir estado (quantidade)."
+      "value": "Máximo de entradas de IA por bloco de snapshot enviado pelo anfitrião.\nBlocos menores reduzem os picos por quadro, mas aumentam o número de blocos."
     },
     {
       "key": "ui.aiSettings.maxStoredBuffs.desc",
@@ -1238,7 +1294,7 @@
     },
     {
       "key": "ui.aiSettings.maxClientEntryChecksPerFrame.desc",
-      "value": "Limite de verificações de ativação/hibernação de entradas de IA executadas por quadro."
+      "value": "Número básico de verificações de ativação e repouso da IA por quadro no cliente.\nPode triplicar com filas longas e diminui quando a taxa de quadros cai."
     },
     {
       "key": "ui.aiSettings.maxStateUpdatesPerFrame.desc",
@@ -1266,7 +1322,7 @@
     },
     {
       "key": "ui.aiSettings.serverSnapshotBroadcastInterval.desc",
-      "value": "Intervalo para o host transmitir snapshots autoritativos (segundos)."
+      "value": "Intervalo de envio dos snapshots da IA pelo anfitrião.\nSe não houver blocos na fila, o anfitrião verifica de novo após o intervalo de nova tentativa."
     },
     {
       "key": "ui.aiSettings.serverSnapshotRetryInterval.desc",

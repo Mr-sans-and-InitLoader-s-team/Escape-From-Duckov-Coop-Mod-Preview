@@ -62,6 +62,7 @@ public enum Op : byte
     AI_SPAWN = 214,
     AI_DESPAWN = 215,
     AI_STATE_UPDATE = 216,
+    AI_STATE_BATCH = 169,
     AI_ACTIVATION_STATE = 217,
 
     PLAYER_DEAD_LOOT_SPAWN = 244, // Used to propage client death messages.

@@ -156,7 +156,7 @@ public class SendLocalPlayerStatus : MonoBehaviour
         };
 
         LogVehiclePositionSend(vehicleId, source, pos);
-        CoopTool.SendRpc(in rpc);
+        if (!IsServer || localPlayerStatus.PoseRelay.Send(in rpc)) CoopTool.SendRpc(in rpc);
     }
 
     public void SendEquipmentUpdate(EquipmentSyncData equipmentData)
@@ -230,7 +230,7 @@ public class SendLocalPlayerStatus : MonoBehaviour
             NormTime = normTime
         };
 
-        CoopTool.SendRpc(in rpc);
+        if (!IsServer || localPlayerStatus == null || localPlayerStatus.PoseRelay.Send(in rpc)) CoopTool.SendRpc(in rpc);
     }
 
     private static CharacterMainControl ResolveLocalControlSource(CharacterMainControl mainControl)

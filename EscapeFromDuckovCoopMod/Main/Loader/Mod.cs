@@ -498,6 +498,8 @@ public class ModBehaviourF : MonoBehaviour
         var payloadBytes = Math.Max(0, totalBytes - 1);
         var op = (Op)opByte;
         NetDiagnostics.Instance.RecordInbound(op, payloadBytes);
+        if (op == Op.AI_STATE_UPDATE && !IsServer) AITraffic.RecordState(peer, totalBytes);
+        if (op == Op.AI_SNAPSHOT_CHUNK && !IsServer) AITraffic.RecordSnapshot(peer, totalBytes);
         if (!IsServer && (SceneLoader.IsSceneLoading || !LevelManager.LevelInited) &&
             (op == Op.FIRE_EVENT || op == Op.GRENADE_SPAWN || op == Op.GRENADE_EXPLODE))
         {

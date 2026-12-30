@@ -60,6 +60,7 @@ public class NetInterpolator : MonoBehaviour
     public bool driveModelPosition;
 
     private readonly List<Snap> _buf = new(64);
+    internal bool HasSamples => _buf.Count != 0;
     private Vector3 _lastVel = Vector3.zero;
     private float _smoothedSnapshotInterval = 0.05f;
     private float _smoothedJitter;

@@ -39,7 +39,7 @@ public static class NetDataExtensions
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static Quaternion NormalizeSafe(Quaternion q)
+    internal static Quaternion NormalizeSafe(Quaternion q)
     {
         if (!Finite(q.x) || !Finite(q.y) || !Finite(q.z) || !Finite(q.w))
             return Quaternion.identity;

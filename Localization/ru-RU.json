@@ -1025,6 +1025,62 @@
       "value": "{0} Показать/Скрыть"
     },
     {
+      "key": "ui.aiSettings.traffic.title",
+      "value": "Трафик ИИ"
+    },
+    {
+      "key": "ui.aiSettings.traffic.hint",
+      "value": "Наведите курсор на заголовок, чтобы увидеть трафик ИИ. Выберите данные рядом с номером версии на своём экране."
+    },
+    {
+      "key": "ui.aiSettings.traffic.overlay",
+      "value": "Рядом с версией"
+    },
+    {
+      "key": "ui.aiSettings.traffic.versionOnly",
+      "value": "Только версия"
+    },
+    {
+      "key": "ui.aiSettings.traffic.upload",
+      "value": "Отдача"
+    },
+    {
+      "key": "ui.aiSettings.traffic.download",
+      "value": "Загрузка"
+    },
+    {
+      "key": "ui.aiSettings.traffic.latency",
+      "value": "Задержка"
+    },
+    {
+      "key": "ui.aiSettings.traffic.states",
+      "value": "Статусы ИИ"
+    },
+    {
+      "key": "ui.aiSettings.traffic.snapshots",
+      "value": "Снимки"
+    },
+    {
+      "key": "ui.aiSettings.traffic.subtitle",
+      "value": "За секунду, без служебных данных транспорта. Хост видит отправку каждому гостю, гость — фактически полученные данные."
+    },
+    {
+      "key": "ui.aiSettings.traffic.empty",
+      "value": "Статистика появится после подключения к хосту или присоединения гостя."
+    },
+    {
+      "key": "ui.aiSettings.traffic.row",
+      "value": "{0}     Состояния {1}/с · {2} Б/с     Блоки снимков {3}/с · {4} Б/с"
+    },
+    {
+      "key": "ui.aiSettings.lowBandwidthMode",
+      "value": "Экономия трафика"
+    },
+    {
+      "key": "ui.aiSettings.lowBandwidthMode.desc",
+      "value": "Делит снимки на части и группирует обновления дальних врагов и движений.\nБоссы, ближний бой, урон и смерть синхронизируются как обычно.\nДаже при отключении эти меры временно действуют при перегрузке прямого соединения."
+    },
+    {
       "key": "ui.aiSettings.section.distance.title",
       "value": "Дистанция синхронизации"
     },
@@ -1054,15 +1110,15 @@
     },
     {
       "key": "ui.aiSettings.stateBroadcastInterval",
-      "value": "Интервал рассылки состояния (секунды)"
+      "value": "Интервал состояния (с)"
     },
     {
       "key": "ui.aiSettings.idleStateRecordInterval",
-      "value": "Интервал сэмплов в простое (секунды)"
+      "value": "Опрос в покое (с)"
     },
     {
       "key": "ui.aiSettings.healthBroadcastInterval",
-      "value": "Интервал рассылки здоровья (секунды)"
+      "value": "Отправка здоровья (с)"
     },
     {
       "key": "ui.aiSettings.section.precision.title",
@@ -1090,11 +1146,11 @@
     },
     {
       "key": "ui.aiSettings.section.snapshot.subtitle",
-      "value": "Обновление кэша у хоста, лимиты очередей и восстановление после потерь"
+      "value": "Гость запрашивает снимки и обрабатывает очереди. Хост задаёт размер блока."
     },
     {
       "key": "ui.aiSettings.snapshotRefreshInterval",
-      "value": "Интервал обновления снапшотов (секунды)"
+      "value": "Запрос ({0}–{1} с)"
     },
     {
       "key": "ui.aiSettings.snapshotRequestTimeout",
@@ -1106,7 +1162,7 @@
     },
     {
       "key": "ui.aiSettings.snapshotChunkSize",
-      "value": "Размер чанка снапшота (записей)"
+      "value": "Размер блока ({0}–{1})"
     },
     {
       "key": "ui.aiSettings.maxStoredBuffs",
@@ -1118,7 +1174,7 @@
     },
     {
       "key": "ui.aiSettings.maxClientEntryChecksPerFrame",
-      "value": "Макс. проверок записей/кадр (кол-во)"
+      "value": "База проверок ({0}–{1})"
     },
     {
       "key": "ui.aiSettings.maxStateUpdatesPerFrame",
@@ -1154,7 +1210,7 @@
     },
     {
       "key": "ui.aiSettings.serverSnapshotBroadcastInterval",
-      "value": "Интервал рассылки снапшотов (секунды)"
+      "value": "Рассылка ({0}–{1} с)"
     },
     {
       "key": "ui.aiSettings.serverSnapshotRetryInterval",
@@ -1190,7 +1246,7 @@
     },
     {
       "key": "ui.aiSettings.stateBroadcastInterval.desc",
-      "value": "Базовый интервал рассылки снапшотов состояния ИИ (секунды)."
+      "value": "В обычном режиме интервал проверки движущегося обычного ИИ у хоста не превышает {0} с.\nПоворот или смена оружия могут ускорить отправку. Для транспорта свой интервал.\nГости используют это значение для сглаживания движения."
     },
     {
       "key": "ui.aiSettings.idleStateRecordInterval.desc",
@@ -1214,7 +1270,7 @@
     },
     {
       "key": "ui.aiSettings.snapshotRefreshInterval.desc",
-      "value": "Частота обновления кэша снапшотов ИИ у хоста (секунды)."
+      "value": "Период запросов снимков ИИ на стороне гостя.\nПервичная синхронизация, обновление транспорта и восстановление имеют свои интервалы."
     },
     {
       "key": "ui.aiSettings.snapshotRequestTimeout.desc",
@@ -1226,7 +1282,7 @@
     },
     {
       "key": "ui.aiSettings.snapshotChunkSize.desc",
-      "value": "Количество записей в чанке снапшота при пересборке состояния (кол-во)."
+      "value": "Максимальное число записей ИИ в блоке снимка от хоста.\nМеньшие блоки снижают пиковую нагрузку за кадр, но увеличивают число блоков."
     },
     {
       "key": "ui.aiSettings.maxStoredBuffs.desc",
@@ -1238,7 +1294,7 @@
     },
     {
       "key": "ui.aiSettings.maxClientEntryChecksPerFrame.desc",
-      "value": "Лимит проверок активации/сна записей ИИ за кадр."
+      "value": "Базовое число проверок активности и сна ИИ за кадр у гостя.\nПри накоплении очереди оно может вырасти втрое, при низком FPS снижается."
     },
     {
       "key": "ui.aiSettings.maxStateUpdatesPerFrame.desc",
@@ -1266,7 +1322,7 @@
     },
     {
       "key": "ui.aiSettings.serverSnapshotBroadcastInterval.desc",
-      "value": "Интервал хоста для рассылки авторитетных снапшотов (секунды)."
+      "value": "Интервал регулярной рассылки снимков ИИ хостом.\nЕсли блоков нет, хост проверит их снова через интервал повтора."
     },
     {
       "key": "ui.aiSettings.serverSnapshotRetryInterval.desc",

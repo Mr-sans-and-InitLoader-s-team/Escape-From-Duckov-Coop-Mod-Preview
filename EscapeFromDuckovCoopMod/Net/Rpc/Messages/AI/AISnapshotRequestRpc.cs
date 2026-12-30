@@ -12,6 +12,7 @@ public struct AISnapshotRequestRpc : IRpcMessage
     public float Radius;
     public bool ForceFull;
     public bool VehiclesOnly;
+    internal bool SupportsPackedAi;
 
     public void Serialize(NetDataWriter writer)
     {
@@ -20,6 +21,7 @@ public struct AISnapshotRequestRpc : IRpcMessage
         writer.Put(Radius);
         writer.Put(ForceFull);
         writer.Put(VehiclesOnly);
+        writer.Put(AIPacketPacking.Version);
     }
 
     public void Deserialize(NetPacketReader reader)
@@ -29,5 +31,6 @@ public struct AISnapshotRequestRpc : IRpcMessage
         Radius = reader.GetFloat();
         ForceFull = reader.GetBool();
         VehiclesOnly = reader.AvailableBytes > 0 && reader.GetBool();
+        SupportsPackedAi = reader.AvailableBytes > 0 && reader.GetByte() == AIPacketPacking.Version;
     }
 }

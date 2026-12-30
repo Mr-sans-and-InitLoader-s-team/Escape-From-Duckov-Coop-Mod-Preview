@@ -573,6 +573,10 @@ public class LocalPlayerManager : MonoBehaviour
 
 public class PlayerStatus
 {
+    internal AITraffic AiTraffic;
+    internal bool SupportsPackedAi;
+    internal int BestDirectPing;
+    internal PlayerPoseRelay PoseRelay;
     public string SceneId;
     private NetService Service => NetService.Instance;
 

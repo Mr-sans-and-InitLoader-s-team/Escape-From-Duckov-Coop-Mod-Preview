@@ -2,6 +2,9 @@ namespace EscapeFromDuckovCoopMod;
 
 public sealed partial class AISyncService
 {
+    // Pace reliable chunks by their serialized size and leave room for gameplay.
+    private float SnapshotBytesPerSecond => Service.playerStatuses.Count > 1 ? 24 * 1024f : 48 * 1024f;
+    private readonly Dictionary<NetPeer, float> _nextChunkSend = new();
     private readonly Dictionary<NetPeer, Queue<(int[] Ids, bool Reset)>> _serverSnapshotChunks = new();
 
     private IEnumerable<AISyncEntry> Server_SnapshotEntries(bool vehiclesOnly = false) => CoopSyncDatabase.AI.Entries
@@ -23,17 +26,19 @@ public sealed partial class AISyncService
             if (peer.ConnectionState != ConnectionState.Connected)
             {
                 _serverSnapshotChunks.Remove(peer);
+                _nextChunkSend.Remove(peer);
                 continue;
             }
             // Leave capacity for interactions while a large AI snapshot is still being delivered.
             var queued = Service.netManager.GetReliableQueueLength(peer);
-            if (queued >= 16) continue;
+            if (queued >= ReliableBacklog) continue;
             var chunks = _serverSnapshotChunks[peer];
             if (chunks.Count == 0)
             {
                 if (queued <= 0) _serverSnapshotChunks.Remove(peer);
                 continue;
             }
+            if (_nextChunkSend.TryGetValue(peer, out var due) && Time.unscaledTime < due) continue;
             var chunk = chunks.Dequeue();
             var entries = new List<AISnapshotEntry>(chunk.Ids.Length);
             foreach (var id in chunk.Ids)

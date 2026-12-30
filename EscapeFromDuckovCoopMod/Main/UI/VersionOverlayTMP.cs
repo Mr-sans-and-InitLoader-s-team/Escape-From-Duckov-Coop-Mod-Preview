@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace EscapeFromDuckovCoopMod
 {
 
-    public class VersionOverlayTMP : MonoBehaviour
+    public partial class VersionOverlayTMP : MonoBehaviour
     {
         // 参考分辨率 & 基础参数（和你原先 IMGUI 一致）
         public Vector2 referenceResolution = new Vector2(1920f, 1080f);
@@ -77,6 +77,7 @@ namespace EscapeFromDuckovCoopMod
             _flow.enabled = animate;
             Color color = animate ? Color.white : (Color)new Color32(218, 227, 237, 155);
             if (_label.color != color) _label.color = color;
+            RefreshNetwork();
         }
 
 

@@ -22,7 +22,27 @@ internal static class FootstepSync
         LocalPlayerManager.Instance.ComputeIsInGame(out message.SceneId);
         var heavy = character.CharacterItem && character.CharacterItem.TotalWeight / character.MaxWeight >= .75f;
         message.HearingRadius = (character.Running ? character.RunSoundRange : character.WalkSoundRange) * (heavy ? 1.5f : 1f);
-        CoopTool.SendUnreliableRpc(in message);
+        Send(service, in message);
+    }
+
+    private static void Send(NetService service, in FootstepRpc message, NetPeer exclude = null)
+    {
+        if (!service.IsServer || COOPManager.AI?.MergeRepeatedUpdates != true)
+        {
+            CoopTool.SendUnreliableRpc(in message, exclude);
+            return;
+        }
+
+        // The longest vanilla footstep reaches 55 m. Allow for camera offset and movement in transit.
+        var range = Mathf.Max(80f, message.HearingRadius + 20f);
+        foreach (var pair in service.playerStatuses)
+        {
+            if (pair.Key == exclude || pair.Key.ConnectionState != ConnectionState.Connected) continue;
+            if (pair.Value != null && pair.Value.IsInGame &&
+                (AIObservationAnchor.PeerPosition(pair.Key, pair.Value) - message.Position).sqrMagnitude > range * range)
+                continue;
+            CoopTool.SendRpcTo(pair.Key, in message);
+        }
     }
 
     internal static void Handle(RpcContext context, FootstepRpc message)
@@ -43,7 +63,7 @@ internal static class FootstepSync
                 service.clientRemoteCharacters.TryGetValue(message.PlayerId ?? string.Empty, out var remote) && remote
                     ? remote.GetComponent<CharacterMainControl>() : null;
         }
-        if (context.IsServer) CoopTool.SendUnreliableRpc(in message, context.Sender);
+        if (context.IsServer) Send(service, in message, context.Sender);
         if (!character || !LocalPlayerManager.Instance.IsAlive(character)) return;
         LocalPlayerManager.Instance.ComputeIsInGame(out var scene);
         if (!Spectator.AreSameMap(scene, message.SceneId)) return;

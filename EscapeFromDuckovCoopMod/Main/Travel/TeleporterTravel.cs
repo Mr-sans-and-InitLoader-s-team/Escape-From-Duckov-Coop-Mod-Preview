@@ -19,8 +19,11 @@ internal static class TeleporterTravel
     public static bool IsActive => !string.IsNullOrEmpty(_token);
     private static NetService Service => NetService.Instance;
 
-    public static void Request(string sceneId, int beaconIndex)
+    public static void Request(MapSelectionEntry entry)
     {
+        if (!entry || !entry.ConditionsSatisfied) return;
+        var sceneId = entry.SceneID;
+        var beaconIndex = entry.BeaconIndex;
         CoopSessionLog.Write("Travel", $"Request target={sceneId}, beacon={beaconIndex}, role={(Service.IsServer ? "host" : "client")}, shared={SharedHome.Enabled}");
         if (IsActive || Cost.TaskPending)
         {
@@ -28,12 +31,15 @@ internal static class TeleporterTravel
             return;
         }
         if (Service.IsServer) StartHostVote(sceneId, beaconIndex);
-        else CoopTool.SendRpc(new TeleporterFlowRpc { Kind = TeleporterFlowKind.Request, SceneId = sceneId, BeaconIndex = beaconIndex });
+        else CoopTool.SendRpc(new TeleporterFlowRpc { Kind = TeleporterFlowKind.Request, SceneId = sceneId, BeaconIndex = beaconIndex, Success = true });
     }
 
-    private static void StartHostVote(string sceneId, int beaconIndex)
+    private static void StartHostVote(string sceneId, int beaconIndex, bool guestInitiated = false)
     {
         if (IsActive || Cost.TaskPending || string.IsNullOrEmpty(sceneId)) return;
+        var entry = TeleporterCost.Resolve(sceneId, beaconIndex);
+        // Independent guests own their unlocks. Only the initiator needs the beacon.
+        if (!entry || ((!guestInitiated || SharedHome.Enabled) && !entry.ConditionsSatisfied)) return;
         SceneNet.Instance.Host_BeginSceneVote_Simple(sceneId, null, false, false, false, "OnPointerClick", beaconIndex);
     }
 
@@ -72,7 +78,8 @@ internal static class TeleporterTravel
         if (context.Service == null || !context.Service.networkStarted) return;
         if (context.IsServer && message.Kind == TeleporterFlowKind.Request)
         {
-            if (context.Sender?.ConnectionState == ConnectionState.Connected) StartHostVote(message.SceneId, message.BeaconIndex);
+            if (context.Sender?.ConnectionState == ConnectionState.Connected && (message.Success || SharedHome.Enabled))
+                StartHostVote(message.SceneId, message.BeaconIndex, true);
             return;
         }
         if (!IsActive || message.Token != _token) return;

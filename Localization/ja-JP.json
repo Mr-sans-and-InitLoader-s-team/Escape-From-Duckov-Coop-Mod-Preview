@@ -1025,6 +1025,62 @@
       "value": "{0} 表示/非表示"
     },
     {
+      "key": "ui.aiSettings.traffic.title",
+      "value": "AI 同期の通信量"
+    },
+    {
+      "key": "ui.aiSettings.traffic.hint",
+      "value": "タイトルにカーソルを合わせると AI 通信の詳細が表示されます。自分の画面でバージョン番号の後に表示する項目を選択できます。"
+    },
+    {
+      "key": "ui.aiSettings.traffic.overlay",
+      "value": "バージョン欄"
+    },
+    {
+      "key": "ui.aiSettings.traffic.versionOnly",
+      "value": "バージョンのみ"
+    },
+    {
+      "key": "ui.aiSettings.traffic.upload",
+      "value": "送信"
+    },
+    {
+      "key": "ui.aiSettings.traffic.download",
+      "value": "受信"
+    },
+    {
+      "key": "ui.aiSettings.traffic.latency",
+      "value": "遅延"
+    },
+    {
+      "key": "ui.aiSettings.traffic.states",
+      "value": "AI 状態"
+    },
+    {
+      "key": "ui.aiSettings.traffic.snapshots",
+      "value": "スナップショット"
+    },
+    {
+      "key": "ui.aiSettings.traffic.subtitle",
+      "value": "1 秒あたりの値です。ホストはゲスト別の送信量、ゲストは自分の受信量を表示します。通信ヘッダーなどは含みません。"
+    },
+    {
+      "key": "ui.aiSettings.traffic.empty",
+      "value": "ホストに接続するか、ゲストが参加すると通信量が表示されます。"
+    },
+    {
+      "key": "ui.aiSettings.traffic.row",
+      "value": "{0}     状態 {1} 件/秒 · {2} B/s     スナップショット {3} ブロック/秒 · {4} B/s"
+    },
+    {
+      "key": "ui.aiSettings.lowBandwidthMode",
+      "value": "低帯域モード"
+    },
+    {
+      "key": "ui.aiSettings.lowBandwidthMode.desc",
+      "value": "スナップショットを分けて送り、遠くの通常 AI や重複する移動の更新をまとめます。\nボス、近接戦闘、被弾、死亡は通常どおり同期します。\nオフでも直接接続で通信が滞るとホストが一時的に同じ処理を行います。"
+    },
+    {
       "key": "ui.aiSettings.section.distance.title",
       "value": "同期距離"
     },
@@ -1054,15 +1110,15 @@
     },
     {
       "key": "ui.aiSettings.stateBroadcastInterval",
-      "value": "状態ブロードキャスト間隔（秒）"
+      "value": "状態更新の基本間隔（秒）"
     },
     {
       "key": "ui.aiSettings.idleStateRecordInterval",
-      "value": "アイドルサンプル間隔（秒）"
+      "value": "待機時の記録間隔（秒）"
     },
     {
       "key": "ui.aiSettings.healthBroadcastInterval",
-      "value": "体力ブロードキャスト間隔（秒）"
+      "value": "体力の送信間隔（秒）"
     },
     {
       "key": "ui.aiSettings.section.precision.title",
@@ -1090,11 +1146,11 @@
     },
     {
       "key": "ui.aiSettings.section.snapshot.subtitle",
-      "value": "スナップショット更新、キュー上限、パケット損失補正"
+      "value": "ゲストがスナップショットを要求してキューを処理し、ホストがブロックの大きさを設定します。"
     },
     {
       "key": "ui.aiSettings.snapshotRefreshInterval",
-      "value": "スナップショット更新間隔（秒）"
+      "value": "定期要求（{0}～{1} 秒）"
     },
     {
       "key": "ui.aiSettings.snapshotRequestTimeout",
@@ -1106,7 +1162,7 @@
     },
     {
       "key": "ui.aiSettings.snapshotChunkSize",
-      "value": "スナップショットチャンクサイズ（件数）"
+      "value": "分割単位（{0}～{1} 件）"
     },
     {
       "key": "ui.aiSettings.maxStoredBuffs",
@@ -1118,7 +1174,7 @@
     },
     {
       "key": "ui.aiSettings.maxClientEntryChecksPerFrame",
-      "value": "フレーム毎のエントリチェック上限（回数）"
+      "value": "基本確認数（{0}～{1}）"
     },
     {
       "key": "ui.aiSettings.maxStateUpdatesPerFrame",
@@ -1154,7 +1210,7 @@
     },
     {
       "key": "ui.aiSettings.serverSnapshotBroadcastInterval",
-      "value": "スナップショットブロードキャスト間隔（秒）"
+      "value": "定期配信（{0}～{1} 秒）"
     },
     {
       "key": "ui.aiSettings.serverSnapshotRetryInterval",
@@ -1190,7 +1246,7 @@
     },
     {
       "key": "ui.aiSettings.stateBroadcastInterval.desc",
-      "value": "AI状態スナップショットを送る基本間隔（秒）。"
+      "value": "通常モードで移動中の通常 AI をホストが確認する間隔は最大 {0} 秒です。\n方向転換や武器変更で早めに更新する場合があります。乗り物は別設定です。\nゲストは移動の補間にこの値を使います。"
     },
     {
       "key": "ui.aiSettings.idleStateRecordInterval.desc",
@@ -1214,7 +1270,7 @@
     },
     {
       "key": "ui.aiSettings.snapshotRefreshInterval.desc",
-      "value": "ホストがAIスナップショットを更新する周期（秒）。"
+      "value": "ゲストが AI スナップショットを定期的に要求する間隔です。\n初回同期、乗り物の更新、再取得は別の間隔を使います。"
     },
     {
       "key": "ui.aiSettings.snapshotRequestTimeout.desc",
@@ -1226,7 +1282,7 @@
     },
     {
       "key": "ui.aiSettings.snapshotChunkSize.desc",
-      "value": "状態再構築時、1チャンクに含めるエントリー数。"
+      "value": "ホストが送る 1 ブロックあたりの AI 項目数の上限です。\n小さくするとフレームごとの負荷のピークが下がり、ブロック数が増えます。"
     },
     {
       "key": "ui.aiSettings.maxStoredBuffs.desc",
@@ -1238,7 +1294,7 @@
     },
     {
       "key": "ui.aiSettings.maxClientEntryChecksPerFrame.desc",
-      "value": "1フレームで実行されるAIエントリの起動/休止チェック上限。"
+      "value": "ゲストが 1 フレームごとに AI の有効化と休止を確認する基本回数です。\n処理待ちが増えると最大 3 倍になり、低 FPS 時は減ります。"
     },
     {
       "key": "ui.aiSettings.maxStateUpdatesPerFrame.desc",
@@ -1266,7 +1322,7 @@
     },
     {
       "key": "ui.aiSettings.serverSnapshotBroadcastInterval.desc",
-      "value": "ホストが権威スナップショットを送信する間隔（秒）。"
+      "value": "ホストが AI スナップショットを配信する通常の間隔です。\n送るブロックがなければ、再試行間隔後に確認します。"
     },
     {
       "key": "ui.aiSettings.serverSnapshotRetryInterval.desc",

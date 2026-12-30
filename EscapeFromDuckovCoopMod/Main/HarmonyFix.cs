@@ -35,6 +35,7 @@ public sealed class RemoteAIReplicaTag : MonoBehaviour
 {
     public int Id;
     public bool SuppressBuffForward;
+    internal NetInterpolator PoseDriver;
 }
 
 [HarmonyPatch(typeof(DamageReceiver), "Hurt")]

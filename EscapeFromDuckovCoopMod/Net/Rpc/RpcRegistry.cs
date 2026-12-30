@@ -99,6 +99,7 @@ public static class RpcRegistry
         Register<AISpawnRpc>(RPCAI.HandleSpawn);
         Register<AIDespawnRpc>(RPCAI.HandleDespawn);
         Register<AIStateUpdateRpc>(RPCAI.HandleStateUpdate);
+        Register<AIStateBatchRpc>(AIStateBatchRpc.Handle);
         Register<AIHealthReportRpc>(RPCAI.HandleHealthReport);
         Register<AIHealthBroadcastRpc>(RPCAI.HandleHealthBroadcast);
         Register<AIBuffReportRpc>(RPCAI.HandleBuffReport);

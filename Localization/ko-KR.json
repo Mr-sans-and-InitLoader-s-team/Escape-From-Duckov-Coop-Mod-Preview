@@ -1025,6 +1025,62 @@
       "value": "{0} 표시/숨기기"
     },
     {
+      "key": "ui.aiSettings.traffic.title",
+      "value": "AI 동기화 트래픽"
+    },
+    {
+      "key": "ui.aiSettings.traffic.hint",
+      "value": "제목에 마우스를 올려 AI 통신 내역을 확인하세요. 내 화면의 버전 번호 뒤에 표시할 항목을 선택합니다."
+    },
+    {
+      "key": "ui.aiSettings.traffic.overlay",
+      "value": "버전 옆에 표시"
+    },
+    {
+      "key": "ui.aiSettings.traffic.versionOnly",
+      "value": "버전만 표시"
+    },
+    {
+      "key": "ui.aiSettings.traffic.upload",
+      "value": "업로드"
+    },
+    {
+      "key": "ui.aiSettings.traffic.download",
+      "value": "다운로드"
+    },
+    {
+      "key": "ui.aiSettings.traffic.latency",
+      "value": "지연 시간"
+    },
+    {
+      "key": "ui.aiSettings.traffic.states",
+      "value": "AI 상태"
+    },
+    {
+      "key": "ui.aiSettings.traffic.snapshots",
+      "value": "스냅샷"
+    },
+    {
+      "key": "ui.aiSettings.traffic.subtitle",
+      "value": "전송 오버헤드를 제외한 초당 수치입니다. 호스트는 게스트별 송신량을, 게스트는 본인의 실제 수신량을 봅니다."
+    },
+    {
+      "key": "ui.aiSettings.traffic.empty",
+      "value": "호스트에 연결하거나 게스트가 참가하면 트래픽이 표시됩니다."
+    },
+    {
+      "key": "ui.aiSettings.traffic.row",
+      "value": "{0}     상태 {1}건/초 · {2} B/s     스냅샷 {3}블록/초 · {4} B/s"
+    },
+    {
+      "key": "ui.aiSettings.lowBandwidthMode",
+      "value": "저대역폭 모드"
+    },
+    {
+      "key": "ui.aiSettings.lowBandwidthMode.desc",
+      "value": "스냅샷을 나눠 보내고 먼 일반 AI와 반복 이동 정보를 묶습니다.\n보스, 근접 전투, 피격, 사망은 평소처럼 동기화합니다.\n꺼져 있어도 직접 연결에서 메시지가 밀리면 호스트가 잠시 적용합니다."
+    },
+    {
       "key": "ui.aiSettings.section.distance.title",
       "value": "동기화 거리"
     },
@@ -1054,15 +1110,15 @@
     },
     {
       "key": "ui.aiSettings.stateBroadcastInterval",
-      "value": "상태 브로드캐스트 간격(초)"
+      "value": "상태 기본 간격(초)"
     },
     {
       "key": "ui.aiSettings.idleStateRecordInterval",
-      "value": "대기 샘플 간격(초)"
+      "value": "대기 기록 간격(초)"
     },
     {
       "key": "ui.aiSettings.healthBroadcastInterval",
-      "value": "체력 브로드캐스트 간격(초)"
+      "value": "체력 전송 간격(초)"
     },
     {
       "key": "ui.aiSettings.section.precision.title",
@@ -1090,11 +1146,11 @@
     },
     {
       "key": "ui.aiSettings.section.snapshot.subtitle",
-      "value": "스냅샷 갱신, 큐 상한, 패킷 손실 보정"
+      "value": "게스트는 스냅샷을 요청하고 대기열을 처리합니다. 호스트는 블록 크기를 설정합니다."
     },
     {
       "key": "ui.aiSettings.snapshotRefreshInterval",
-      "value": "스냅샷 갱신 간격(초)"
+      "value": "정기 요청({0}~{1}초)"
     },
     {
       "key": "ui.aiSettings.snapshotRequestTimeout",
@@ -1106,7 +1162,7 @@
     },
     {
       "key": "ui.aiSettings.snapshotChunkSize",
-      "value": "스냅샷 청크 크기(항목)"
+      "value": "블록 크기({0}~{1}개)"
     },
     {
       "key": "ui.aiSettings.maxStoredBuffs",
@@ -1118,7 +1174,7 @@
     },
     {
       "key": "ui.aiSettings.maxClientEntryChecksPerFrame",
-      "value": "프레임당 항목 검사 상한(횟수)"
+      "value": "기본 검사 수({0}~{1})"
     },
     {
       "key": "ui.aiSettings.maxStateUpdatesPerFrame",
@@ -1154,7 +1210,7 @@
     },
     {
       "key": "ui.aiSettings.serverSnapshotBroadcastInterval",
-      "value": "스냅샷 브로드캐스트 간격(초)"
+      "value": "정기 전송({0}~{1}초)"
     },
     {
       "key": "ui.aiSettings.serverSnapshotRetryInterval",
@@ -1190,7 +1246,7 @@
     },
     {
       "key": "ui.aiSettings.stateBroadcastInterval.desc",
-      "value": "AI 상태 스냅샷을 보내는 기본 간격(초)."
+      "value": "기본 모드에서 호스트가 이동 중인 일반 AI를 확인하는 간격은 최대 {0}초입니다.\n방향 전환이나 무기 교체 시 더 일찍 전송할 수 있습니다. 탈것은 따로 처리합니다.\n게스트는 이 값으로 움직임을 보간합니다."
     },
     {
       "key": "ui.aiSettings.idleStateRecordInterval.desc",
@@ -1214,7 +1270,7 @@
     },
     {
       "key": "ui.aiSettings.snapshotRefreshInterval.desc",
-      "value": "호스트가 AI 스냅샷 캐시를 새로고침하는 주기(초)."
+      "value": "게스트가 AI 스냅샷을 정기적으로 요청하는 간격입니다.\n최초 동기화, 탈것 갱신, 누락 복구는 각각 별도의 간격을 사용합니다."
     },
     {
       "key": "ui.aiSettings.snapshotRequestTimeout.desc",
@@ -1226,7 +1282,7 @@
     },
     {
       "key": "ui.aiSettings.snapshotChunkSize.desc",
-      "value": "상태 재구성 시 한 청크에 담는 항목 수."
+      "value": "호스트가 보내는 스냅샷 블록당 최대 AI 항목 수입니다.\n작게 설정하면 프레임당 최대 부하는 줄지만 블록 수가 늘어납니다."
     },
     {
       "key": "ui.aiSettings.maxStoredBuffs.desc",
@@ -1238,7 +1294,7 @@
     },
     {
       "key": "ui.aiSettings.maxClientEntryChecksPerFrame.desc",
-      "value": "프레임마다 수행되는 AI 항목 활성/휴면 검사 횟수 상한."
+      "value": "게스트가 프레임마다 AI 활성화와 휴면을 검사하는 기본 횟수입니다.\n대기량이 많으면 최대 3배까지 늘어나며 프레임 속도가 낮으면 줄어듭니다."
     },
     {
       "key": "ui.aiSettings.maxStateUpdatesPerFrame.desc",
@@ -1266,7 +1322,7 @@
     },
     {
       "key": "ui.aiSettings.serverSnapshotBroadcastInterval.desc",
-      "value": "호스트가 권한 스냅샷을 브로드캐스트하는 간격(초)."
+      "value": "호스트가 AI 스냅샷을 정기적으로 보내는 간격입니다.\n전송할 블록이 없으면 재시도 간격 후 다시 확인합니다."
     },
     {
       "key": "ui.aiSettings.serverSnapshotRetryInterval.desc",

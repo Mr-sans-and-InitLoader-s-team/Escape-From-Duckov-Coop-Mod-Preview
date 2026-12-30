@@ -1025,6 +1025,62 @@
       "value": "{0} 显示/隐藏"
     },
     {
+      "key": "ui.aiSettings.traffic.title",
+      "value": "AI 同步流量"
+    },
+    {
+      "key": "ui.aiSettings.traffic.hint",
+      "value": "悬停标题查看 AI 流量明细。下方选项决定版本号后显示哪些数据，仅对自己生效。"
+    },
+    {
+      "key": "ui.aiSettings.traffic.overlay",
+      "value": "版本栏显示"
+    },
+    {
+      "key": "ui.aiSettings.traffic.versionOnly",
+      "value": "仅显示版本号"
+    },
+    {
+      "key": "ui.aiSettings.traffic.upload",
+      "value": "上传"
+    },
+    {
+      "key": "ui.aiSettings.traffic.download",
+      "value": "下载"
+    },
+    {
+      "key": "ui.aiSettings.traffic.latency",
+      "value": "延迟"
+    },
+    {
+      "key": "ui.aiSettings.traffic.states",
+      "value": "AI 状态"
+    },
+    {
+      "key": "ui.aiSettings.traffic.snapshots",
+      "value": "快照"
+    },
+    {
+      "key": "ui.aiSettings.traffic.subtitle",
+      "value": "每秒统计 AI 状态和快照。主机显示发给各客机的数据，客机显示本机实收，不含传输开销。"
+    },
+    {
+      "key": "ui.aiSettings.traffic.empty",
+      "value": "连接到主机或有客机加入后，这里会显示流量。"
+    },
+    {
+      "key": "ui.aiSettings.traffic.row",
+      "value": "{0}     状态 {1} 条/秒 · {2} B/s     快照 {3} 块/秒 · {4} B/s"
+    },
+    {
+      "key": "ui.aiSettings.lowBandwidthMode",
+      "value": "低带宽模式"
+    },
+    {
+      "key": "ui.aiSettings.lowBandwidthMode.desc",
+      "value": "分批发送快照，合并远处普通 AI 和重复的移动更新。\n首领、近战、受击和死亡照常同步。\n关闭后，直连房主遇到消息积压或延迟骤升时，会临时采取这些措施。"
+    },
+    {
       "key": "ui.aiSettings.section.distance.title",
       "value": "AI 同步距离"
     },
@@ -1054,7 +1110,7 @@
     },
     {
       "key": "ui.aiSettings.stateBroadcastInterval",
-      "value": "状态广播间隔（秒）"
+      "value": "状态基础间隔（秒）"
     },
     {
       "key": "ui.aiSettings.idleStateRecordInterval",
@@ -1090,11 +1146,11 @@
     },
     {
       "key": "ui.aiSettings.section.snapshot.subtitle",
-      "value": "控制快照刷新、队列上限与掉包补偿"
+      "value": "客机请求快照并处理队列，主机控制分块大小。"
     },
     {
       "key": "ui.aiSettings.snapshotRefreshInterval",
-      "value": "快照刷新间隔（秒）"
+      "value": "快照请求（{0}–{1} 秒）"
     },
     {
       "key": "ui.aiSettings.snapshotRequestTimeout",
@@ -1106,7 +1162,7 @@
     },
     {
       "key": "ui.aiSettings.snapshotChunkSize",
-      "value": "快照分块大小（条目）"
+      "value": "快照分块（{0}–{1} 条）"
     },
     {
       "key": "ui.aiSettings.maxStoredBuffs",
@@ -1118,7 +1174,7 @@
     },
     {
       "key": "ui.aiSettings.maxClientEntryChecksPerFrame",
-      "value": "每帧条目检查上限（次数）"
+      "value": "每帧基础检查（{0}–{1}）"
     },
     {
       "key": "ui.aiSettings.maxStateUpdatesPerFrame",
@@ -1154,7 +1210,7 @@
     },
     {
       "key": "ui.aiSettings.serverSnapshotBroadcastInterval",
-      "value": "快照广播间隔（秒）"
+      "value": "快照广播（{0}–{1} 秒）"
     },
     {
       "key": "ui.aiSettings.serverSnapshotRetryInterval",
@@ -1190,7 +1246,7 @@
     },
     {
       "key": "ui.aiSettings.stateBroadcastInterval.desc",
-      "value": "广播AI状态快照的基础间隔（秒）。"
+      "value": "标准模式下，主机判断移动中普通 AI 是否需要发送状态的间隔最多为 {0} 秒。\n转向和换武器可提前更新，载具另计。客机用此设置平滑移动。"
     },
     {
       "key": "ui.aiSettings.idleStateRecordInterval.desc",
@@ -1214,7 +1270,7 @@
     },
     {
       "key": "ui.aiSettings.snapshotRefreshInterval.desc",
-      "value": "主机刷新AI快照缓存的周期（秒）。"
+      "value": "客机定期请求 AI 快照的间隔。\n首次同步、载具刷新和丢包补发另行计时。"
     },
     {
       "key": "ui.aiSettings.snapshotRequestTimeout.desc",
@@ -1226,7 +1282,7 @@
     },
     {
       "key": "ui.aiSettings.snapshotChunkSize.desc",
-      "value": "重建状态时每个快照分块包含的条目数量。"
+      "value": "主机每个快照分块最多包含的 AI 条目数。\n减小分块可降低单帧峰值，但会增加分块数量。"
     },
     {
       "key": "ui.aiSettings.maxStoredBuffs.desc",
@@ -1238,7 +1294,7 @@
     },
     {
       "key": "ui.aiSettings.maxClientEntryChecksPerFrame.desc",
-      "value": "每帧执行的 AI 条目激活/休眠检查上限。"
+      "value": "客机每帧检查 AI 激活和休眠的基础次数。\n积压时最多增至三倍，帧率低时会减少。"
     },
     {
       "key": "ui.aiSettings.maxStateUpdatesPerFrame.desc",
@@ -1266,7 +1322,7 @@
     },
     {
       "key": "ui.aiSettings.serverSnapshotBroadcastInterval.desc",
-      "value": "主机广播权威快照的周期（秒）。"
+      "value": "主机定期广播 AI 快照的间隔。\n未发出分块时，按重试间隔再次检查。"
     },
     {
       "key": "ui.aiSettings.serverSnapshotRetryInterval.desc",

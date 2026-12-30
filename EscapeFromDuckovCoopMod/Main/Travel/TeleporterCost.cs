@@ -15,7 +15,7 @@ internal sealed class TeleporterCost
         var view = MapSelectionView.Instance;
         if (view == null) return null;
         return view.GetComponentsInChildren<MapSelectionEntry>(true)
-            .FirstOrDefault(entry => entry.SceneID == sceneId && (beaconIndex < 0 || entry.BeaconIndex == beaconIndex));
+            .FirstOrDefault(entry => entry.SceneID == sceneId && entry.BeaconIndex == beaconIndex);
     }
 
     public static bool Check(MapSelectionEntry entry, out string reason)
@@ -25,6 +25,8 @@ internal sealed class TeleporterCost
         if (main == null || main.Health == null || main.Health.IsDead || SceneLoader.IsSceneLoading)
             reason = "ui.teleporter.reason.notReady";
         else if (entry == null) reason = "ui.teleporter.reason.destinationMissing";
+        else if (SharedHome.Enabled && NetService.Instance.IsServer && !entry.ConditionsSatisfied)
+            reason = "ui.teleporter.reason.requirementsFailed";
         else if (!entry.Cost.Enough) reason = "ui.teleporter.reason.missingCost";
         return reason == null;
     }

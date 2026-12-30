@@ -42,6 +42,7 @@ public struct AISnapshotChunkRpc : IRpcMessage
 
     public void Deserialize(NetPacketReader reader)
     {
+        reader = AIPacketPacking.ReadSnapshot(reader);
         Reset = reader.GetBool();
         var count = reader.GetUShort();
         Entries = count > 0 ? new AISnapshotEntry[count] : Array.Empty<AISnapshotEntry>();

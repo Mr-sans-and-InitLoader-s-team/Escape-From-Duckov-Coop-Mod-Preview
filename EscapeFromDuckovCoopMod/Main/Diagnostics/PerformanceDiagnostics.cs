@@ -201,7 +201,7 @@ public sealed class PerformanceDiagnostics
             Debug.Log(_sb.ToString());
     }
 
-    private static string FormatBytes(long bytes)
+    internal static string FormatBytes(long bytes)
     {
         var abs = Math.Abs(bytes);
         const long KB = 1024;

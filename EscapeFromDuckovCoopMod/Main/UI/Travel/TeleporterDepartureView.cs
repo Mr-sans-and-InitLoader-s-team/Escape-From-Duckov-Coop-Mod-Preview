@@ -12,6 +12,13 @@ internal static class TeleporterDepartureView
     private static Button _cancel;
     public static bool IsOpen => _view != null;
 
+    internal static void RefreshDestinations()
+    {
+        if (View.ActiveView is not MapSelectionView view || !view) return;
+        foreach (var entry in view.GetComponentsInChildren<MapSelectionEntry>())
+            entry.Setup(view);
+    }
+
     public static bool Show(MapSelectionEntry entry)
     {
         Close();

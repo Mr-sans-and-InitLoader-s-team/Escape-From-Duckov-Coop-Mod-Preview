@@ -69,18 +69,6 @@ internal static class Patch_Level_StartInit_Gate
     }
 }
 
-[HarmonyPatch(typeof(MapSelectionEntry), "OnPointerClick")]
-internal static class Patch_Mapen_OnPointerClick
-{
-    private static bool Prefix(MapSelectionEntry __instance, PointerEventData eventData)
-    {
-        var mod = ModBehaviourF.Instance;
-        if (mod == null || !mod.networkStarted) return true;
-        TeleporterTravel.Request(__instance.SceneID, __instance.BeaconIndex);
-        return false;
-    }
-}
-
 [HarmonyPatch(typeof(MapSelectionView), "NotifyEntryClicked")]
 internal static class Patch_MapSelectionView_NotifyEntryClicked_Authority
 {
@@ -88,8 +76,7 @@ internal static class Patch_MapSelectionView_NotifyEntryClicked_Authority
     {
         var mod = ModBehaviourF.Instance;
         if (mod == null || !mod.networkStarted) return true;
-        if (mapSelectionEntry == null) return true;
-        TeleporterTravel.Request(mapSelectionEntry.SceneID, mapSelectionEntry.BeaconIndex);
+        TeleporterTravel.Request(mapSelectionEntry);
         return false;
     }
 }

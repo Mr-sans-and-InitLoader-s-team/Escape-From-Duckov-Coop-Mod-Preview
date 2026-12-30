@@ -21,7 +21,8 @@ namespace EscapeFromDuckovCoopMod
 
         public static void HandleSceneVoteRequest(RpcContext context, SceneVoteRequestRpc message)
         {
-            if (!context.IsServer) return;
+            // Map selection requires the dedicated teleporter request with an exact beacon index.
+            if (!context.IsServer || message.LocationName == "OnPointerClick") return;
 
             if (Spectator.Instance._spectatorActive)
                 Spectator.Instance._spectatorEndOnVotePending = true;

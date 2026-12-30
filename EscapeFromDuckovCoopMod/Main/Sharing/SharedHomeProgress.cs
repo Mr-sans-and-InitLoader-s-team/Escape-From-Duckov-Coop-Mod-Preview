@@ -21,7 +21,11 @@ internal static class SharedHomeProgress
         EconomyManager.OnItemUnlockStateChanged += _ => SharedHome.MarkDirty();
         Perk.OnPerkUnlockConfirmed += _ => SharedHome.MarkDirty();
         CraftingManager.OnFormulaUnlocked += _ => SharedHome.MarkDirty();
-        BeaconManager.OnBeaconUnlocked += (_, _) => SharedHome.MarkDirty();
+        BeaconManager.OnBeaconUnlocked += (_, _) =>
+        {
+            SharedHome.MarkDirty();
+            if (SharedHome.Active) TeleporterDepartureView.RefreshDestinations();
+        };
         BlackMarket.onRefreshChanceChanged += _ => SharedHome.MarkDirty();
         PlayerStorage.OnPlayerStorageChange += (_, _, _) => SharedHome.MarkDirty();
         PlayerStorage.OnTakeBufferItem += SharedHome.MarkDirty;

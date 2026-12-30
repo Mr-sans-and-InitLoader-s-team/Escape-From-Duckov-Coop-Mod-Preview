@@ -1025,6 +1025,62 @@
       "value": "{0} Show/Hide"
     },
     {
+      "key": "ui.aiSettings.traffic.title",
+      "value": "AI traffic"
+    },
+    {
+      "key": "ui.aiSettings.traffic.hint",
+      "value": "Hover over the title for AI traffic details. Choose what appears after the version on your screen."
+    },
+    {
+      "key": "ui.aiSettings.traffic.overlay",
+      "value": "Version display"
+    },
+    {
+      "key": "ui.aiSettings.traffic.versionOnly",
+      "value": "Version only"
+    },
+    {
+      "key": "ui.aiSettings.traffic.upload",
+      "value": "Upload"
+    },
+    {
+      "key": "ui.aiSettings.traffic.download",
+      "value": "Download"
+    },
+    {
+      "key": "ui.aiSettings.traffic.latency",
+      "value": "Latency"
+    },
+    {
+      "key": "ui.aiSettings.traffic.states",
+      "value": "AI states"
+    },
+    {
+      "key": "ui.aiSettings.traffic.snapshots",
+      "value": "Snapshots"
+    },
+    {
+      "key": "ui.aiSettings.traffic.subtitle",
+      "value": "Per second, excluding transport overhead. Hosts see data sent to each guest. Guests see data received locally."
+    },
+    {
+      "key": "ui.aiSettings.traffic.empty",
+      "value": "Traffic appears when you join a host or a guest connects."
+    },
+    {
+      "key": "ui.aiSettings.traffic.row",
+      "value": "{0}     States {1}/s · {2} B/s     Snapshot chunks {3}/s · {4} B/s"
+    },
+    {
+      "key": "ui.aiSettings.lowBandwidthMode",
+      "value": "Low bandwidth mode"
+    },
+    {
+      "key": "ui.aiSettings.lowBandwidthMode.desc",
+      "value": "Spaces out snapshots and groups distant AI and repeated movement updates.\nBosses, close combat, hits and deaths sync as usual.\nEven when off, direct hosts do this briefly if queues or latency spike."
+    },
+    {
       "key": "ui.aiSettings.section.distance.title",
       "value": "Sync Distance"
     },
@@ -1054,15 +1110,15 @@
     },
     {
       "key": "ui.aiSettings.stateBroadcastInterval",
-      "value": "State Broadcast Interval (seconds)"
+      "value": "Base state interval (s)"
     },
     {
       "key": "ui.aiSettings.idleStateRecordInterval",
-      "value": "Idle Sample Interval (seconds)"
+      "value": "Idle sample interval (s)"
     },
     {
       "key": "ui.aiSettings.healthBroadcastInterval",
-      "value": "Health Broadcast Interval (seconds)"
+      "value": "Health interval (s)"
     },
     {
       "key": "ui.aiSettings.section.precision.title",
@@ -1090,11 +1146,11 @@
     },
     {
       "key": "ui.aiSettings.section.snapshot.subtitle",
-      "value": "Host-side refresh, queue caps, and drop recovery"
+      "value": "Guests request snapshots and process queues. The host sets the chunk size."
     },
     {
       "key": "ui.aiSettings.snapshotRefreshInterval",
-      "value": "Snapshot Refresh Interval (seconds)"
+      "value": "Snapshot request ({0}–{1} s)"
     },
     {
       "key": "ui.aiSettings.snapshotRequestTimeout",
@@ -1106,7 +1162,7 @@
     },
     {
       "key": "ui.aiSettings.snapshotChunkSize",
-      "value": "Snapshot Chunk Size (entries)"
+      "value": "Chunk size ({0}–{1} entries)"
     },
     {
       "key": "ui.aiSettings.maxStoredBuffs",
@@ -1118,7 +1174,7 @@
     },
     {
       "key": "ui.aiSettings.maxClientEntryChecksPerFrame",
-      "value": "Max Entry Checks/Frame (count)"
+      "value": "Base checks/frame ({0}–{1})"
     },
     {
       "key": "ui.aiSettings.maxStateUpdatesPerFrame",
@@ -1154,7 +1210,7 @@
     },
     {
       "key": "ui.aiSettings.serverSnapshotBroadcastInterval",
-      "value": "Snapshot Broadcast Interval (seconds)"
+      "value": "Broadcast ({0}–{1} s)"
     },
     {
       "key": "ui.aiSettings.serverSnapshotRetryInterval",
@@ -1190,7 +1246,7 @@
     },
     {
       "key": "ui.aiSettings.stateBroadcastInterval.desc",
-      "value": "Baseline interval for broadcasting AI state snapshots (seconds)."
+      "value": "By default, hosts check moving regular AI at intervals of at most {0} s.\nTurning or switching weapons can trigger earlier updates. Vehicles use separate timing.\nGuests use this setting for motion smoothing."
     },
     {
       "key": "ui.aiSettings.idleStateRecordInterval.desc",
@@ -1214,7 +1270,7 @@
     },
     {
       "key": "ui.aiSettings.snapshotRefreshInterval.desc",
-      "value": "Host refresh cadence for AI snapshot cache (seconds)."
+      "value": "How often the guest requests AI snapshots.\nInitial sync, vehicle refreshes and recovery use separate timers."
     },
     {
       "key": "ui.aiSettings.snapshotRequestTimeout.desc",
@@ -1226,7 +1282,7 @@
     },
     {
       "key": "ui.aiSettings.snapshotChunkSize.desc",
-      "value": "Entries per snapshot chunk when rebuilding state (count)."
+      "value": "Maximum AI entries per snapshot chunk sent by the host.\nSmaller chunks reduce per-frame peaks but increase the chunk count."
     },
     {
       "key": "ui.aiSettings.maxStoredBuffs.desc",
@@ -1238,7 +1294,7 @@
     },
     {
       "key": "ui.aiSettings.maxClientEntryChecksPerFrame.desc",
-      "value": "Cap on AI entry activation/sleep checks processed per frame."
+      "value": "Base number of AI activation and sleep checks per guest frame.\nBacklogs can triple this number. Low frame rates reduce it."
     },
     {
       "key": "ui.aiSettings.maxStateUpdatesPerFrame.desc",
@@ -1266,7 +1322,7 @@
     },
     {
       "key": "ui.aiSettings.serverSnapshotBroadcastInterval.desc",
-      "value": "Host interval for broadcasting authoritative snapshots (seconds)."
+      "value": "How often the host broadcasts AI snapshots.\nIf no chunks are queued, the host checks again after the retry interval."
     },
     {
       "key": "ui.aiSettings.serverSnapshotRetryInterval.desc",

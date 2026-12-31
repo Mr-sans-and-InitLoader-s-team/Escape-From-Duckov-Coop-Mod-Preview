@@ -584,6 +584,7 @@ public sealed partial class AISyncService
             var center = message.Center;
             var radiusSqr = message.Radius * message.Radius;
             var reset = message.ForceFull;
+            var queuedChunk = false;
 
             foreach (var entry in Server_SnapshotEntries(message.VehiclesOnly))
             {
@@ -612,12 +613,16 @@ public sealed partial class AISyncService
                 {
                     SendSnapshotChunk(context.Sender, _snapshotBuffer, reset);
                     reset = false;
+                    queuedChunk = true;
                     _snapshotBuffer.Clear();
                 }
             }
 
             if (_snapshotBuffer.Count > 0)
                 SendSnapshotChunk(context.Sender, _snapshotBuffer, reset);
+            else if (!queuedChunk && !message.VehiclesOnly)
+                // Acknowledge an empty result without clearing pending client work or triggering timeout retries.
+                SendSnapshotChunk(context.Sender, _snapshotBuffer, reset: false);
         }
         finally
         {

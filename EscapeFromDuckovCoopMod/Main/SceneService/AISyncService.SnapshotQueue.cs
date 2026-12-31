@@ -13,7 +13,7 @@ public sealed partial class AISyncService
 
     private void SendSnapshotChunk(NetPeer peer, List<int> ids, bool reset)
     {
-        if (!IsServer || peer == null || ids == null || ids.Count == 0) return;
+        if (!IsServer || peer == null || ids == null) return;
         if (!_serverSnapshotChunks.TryGetValue(peer, out var chunks))
             _serverSnapshotChunks[peer] = chunks = new();
         chunks.Enqueue((ids.ToArray(), reset));

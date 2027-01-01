@@ -81,6 +81,13 @@ internal static class SharedHomeQuestKillPatch
     }
 }
 
+[HarmonyPatch(typeof(SavesCounter), nameof(SavesCounter.AddKillCount))]
+internal static class ReplicaKillCountPatch
+{
+    // The confirmed kill is counted separately. Replica teardown also runs for assists.
+    private static bool Prefix() => !AiQuestCredit.ReplayingReplicaDeath;
+}
+
 [HarmonyPatch(typeof(EXPManager), nameof(EXPManager.AddExp))]
 internal static class SharedHomeExpPatch
 {
@@ -128,6 +135,13 @@ internal static class SharedHomePerkConfirmPatch
         __result = false;
         return false;
     }
+}
+
+[HarmonyPatch(typeof(Quest), "InitTasks")]
+internal static class SharedHomeQuestInitPatch
+{
+    // Native activation and save restoration both initialize tasks here.
+    private static void Prefix(Quest __instance) => SharedHomeQuests.Track(__instance);
 }
 
 [HarmonyPatch(typeof(QuestManager), nameof(QuestManager.ActivateQuest))]
@@ -181,6 +195,7 @@ internal static class SharedHomeQuestMoneyPatch
 {
     private static bool Prefix(QuestTask_SubmitMoney __instance)
     {
+        if (SharedHome.Active && __instance.IsFinished()) return false;
         if (!SharedHome.Guest || SharedHome.Applying) return true;
         SharedHome.Request("taskInteract", new { quest = __instance.Master.ID, task = __instance.ID });
         return false;

@@ -4,6 +4,7 @@ using Duckov.Buildings;
 using Duckov.Economy;
 using Duckov.PerkTrees;
 using Duckov.Quests;
+using Duckov.Quests.Tasks;
 using Newtonsoft.Json.Linq;
 
 namespace EscapeFromDuckovCoopMod;
@@ -20,6 +21,7 @@ internal static class SharedHomeActions
             case "perkBegin":
             case "shopBuyPersonal":
             case "costTaker":
+            case "questSubmit":
             case "storageStoreAll": SharedHomeInventoryTransaction.Enqueue(action, args, sender); break;
             case "storageTake": SharedHomeStorage.Take(args, sender); break;
             case "storageTaken": SharedHomeStorage.FinishTake(args, sender); break;
@@ -29,6 +31,7 @@ internal static class SharedHomeActions
             case "storageBufferPut": SharedHomeStorage.PutBuffer(args, sender).Forget(); break;
             case "worldFlag": SharedHomeWorld.SetFlag((string)args["key"], (bool)args["value"]); break;
             case "count": SavesCounter.AddCount((string)args["key"]); break;
+            case "questRecord": SharedHomeQuestScores.Update((string)args["key"], (int)args["value"]); break;
             case "shopBuy": SharedHomeShopPurchase.Buy((string)args["token"], (string)args["merchant"], (int)args["type"], (int)args["amount"], sender).Forget(); break;
             case "unlock": SharedHomeUnlocks.Execute(args); break;
             case "beaconUnlock": if ((string)args["kind"] == "beacon") SharedHomeUnlocks.Execute(args); break;
@@ -63,8 +66,8 @@ internal static class SharedHomeActions
                 quest?.Rewards.FirstOrDefault(r => r.ID == (int)args["reward"])?.Claim();
                 break;
             case "task":
-                var task = FindQuest(args)?.Tasks.FirstOrDefault(t => t.ID == (int)args["task"]);
-                if (!task || task.IsFinished()) break;
+                var task = FindActiveTask(args);
+                if (!task || task.IsFinished() || task is SubmitItems or QuestTask_SubmitMoney or QuestTask_KillCount) break;
                 var current = task.GenerateSaveData();
                 if (current is int count)
                 {
@@ -74,7 +77,7 @@ internal static class SharedHomeActions
                 }
                 else if (current is bool)
                 {
-                    if (task is Duckov.Quests.Tasks.QuestTask_CheckSaveData check)
+                    if (task is QuestTask_CheckSaveData check)
                         SharedHomeWorld.SetFlag(check.SaveDataKey, (bool)args["value"]);
                     else task.SetupSaveData((bool)args["value"]);
                 }
@@ -82,9 +85,8 @@ internal static class SharedHomeActions
                 AccessTools.Method(typeof(Duckov.Quests.Task), "ReportStatusChanged").Invoke(task, null);
                 break;
             case "taskInteract":
-                var interaction = FindQuest(args)?.Tasks.FirstOrDefault(t => t.ID == (int)args["task"]);
-                if (interaction is Duckov.Quests.Tasks.SubmitItems submit) SharedHomeQuestItems.SubmitWarehouse(submit);
-                else interaction?.Interact();
+                var interaction = FindActiveTask(args);
+                if (interaction && interaction is QuestTask_SubmitMoney && !interaction.IsFinished()) interaction.Interact();
                 break;
             case "build":
                 var area = (string)args["area"];
@@ -109,6 +111,8 @@ internal static class SharedHomeActions
                 break;
         }
     }
+    internal static Duckov.Quests.Task FindActiveTask(JObject args) => QuestManager.Instance?.ActiveQuests
+        .FirstOrDefault(q => q && q.ID == (int)args["quest"])?.Tasks.FirstOrDefault(t => t && t.ID == (int)args["task"]);
     private static Quest FindQuest(JObject args) => QuestManager.Instance?.ActiveQuests.Concat(QuestManager.Instance.HistoryQuests)
         .FirstOrDefault(q => q && q.ID == (int)args["quest"]);
     private static async UniTaskVoid ReturnBuilding(int guid, string area)

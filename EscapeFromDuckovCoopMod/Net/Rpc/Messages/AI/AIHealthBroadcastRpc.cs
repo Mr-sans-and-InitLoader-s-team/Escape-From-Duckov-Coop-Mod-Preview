@@ -17,6 +17,8 @@ public struct AIHealthBroadcastRpc : IRpcMessage
     public float ConfirmedDamage;
     public bool AssistCredit;
     public DamageForwardPayload[] QuestEvidence;
+    public string VictimNameKey;
+    public Teams VictimTeam;
 
     public void Serialize(NetDataWriter writer)
     {
@@ -35,6 +37,11 @@ public struct AIHealthBroadcastRpc : IRpcMessage
         var count = Math.Min(QuestEvidence?.Length ?? 0, AiQuestCredit.MaxEvidence);
         writer.Put((byte)count);
         for (var i = 0; i < count; i++) QuestEvidence[i].Serialize(writer);
+        if ((KillerCredit || AssistCredit) && VictimNameKey != null)
+        {
+            writer.Put(VictimNameKey);
+            writer.Put((byte)VictimTeam);
+        }
     }
 
     public void Deserialize(NetPacketReader reader)
@@ -58,5 +65,7 @@ public struct AIHealthBroadcastRpc : IRpcMessage
         if (count > AiQuestCredit.MaxEvidence) throw new InvalidOperationException("Invalid AI quest evidence count");
         QuestEvidence = count == 0 ? null : new DamageForwardPayload[count];
         for (var i = 0; i < count; i++) QuestEvidence[i].Deserialize(reader);
+        VictimNameKey = (KillerCredit || AssistCredit) && reader.AvailableBytes > 0 ? reader.GetString() : null;
+        if (VictimNameKey != null) VictimTeam = (Teams)reader.GetByte();
     }
 }

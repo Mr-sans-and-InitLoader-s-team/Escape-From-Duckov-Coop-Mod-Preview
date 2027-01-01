@@ -61,6 +61,7 @@ public static class RpcRegistry
         Register<EnvExplosiveOilBarrelStateRpc>(RPCEnvironment.HandleExplosiveOilBarrelState);
         Register<EnvLevelDataBoolRpc>(RPCEnvironment.HandleLevelDataBool);
         Register<EnvLevelDataBoolSnapshotRpc>(LevelDataBoolSnapshot.Apply);
+        Register<QuestSpawnerClearedRpc>(QuestSpawnerClearedPatch.Receive);
         Register<StarterLootContextRpc>(PersonalStarterLoot.ReceiveContext);
         Register<DeadLootVisibilityRpc>(CorpseRecovery.ApplyVisibility);
         Register<InteractableFinishRequestRpc>(RPCEnvironment.HandleInteractableFinishRequest);

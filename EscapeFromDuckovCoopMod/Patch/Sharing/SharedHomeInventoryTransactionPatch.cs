@@ -13,6 +13,17 @@ internal static class SharedHomeInventoryCostScopePatch
     }
 }
 
+[HarmonyPatch(typeof(Duckov.Quests.Tasks.SubmitItems), nameof(Duckov.Quests.Tasks.SubmitItems.Submit))]
+internal static class SharedHomeReturnAttachmentPatch
+{
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) =>
+        instructions.MethodReplacer(AccessTools.Method(typeof(ItemUtilities), nameof(ItemUtilities.SendToPlayerCharacter)),
+            AccessTools.Method(typeof(SharedHomeReturnAttachmentPatch), nameof(Return)));
+
+    private static bool Return(Item item, bool dontMerge) =>
+        SharedHomeInventoryTransaction.ReturnDetachedItem(item, dontMerge) || ItemUtilities.SendToPlayerCharacter(item, dontMerge);
+}
+
 [HarmonyPatch(typeof(ItemUtilities), nameof(ItemUtilities.SendToPlayer))]
 internal static class SharedHomeInventoryDetachedItemPatch
 {

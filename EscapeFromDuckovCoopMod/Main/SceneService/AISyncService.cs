@@ -391,9 +391,7 @@ public sealed partial class AISyncService
         entry.BodyArmor = bodyArmor;
         entry.HeadArmor = headArmor;
         RefreshEntryPose(entry);
-        AiQuestCredit.PublishAssists(entry, damage);
-        if (damage.HasValue && damage.Value.fromCharacter && damage.Value.fromCharacter.GetComponent<RemoteReplicaTag>())
-            NotifyKillerOfServerDeath(entry, damagePayload.Value, damage.Value.fromCharacter);
+        AiQuestCredit.Publish(entry, damage);
         BroadcastState(entry);
         QueueHealthBroadcast(entry, damagePayload, true);
         BroadcastDespawn(entry);
@@ -2108,42 +2106,6 @@ public sealed partial class AISyncService
         }
     }
 
-    private void NotifyKillerOfServerDeath(AISyncEntry entry, DamageForwardPayload payload, CharacterMainControl attacker)
-    {
-        if (!IsServer || entry == null) return;
-
-        var peer = AiQuestCredit.FindPeer(entry.Id, attacker);
-        if (peer == null)
-            return;
-
-        var descriptor = RpcRegistry.GetDescriptor<AIHealthBroadcastRpc>();
-        var message = new AIHealthBroadcastRpc
-        {
-            Id = entry.Id,
-            MaxHealth = entry.MaxHealth,
-            CurrentHealth = entry.CurrentHealth,
-            BodyArmor = entry.BodyArmor,
-            HeadArmor = entry.HeadArmor,
-            IsDead = true,
-            HasDamage = true,
-            Damage = payload,
-            KillerCredit = true,
-            QuestEvidence = SharedHome.Active ? null : AiQuestCredit.Evidence(entry.Id, peer)
-        };
-
-        var writer = RpcWriterPool.Rent();
-        try
-        {
-            writer.Put((byte)descriptor.Op);
-            message.Serialize(writer);
-            peer.Send(writer, descriptor.Delivery);
-        }
-        finally
-        {
-            RpcWriterPool.Return(writer);
-        }
-    }
-
     private void BroadcastAIBuff(AISyncEntry entry, int weaponTypeId, int buffId, bool removed = false)
     {
         if (!IsServer || entry == null || buffId == 0) return;
@@ -2954,13 +2916,16 @@ public sealed partial class AISyncService
                 if (info.fromCharacter == null && CharacterMainControl.Main)
                     info.fromCharacter = CharacterMainControl.Main;
                // Debug.Log($"[AI][CLIENT] Invoking OnDeadEvent for replica {replica.Id}");
+                var previous = AiQuestCredit.ReplayingReplicaDeath;
                 try
                 {
+                    AiQuestCredit.ReplayingReplicaDeath = true;
                     health.OnDeadEvent?.Invoke(info);
                 }
                 catch
                 {
                 }
+                finally { AiQuestCredit.ReplayingReplicaDeath = previous; }
             }
 
             _clientLastDamage.Remove(replica.Id);
@@ -2973,39 +2938,53 @@ public sealed partial class AISyncService
 
     private void Client_RaiseQuestKillCredit(int id, in AIHealthBroadcastRpc message)
     {
-        if (!message.HasDamage)
+        if (!message.HasDamage || _clientQuestKillCreditRaised.Contains(id))
             return;
         var attacker = CharacterMainControl.Main;
         if (!attacker) return;
         _clientReplicas.TryGetValue(id, out var replica);
         var cmc = replica?.Character;
+        var victimItem = cmc ? cmc.CharacterItem : null;
+        var receiver = cmc ? cmc.mainDamageReceiver : null;
         GameObject temporary = null;
+        CharacterRandomPreset temporaryPreset = null;
         try
         {
-            if (!cmc)
+            var nameKey = message.VictimNameKey;
+            if (!cmc || !cmc.Health || nameKey != null &&
+                (!cmc.characterPreset || cmc.characterPreset.nameKey != nameKey || cmc.Health.team != message.VictimTeam))
             {
-                if (!CoopSyncDatabase.AI.TryGet(id, out var entry)) return;
+                if (!CoopSyncDatabase.AI.TryGet(id, out var entry) && nameKey == null) return;
                 // A distant assist only needs native quest metadata, not another rendered AI.
                 temporary = new GameObject("AIQuestVictim");
                 temporary.SetActive(false);
                 cmc = temporary.AddComponent<CharacterMainControl>();
-                cmc.characterPreset = ResolveCharacterPreset(entry.CharacterPresetKey);
+                cmc.characterPreset = ResolveCharacterPreset(nameKey ?? entry.CharacterPresetKey);
+                if (!string.IsNullOrEmpty(nameKey) && (!cmc.characterPreset || cmc.characterPreset.nameKey != nameKey))
+                {
+                    temporaryPreset = ScriptableObject.CreateInstance<CharacterRandomPreset>();
+                    temporaryPreset.nameKey = nameKey;
+                    cmc.characterPreset = temporaryPreset;
+                }
                 var contextHealth = temporary.AddComponent<Health>();
-                contextHealth.team = entry.Team;
+                contextHealth.team = nameKey == null ? entry.Team : message.VictimTeam;
                 HealthTool.BindHealthToCharacter(contextHealth, cmc);
             }
             var health = temporary ? temporary.GetComponent<Health>() : cmc.Health;
             if (!health) return;
-            var receiver = temporary ? null : cmc.mainDamageReceiver;
             var info = message.Damage.ToDamageInfo(attacker, receiver);
-            if (!temporary) _clientLastDamage[id] = info;
+            if (replica != null) _clientLastDamage[id] = info;
             var evidence = message.QuestEvidence?.Select(d => d.ToDamageInfo(attacker, receiver)).ToArray();
-            Client_RaiseQuestKillCredit(id, health, info, evidence, message.AssistCredit);
+            Client_RaiseQuestKillCredit(id, health, victimItem, info, evidence, message.AssistCredit);
         }
-        finally { if (temporary) Object.Destroy(temporary); }
+        finally
+        {
+            if (temporary) Object.Destroy(temporary);
+            if (temporaryPreset) Object.Destroy(temporaryPreset);
+        }
     }
 
-    private bool Client_RaiseQuestKillCredit(int id, Health health, DamageInfo info, DamageInfo[] evidence, bool assist)
+    private bool Client_RaiseQuestKillCredit(int id, Health health, Item victimItem, DamageInfo info, DamageInfo[] evidence, bool assist)
     {
         if (IsServer || !health || !CharacterMainControl.Main)
             return false;
@@ -3025,9 +3004,13 @@ public sealed partial class AISyncService
             return true;
         }
 
-        var item = health.TryGetCharacter()?.CharacterItem;
-        if (!assist && item && health.team != Teams.player)
-            Duckov.EXPManager.AddExp(item.GetInt("Exp"));
+        var victim = health.TryGetCharacter();
+        if (!assist && victim && health.team != Teams.player)
+        {
+            if (victimItem) Duckov.EXPManager.AddExp(victimItem.GetInt("Exp"));
+            if (victim.characterPreset && !string.IsNullOrEmpty(victim.characterPreset.nameKey))
+                SavesCounter.AddKillCount(victim.characterPreset.nameKey);
+        }
         AiQuestCredit.ApplyClient(health, evidence ?? new[] { info }, assist ? null : () => RaiseStaticHealthOnDead(health, info));
         return true;
     }
@@ -3037,14 +3020,12 @@ public sealed partial class AISyncService
         if (!health)
             return;
 
-        try
+        using var audio = CoopAudioSync.BeginSuppress();
+        if (!(HealthOnDeadEventField?.GetValue(null) is Action<Health, DamageInfo> handler)) return;
+        foreach (Action<Health, DamageInfo> callback in handler.GetInvocationList())
         {
-            using var audio = CoopAudioSync.BeginSuppress();
-            if (HealthOnDeadEventField?.GetValue(null) is Action<Health, DamageInfo> handler)
-                handler.Invoke(health, info);
-        }
-        catch
-        {
+            try { callback(health, info); }
+            catch (Exception ex) { CoopSessionLog.Write("AI", $"Death listener {callback.Method} failed: {ex}"); }
         }
     }
 

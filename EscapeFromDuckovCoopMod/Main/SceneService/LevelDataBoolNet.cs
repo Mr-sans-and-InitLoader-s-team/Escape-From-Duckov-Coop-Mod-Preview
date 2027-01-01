@@ -83,6 +83,11 @@ public static class LevelDataBoolNet
             return;
 
         var hasKey = TryGetInteractableKey(interactable, out var keyHash);
+        if (!SharedHome.Active && interactable.GetComponent<TaskEventEmitter>())
+        {
+            if (hasKey) PersonalQuestLoot.RememberKey(keyHash);
+            return;
+        }
         var key = BuildInteractableKeyString(interactable);
         ResolveVehicleRequiredItem(interactable, out var vehicleId, out var requireItemId);
         if (!hasKey && (vehicleId == 0 || requireItemId == 0))

@@ -455,7 +455,7 @@ namespace EscapeFromDuckovCoopMod;
     private void Server_SendLootboxState(NetPeer toPeer, Inventory inv, ref LootStateRpc rpc)
     {
         if (!IsServer || toPeer == null || inv == null) return;
-        if (PersonalFormulaLoot.IsPersonal(inv) || PersonalStarterLoot.IsPersonal(inv)) return;
+        if (PersonalFormulaLoot.IsPersonal(inv) || PersonalStarterLoot.IsPersonal(inv) || PersonalQuestLoot.IsPersonal(inv)) return;
         var lm = LootManagerInstance;
         if (lm == null) return;
 
@@ -1083,7 +1083,7 @@ namespace EscapeFromDuckovCoopMod;
     {
         var lm = LootManagerInstance;
         if (!IsServer || inv == null || lm == null) return;
-        if (PersonalFormulaLoot.IsPersonal(inv) || PersonalStarterLoot.IsPersonal(inv)) return;
+        if (PersonalFormulaLoot.IsPersonal(inv) || PersonalStarterLoot.IsPersonal(inv) || PersonalQuestLoot.IsPersonal(inv)) return;
         CorpseRecovery.QueueSnapshot(inv);
 
         Item item = null;

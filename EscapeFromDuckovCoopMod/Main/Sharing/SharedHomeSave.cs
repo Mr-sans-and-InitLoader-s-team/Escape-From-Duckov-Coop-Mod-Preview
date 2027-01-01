@@ -29,7 +29,7 @@ internal static class SharedHomeSave
         "EconomyData", "BlackMarket_Data", "CommonVariablesData", "HasFished", "GamingConsoleData", "BitcoinMiner_Data",
         "MasterKeys", "BaseSceneOverride", "GameRulesManager_RuleIndex", "Rule_Custom", "CustomDifficultyMarker"
     };
-    internal static bool SharedKey(string key) => Keys.Contains(key) || key.StartsWith("PerkTree_") ||
+    internal static bool SharedKey(string key) => Keys.Contains(key) || SharedHomeQuestScores.IsRecord(key) || key.StartsWith("PerkTree_") ||
         key.StartsWith("PlayerStorage") || key.StartsWith("Inventory/PlayerStorage") || key.StartsWith("Item/Showcase_") || key.StartsWith("StockShop_") ||
         key.StartsWith("ConstructionSite_") || key.StartsWith("NoteIndex") || SharedHomeWorld.ValueKey(key);
 

@@ -184,6 +184,7 @@ internal static class SharedHomeQuestSubmitPatch
 {
     private static bool Prefix(SubmitItems __instance)
     {
+        if (SharedHome.Active && __instance.IsFinished()) return false;
         if (!SharedHome.Guest || SharedHome.Applying) return true;
         SharedHomeQuestItems.SubmitPersonal(__instance);
         return false;

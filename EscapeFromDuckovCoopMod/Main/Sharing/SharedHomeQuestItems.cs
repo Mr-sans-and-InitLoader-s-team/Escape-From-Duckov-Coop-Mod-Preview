@@ -1,4 +1,6 @@
 using Duckov.Quests.Tasks;
+using ItemStatsSystem;
+using Newtonsoft.Json.Linq;
 
 namespace EscapeFromDuckovCoopMod;
 
@@ -6,25 +8,25 @@ internal static class SharedHomeQuestItems
 {
     internal static void SubmitPersonal(SubmitItems task)
     {
-        if (!SharedHomeLoadouts.Ready || !task.Master || task.IsFinished()) return;
-        // Guest-owned items must be consumed on their owner; the warehouse stays authoritative.
-        foreach (var item in ItemUtilities.FindAllBelongsToPlayer(item => item && item.TypeID == task.ItemTypeID)
-                     .Where(item => !SharedHomeStorage.IsShared(item.InInventory)))
-        {
-            task.Submit(item);
-            if (task.IsFinished()) break;
-        }
-        SharedHomeLoadouts.Flush();
-        if (!task.IsFinished()) SharedHome.Request("taskInteract", new { quest = task.Master.ID, task = task.ID });
+        if (!task.Master || !task.Master.Active || task.IsFinished() || !SharedHomeStorage.CanTransfer) return;
+        SharedHomeInventoryTransaction.Request("questSubmit", new { quest = task.Master.ID, task = task.ID }).Forget();
     }
 
-    internal static void SubmitWarehouse(SubmitItems task)
+    internal static bool Execute(JObject args, Item character, Inventory safe)
     {
-        if (!task.Master || task.IsFinished() || !SharedHomeStorage.CanTransfer) return;
-        foreach (var item in PlayerStorage.Inventory.Where(item => item && item.TypeID == task.ItemTypeID).ToArray())
+        var task = SharedHomeActions.FindActiveTask(args) as SubmitItems;
+        if (!task || task.IsFinished() || !SharedHomeStorage.CanTransfer) return false;
+        // Resolve the remaining amount on the host only after the guest inventory has loaded.
+        return SharedHomeInventoryTransaction.WithInventories(character, safe, () =>
         {
-            task.Submit(item);
-            if (task.IsFinished()) break;
-        }
+            var before = task.GenerateSaveData();
+            foreach (var item in ItemUtilities.FindAllBelongsToPlayer(i => i && i.TypeID == task.ItemTypeID)
+                         .OrderBy(i => SharedHomeStorage.IsShared(i.InInventory)))
+            {
+                task.Submit(item);
+                if (task.IsFinished()) break;
+            }
+            return !Equals(before, task.GenerateSaveData());
+        });
     }
 }

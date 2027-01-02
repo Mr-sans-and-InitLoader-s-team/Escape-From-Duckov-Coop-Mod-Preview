@@ -85,8 +85,12 @@ internal static class SharedHomeInventoryTransaction
                 if (!item || !safe.AddAt(item, entry.inventoryPosition)) throw new InvalidOperationException("Transaction safe inventory could not load");
             }
             if (safeData.lockedIndexes != null) safe.lockedIndexes.AddRange(safeData.lockedIndexes);
+            if (action == "questSubmit" && (!Current() || character.GetAllChildren().Count != tree.entries.Count ||
+                safeData.entries.Any(e => safe.GetItemAt(e.inventoryPosition).GetAllChildren().Count != e.itemTreeData.entries.Count))) return;
             var success = action == "costTaker"
                 ? SharedHomeCostTakers.Execute(args, character, safe, peer, Current)
+                : action == "questSubmit"
+                    ? SharedHomeQuestItems.Execute(args, character, safe)
                 : action == "craft"
                 ? await SharedHomeCrafting.Execute(args, character, safe, Current)
                 : action == "perkBegin"

@@ -11,6 +11,7 @@ public static class AISpawnerTriggerNet
     private const float FallbackFindDistance = 6f;
     private const float DuplicateSuppressSeconds = 1.5f;
     private const byte FlagFromPlayerInteract = 1;
+    private const byte FlagFromCondition = 4;
     private const byte TargetRoot = 0;
     private const byte TargetGroup = 1;
     private const byte TargetSelector = 2;
@@ -79,9 +80,17 @@ public static class AISpawnerTriggerNet
         Client_RequestEventSpawners(interactable.OnInteractTimeoutEvent);
         Client_RequestEventSpawners(interactable.OnInteractFinishedEvent);
         Client_RequestEventSpawners(interactable.OnRequiredItemUsedEvent);
+
+        // The bell enables a trigger on timeout. Keep its local sound and animation.
+        if (!interactable.isActiveAndEnabled) return;
+        var root = interactable.GetComponentInParent<CharacterSpawnerRoot>();
+        var gate = FindTriggerCondition(root, interactable);
+        if (gate && gate.targetObject.activeInHierarchy)
+            Client_RequestStart(root, interactable, TargetRoot, FlagFromCondition);
     }
 
-    private static bool Client_RequestStart(CharacterSpawnerRoot root, Component source, byte targetKind)
+    private static bool Client_RequestStart(CharacterSpawnerRoot root, Component source, byte targetKind,
+        byte flags = FlagFromPlayerInteract)
     {
         var mod = ModBehaviourF.Instance;
         if (mod == null || !mod.networkStarted || mod.IsServer || !root || !source)
@@ -97,7 +106,7 @@ public static class AISpawnerTriggerNet
             SceneId = GetCurrentSceneId(),
             TargetKind = targetKind,
             ComponentPath = BuildComponentPath(root.transform, source.transform),
-            Flags = FlagFromPlayerInteract
+            Flags = flags
         };
 
         if (ShouldSuppressDuplicate(ClientRecentRequests, BuildTriggerKey(rpc)))
@@ -119,7 +128,13 @@ public static class AISpawnerTriggerNet
             return;
         }
 
-        if ((message.Flags & FlagFromPlayerInteract) == 0)
+        if (message.Flags == FlagFromCondition)
+        {
+            Server_ApplyTriggerCondition(context, message);
+            return;
+        }
+
+        if (message.Flags != FlagFromPlayerInteract)
             return;
 
         if (ShouldSuppressDuplicate(ServerRecentRequests, BuildTriggerKey(message)))
@@ -144,9 +159,56 @@ public static class AISpawnerTriggerNet
         }
     }
 
+    private static SetActiveByCondition FindTriggerCondition(CharacterSpawnerRoot root, InteractableBase source)
+    {
+        if (!root || !root.needTrigger || !root.trigger || !source || source.requireItem || !source.finishWhenTimeOut)
+            return null;
+        var callbacks = source.OnInteractTimeoutEvent;
+        var count = callbacks?.GetPersistentEventCount() ?? 0;
+        for (var i = 0; i < count; i++)
+        {
+            if (callbacks.GetPersistentListenerState(i) == UnityEventCallState.Off ||
+                callbacks.GetPersistentMethodName(i) != nameof(SetActiveByCondition.Set) ||
+                callbacks.GetPersistentTarget(i) is not SetActiveByCondition gate || !gate || !gate.targetObject)
+                continue;
+            if (root.trigger.transform.IsChildOf(gate.targetObject.transform)) return gate;
+        }
+        return null;
+    }
+
+    private static void Server_ApplyTriggerCondition(RpcContext context, AISpawnerTriggerRequestRpc message)
+    {
+        var service = context.Service;
+        var peer = context.Sender;
+        if (peer == null || peer.ConnectionState != ConnectionState.Connected || message.SpawnerGuid == 0 ||
+            !LevelManager.LevelInited || SceneLoader.IsSceneLoading || message.TargetKind != TargetRoot ||
+            string.IsNullOrEmpty(message.SceneId) || message.SceneId != GetCurrentSceneId() ||
+            !service.remoteCharacters.TryGetValue(peer, out var remote) || !remote || !remote.activeInHierarchy)
+            return;
+
+        var root = FindSpawnerRoot(message.SpawnerGuid, message.Position);
+        if (!root || !root.isActiveAndEnabled || root.SpawnerGuid != message.SpawnerGuid || root.RelatedScene < 0 ||
+            !NativeSpawnerTriggerPresence.IsEligibleRemoteForScene(peer, remote, SceneInfoCollection.GetSceneID(root.RelatedScene), service) ||
+            !TryFindComponentByPath<InteractableBase>(root, message.ComponentPath, out var source) ||
+            !source.enabled || source.GetComponentInParent<CharacterSpawnerRoot>(true) != root)
+            return;
+
+        // In independent mode the guest may have unlocked the bell before the host.
+        if (SharedHome.Active && !source.gameObject.activeInHierarchy) return;
+        var distance = (source.transform.position - service.playerStatuses[peer].Position).sqrMagnitude;
+        if (float.IsNaN(distance) || distance > FallbackFindDistance * FallbackFindDistance) return;
+
+        var gate = FindTriggerCondition(root, source);
+        if (!gate || !gate.gameObject.activeInHierarchy || ShouldSuppressDuplicate(ServerRecentRequests, BuildTriggerKey(message)))
+            return;
+
+        // Let the host evaluate the original conditions and the spawner check player presence.
+        gate.Set();
+    }
+
     private static string BuildTriggerKey(AISpawnerTriggerRequestRpc message)
     {
-        return $"{message.SceneId}|{message.SpawnerGuid}|{message.TargetKind}|{message.ComponentPath}";
+        return $"{message.SceneId}|{message.SpawnerGuid}|{message.Flags}|{message.TargetKind}|{message.ComponentPath}";
     }
 
     private static bool ShouldSuppressDuplicate(Dictionary<string, float> recentRequests, string key)

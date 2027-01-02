@@ -10,8 +10,7 @@ internal static class SharedHomeProgress
 {
     internal static Teams KillCreditTeam(CharacterMainControl character)
     {
-        if (SharedHome.Active && NetService.Instance.IsServer &&
-            NetService.Instance.remoteCharacters.Values.Any(go => go && go.GetComponent<CharacterMainControl>() == character)) return Teams.player;
+        if (SharedHome.Active && NetService.Instance.IsServer && CoopTool.TryGetPeerForCharacter(character) != null) return Teams.player;
         return character.Team;
     }
     internal static void Init()
@@ -39,9 +38,11 @@ internal static class SharedHomeProgress
         if (!SharedHome.Active || !NetService.Instance.IsServer || !victim || victim.team == Teams.player) return;
         var attacker = damage.fromCharacter;
         if (!attacker || attacker == CharacterMainControl.Main) return;
-        if (!NetService.Instance.remoteCharacters.Values.Any(go => go && go.GetComponent<CharacterMainControl>() == attacker)) return;
-        var item = victim.TryGetCharacter()?.CharacterItem;
-        if (item) EXPManager.AddExp(item.GetInt("Exp"));
+        if (CoopTool.TryGetPeerForCharacter(attacker) == null) return;
+        var character = victim.TryGetCharacter();
+        if (character && character.characterPreset && !string.IsNullOrEmpty(character.characterPreset.nameKey))
+            SavesCounter.AddKillCount(character.characterPreset.nameKey);
+        if (character && character.CharacterItem) EXPManager.AddExp(character.CharacterItem.GetInt("Exp"));
         SharedHome.MarkDirty();
     }
 }

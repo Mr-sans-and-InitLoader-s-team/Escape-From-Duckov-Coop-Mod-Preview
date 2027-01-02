@@ -150,7 +150,7 @@ internal static class NativeSpawnerTriggerPresence
         return false;
     }
 
-    private static bool IsEligibleRemoteForScene(NetPeer peer, GameObject remote, string sceneId, NetService service)
+    internal static bool IsEligibleRemoteForScene(NetPeer peer, GameObject remote, string sceneId, NetService service)
     {
         if (service.playerStatuses == null || !service.playerStatuses.TryGetValue(peer, out var status) || status == null ||
             !status.IsInGame || !string.Equals(status.SceneId, sceneId, StringComparison.Ordinal) ||

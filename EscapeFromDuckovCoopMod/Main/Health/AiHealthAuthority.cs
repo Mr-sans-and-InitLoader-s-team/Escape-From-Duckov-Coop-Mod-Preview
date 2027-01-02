@@ -15,6 +15,9 @@ public sealed partial class AISyncService
         var order = _clientHealthOrder.Receive();
         if (!CoopSyncDatabase.AI.TryGet(message.Id, out var entry) || entry == null)
         {
+            // The next health update may replace the pending snapshot before this AI enters range.
+            if (message.IsDead && (message.KillerCredit || message.AssistCredit) && message.VictimNameKey != null)
+                Client_RaiseQuestKillCredit(message.Id, in message);
             _clientPendingHealth[message.Id] = (message, order);
             Client_TryScheduleSnapshotRecovery(true);
             return;

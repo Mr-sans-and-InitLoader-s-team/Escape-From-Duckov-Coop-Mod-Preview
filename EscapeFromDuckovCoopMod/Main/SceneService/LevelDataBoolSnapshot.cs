@@ -15,7 +15,8 @@ internal static class LevelDataBoolSnapshot
             if (entry.Lootbox) personalKeys.Add((int)AccessTools.Method(typeof(InteractableBase), "GetKey").Invoke(entry.Lootbox, null));
             if (entry.Loader) personalKeys.Add((int)AccessTools.Method(typeof(Duckov.Utilities.LootBoxLoader), "GetKey").Invoke(entry.Loader, null));
         }
-        var values = core.inLevelData.Where(p => p.Value is bool && !personalKeys.Contains(p.Key)).ToArray();
+        var values = core.inLevelData.Where(p => p.Value is bool && !personalKeys.Contains(p.Key) &&
+            !PersonalQuestLoot.IsLocalKey(core, p.Key)).ToArray();
         for (var offset = 0; offset < values.Length; offset += 64)
         {
             var entries = values.Skip(offset).Take(64).ToArray();

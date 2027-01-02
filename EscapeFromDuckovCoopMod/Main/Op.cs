@@ -46,6 +46,7 @@ public enum Op : byte
     SCENE_READY = 23,
     REMOTE_CREATE = 24,
     REMOTE_DESPAWN = 25,
+    QUEST_SPAWNER_CLEARED = 26,
 
     DOOR_REQ_SET = 206, // 客户端 -> 主机：请求把某个门设为开/关
     DOOR_STATE = 207, // 主机 -> 全体：下发某个门的状态（单条更新）

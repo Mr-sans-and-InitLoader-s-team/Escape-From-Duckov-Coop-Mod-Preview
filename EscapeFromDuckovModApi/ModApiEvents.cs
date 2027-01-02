@@ -11,6 +11,8 @@ namespace EscapeFromDuckovCoopMod;
 /// </summary>
 public static class ModApiEvents
 {
+    private static readonly HashSet<System.Reflection.MethodInfo> Reported = new();
+
     /// <summary>
     /// Invoked when a player character is present in the scene (local or remote).
     /// string playerId: network id returned by NetService.GetPlayerId / GetSelfNetworkId.
@@ -59,8 +61,13 @@ public static class ModApiEvents
 
     public static void RaiseAiSpawned(int id, CharacterMainControl cmc)
     {
-        if (!cmc) return;
-        AiSpawned?.Invoke(id, cmc);
+        var handlers = AiSpawned;
+        if (!cmc || handlers == null) return;
+        foreach (Action<int, CharacterMainControl> callback in handlers.GetInvocationList())
+        {
+            try { callback(id, cmc); }
+            catch (Exception ex) { ReportFailure(nameof(AiSpawned), callback, ex); }
+        }
     }
 
     public static void RaiseProjectileSpawned(Projectile projectile, ProjectileContext context, string shooterId)
@@ -77,7 +84,8 @@ public static class ModApiEvents
 
     public static void RaiseServerRegisterAI(AICharacterController controller, AISyncEntry entry)
     {
-        if (!controller || entry == null) return;
+        var handlers = ServerRegisterAI;
+        if (!controller || entry == null || handlers == null) return;
         var payload = new ServerRegisterAiEvent(
             controller,
             entry.Id,
@@ -109,7 +117,18 @@ public static class ModApiEvents
             entry.Weapons,
             entry.WeaponSnapshots,
             entry.Buffs);
-        ServerRegisterAI?.Invoke(payload);
+        foreach (Action<ServerRegisterAiEvent> callback in handlers.GetInvocationList())
+        {
+            try { callback(payload); }
+            catch (Exception ex) { ReportFailure(nameof(ServerRegisterAI), callback, ex); }
+        }
+    }
+
+    private static void ReportFailure(string eventName, Delegate callback, Exception ex)
+    {
+        var method = callback.Method;
+        if (Reported.Add(method))
+            Debug.LogWarning($"[ModApi] {eventName} listener {method.DeclaringType?.FullName}.{method.Name} failed: {ex}");
     }
 
     public static Dictionary<string, string> RaiseItemSnapshotCustomDataRequested(Item item)

@@ -3021,12 +3021,8 @@ public sealed partial class AISyncService
             return;
 
         using var audio = CoopAudioSync.BeginSuppress();
-        if (!(HealthOnDeadEventField?.GetValue(null) is Action<Health, DamageInfo> handler)) return;
-        foreach (Action<Health, DamageInfo> callback in handler.GetInvocationList())
-        {
-            try { callback(health, info); }
-            catch (Exception ex) { CoopSessionLog.Write("AI", $"Death listener {callback.Method} failed: {ex}"); }
-        }
+        if (HealthOnDeadEventField?.GetValue(null) is Action<Health, DamageInfo> handlers)
+            HealthDeathEventPatch.Dispatch(handlers, health, info);
     }
 
     private static bool IsControllerActivated(AICharacterController controller, CharacterMainControl cmc)
